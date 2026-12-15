@@ -315,6 +315,10 @@ $('sSave').addEventListener('click',async()=>{if(!SHOTS.length)return;const d=aw
 
 setF(S.f,false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec()}else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam()});
+// auto-update: reload when a newer version is on the site
+const APPV='3';
+const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC){location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
+chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 startCam();
 }
 </script>
