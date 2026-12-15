@@ -157,15 +157,40 @@ svg{display:block}
 .seg{display:flex;background:#2c2c2e;border-radius:9px;padding:2px;gap:2px}
 .seg button{min-height:32px;min-width:0;padding:0 10px;border-radius:7px;background:none;font-size:13px}
 .seg button[aria-pressed=true]{background:#636366;color:#fff}
+.viewer{position:fixed;inset:0;z-index:11;background:#000;display:grid;grid-template-rows:auto 1fr auto}
+.vtop{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:calc(var(--st) + 6px) calc(var(--sr) + 12px) 6px calc(var(--sl) + 12px)}
+.vtop button{background:none;color:var(--y);font-size:16px}
+.vmid{text-align:center;display:grid;line-height:1.2}.vmid small{color:#999;font-size:12px}
+.vs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+.vs::-webkit-scrollbar{display:none}
+.vsl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;min-height:0;height:100%}
+.vsl img,.vsl video{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.vempty{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px}
+.vempty button{border-radius:14px;background:#222}
+.vbot{display:flex;gap:10px;align-items:center;padding:8px calc(var(--sr) + 14px) calc(var(--sb) + 12px) calc(var(--sl) + 14px)}
+.vbot button{border-radius:14px;background:#1f1f1f}.vbot .pri{flex:1;background:var(--y);color:#111;font-weight:600}
+.vbot #vDel{color:#ff453a}
+.ggrid button{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:#111;padding:0;min-height:0}
+.ggrid button img{width:100%;height:100%;object-fit:cover;display:block}
+.ggrid button span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);border-radius:6px;padding:0 6px;font-size:11px}
+.ggrid{gap:2px!important}
+#gal{z-index:12}
 .fb{position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);background:rgba(20,20,20,.94);border-radius:20px;padding:18px;display:grid;gap:10px;text-align:center;z-index:9}
 .fb p{margin:0;font-size:15px}
 .fb button{border-radius:14px;background:#2a2a2a}
 .fb .pri{background:var(--y);color:#111;font-weight:600}
 </style>
+<div class="viewer" id="vw" hidden>
+ <div class="vtop"><button type="button" id="vClose">ปิด</button><div class="vmid"><b id="vCnt"></b><small id="vDate"></small></div><button type="button" id="vAll">ทั้งหมด</button></div>
+ <div class="vs" id="vs"></div>
+ <div class="vempty" id="vEmpty" hidden><p>ยังไม่มีรูปในอัลบั้มของแอป</p><button type="button" id="vLib">เลือกรูปจากคลังภาพมาใส่ฟิลเตอร์</button></div>
+ <div class="vbot"><button type="button" id="vShare" aria-label="แชร์"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button><button type="button" class="pri" id="vSave">บันทึกลงรูปภาพ</button><button type="button" id="vDel">ลบ</button></div>
+</div>
 <div class="sheet" id="gal" hidden>
- <h2>ที่ถ่ายไว้ <button type="button" id="gClose">ปิด</button></h2>
+ <h2>อัลบั้ม NOMAD Cam <button type="button" id="gClose">ปิด</button></h2>
  <div class="ggrid" id="ggrid"></div>
  <div class="acts"><button type="button" class="pri" id="gSave">บันทึกทั้งหมดลงรูปภาพ</button><button type="button" id="gDel">ลบทั้งหมด</button></div>
+</div>
 </div>
 <div class="sheet" id="setS" hidden>
  <h2>ตั้งค่า <button type="button" id="sClose">เสร็จ</button></h2>
@@ -508,10 +533,14 @@ function loop(){const t=(performance.now()-T0)/1000;
 // ---------- capture ----------
 const SHOTS=[];
 const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`};
-function addShot(blob,ext,isVid){const name=`nomadcam-${FL[S.f].s}-${stamp()}-${SHOTS.length+1}.${ext}`;const url=URL.createObjectURL(blob);SHOTS.push({blob,name,url,isVid});
- const th=$('bGal');[...th.querySelectorAll('img')].forEach(x=>x.remove());const im=new Image();
- if(isVid){const c=document.createElement('canvas');c.width=104;c.height=104;const g=c.getContext('2d'),s=Math.max(104/cv.width,104/cv.height);g.drawImage(cv,(104-cv.width*s)/2,(104-cv.height*s)/2,cv.width*s,cv.height*s);im.src=c.toDataURL()}else im.src=url;
- th.prepend(im);$('cnt').hidden=false;$('cnt').textContent=SHOTS.length}
+function thumbOf(isVid){if(!isVid)return null;const c=document.createElement('canvas');c.width=160;c.height=160;const g=c.getContext('2d'),k=Math.max(160/cv.width,160/cv.height);g.drawImage(cv,(160-cv.width*k)/2,(160-cv.height*k)/2,cv.width*k,cv.height*k);return c.toDataURL('image/jpeg',.8)}
+function addShot(blob,ext,isVid){const name=`nomadcam-${FL[S.f].s}-${stamp()}-${SHOTS.length+1}.${ext}`;const r={blob,name,isVid,poster:thumbOf(isVid),ts:Date.now()};r.url=URL.createObjectURL(blob);SHOTS.push(r);dbPut(r);updThumb()}
+function updThumb(){const th=$('bGal');[...th.querySelectorAll('img')].forEach(x=>x.remove());const last=SHOTS[SHOTS.length-1];$('cnt').hidden=true;if(!last)return;const im=new Image();im.alt='';im.src=last.isVid?last.poster:last.url;th.prepend(im)}
+// on-device album (IndexedDB)
+let DB=null;const dbOpen=()=>new Promise(res=>{try{const q=indexedDB.open('nomadcam',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>{DB=q.result;res(DB)};q.onerror=()=>res(null)}catch(e){res(null)}});
+function dbPut(r){if(!DB)return;try{const t=DB.transaction('shots','readwrite');const q=t.objectStore('shots').add({blob:r.blob,name:r.name,isVid:r.isVid,poster:r.poster,ts:r.ts});q.onsuccess=()=>{r.id=q.result}}catch(e){}}
+function dbDel(r){if(!DB||r.id==null)return;try{DB.transaction('shots','readwrite').objectStore('shots').delete(r.id)}catch(e){}}
+async function dbLoad(){await dbOpen();if(!DB)return;try{const q=DB.transaction('shots').objectStore('shots').getAll();q.onsuccess=()=>{for(const r of q.result){r.url=URL.createObjectURL(r.blob);SHOTS.push(r)}updThumb()}}catch(e){}}
 let AC=null;const getAC=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!AC)AC=new C();AC.resume();return AC}catch(e){return null}};
 function click(){if(!S.sound)return;const ac=getAC();if(!ac)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.08,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
  [0,.06].forEach(o=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=o?1800:2600;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t+o)})}
@@ -552,27 +581,45 @@ sb.addEventListener('click',()=>{if(S.mode==='fvid'){REC?stopRec():exportClip();
  if(S.mode==='live'&&MODE==='video'){REC?stopRec():liveRec();return}
  if(S.mode==='none'){$(MODE==='video'?'iVi':'iPh').click();return}if(REC||held)return;photo()});
 
-// ---------- gallery + saving ----------
+// ---------- album viewer (stays inside the app) ----------
 const DL=(window.claude&&window.claude.use?Promise.resolve(window.claude.use('downloads')):Promise.resolve(null)).catch(()=>null);
-$('bGal').addEventListener('click',()=>{if(!SHOTS.length){$('iLi').click();return}
- $('ggrid').innerHTML=SHOTS.map((s,i)=>s.isVid?`<div><video src="${s.url}" muted playsinline loop autoplay></video><span>วิดีโอ</span></div>`:`<div><img src="${s.url}" alt="รูปที่ ${i+1}"></div>`).join('');$('gSave').textContent='บันทึกทั้งหมดลงรูปภาพ';$('gal').hidden=false});
-$('gClose').addEventListener('click',()=>{$('gal').hidden=true;$('ggrid').innerHTML=''});
-$('gDel').addEventListener('click',()=>{SHOTS.splice(0).forEach(s=>URL.revokeObjectURL(s.url));$('ggrid').innerHTML='';[...$('bGal').querySelectorAll('img')].forEach(x=>x.remove());$('cnt').hidden=true;$('gal').hidden=true});
-$('gSave').addEventListener('click',async()=>{if(!SHOTS.length)return;const d=await DL;
- if(d){let n=0;for(const s of SHOTS){try{await d.save({filename:s.name,data:s.blob});n++}catch(e){break}}$('gSave').textContent=`บันทึกแล้ว ${n} ไฟล์`;return}
- const files=SHOTS.map(s=>new File([s.blob],s.name,{type:s.blob.type}));
- try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});$('gSave').textContent='เลือก "บันทึก" ในเมนูแชร์แล้ว';return}}catch(e){if(e&&e.name==='AbortError')return}
- for(const s of SHOTS){const a=document.createElement('a');a.href=s.url;a.download=s.name;document.body.appendChild(a);a.click();a.remove()}});
+const vw=$('vw'),vs=$('vs');let VI=0;
+function vOpen(i){vw.hidden=false;vDraw();VI=Math.max(0,Math.min(SHOTS.length-1,i));requestAnimationFrame(()=>{const el=vs.children[VI];if(el)vs.scrollLeft=el.offsetLeft;vInfo()})}
+function vDraw(){$('vEmpty').hidden=!!SHOTS.length;vs.innerHTML=SHOTS.map((s,i)=>`<div class="vsl">${s.isVid?`<video src="${s.url}" playsinline controls loop poster="${s.poster||''}"></video>`:`<img src="${s.url}" alt="รูปที่ ${i+1}">`}</div>`).join('');$('vSave').disabled=$('vDel').disabled=$('vShare').disabled=!SHOTS.length}
+function vInfo(){VI=Math.round(vs.scrollLeft/Math.max(1,vs.clientWidth));const s=SHOTS[VI];$('vCnt').textContent=SHOTS.length?`${VI+1} / ${SHOTS.length}`:'';
+ if(s){const d=new Date(s.ts||Date.now());$('vDate').textContent=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`}else $('vDate').textContent='';
+ [...vs.querySelectorAll('video')].forEach((v,k)=>{if(v.parentNode!==vs.children[VI])v.pause()})}
+let vT=0;vs.addEventListener('scroll',()=>{clearTimeout(vT);vT=setTimeout(vInfo,60)});
+$('bGal').addEventListener('click',()=>vOpen(SHOTS.length-1));
+$('vClose').addEventListener('click',()=>{vw.hidden=true;vs.innerHTML=''});
+$('vAll').addEventListener('click',()=>{$('ggrid').innerHTML=SHOTS.map((s,i)=>`<button type="button" data-i="${i}"><img src="${s.isVid?s.poster:s.url}" alt="">${s.isVid?'<span>วิดีโอ</span>':''}</button>`).join('');$('gal').hidden=false});
+$('ggrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gal').hidden=true;vOpen(+b.dataset.i)});
+$('gClose').addEventListener('click',()=>{$('gal').hidden=true});
+$('vLib').addEventListener('click',()=>{vw.hidden=true;$('iLi').click()});
+async function saveFiles(list,btn){if(!list.length)return;const d=await DL;const old=btn.textContent;
+ if(d){let n=0;for(const s of list){try{await d.save({filename:s.name,data:s.blob});n++}catch(e){break}}btn.textContent=n?'บันทึกแล้ว':'บันทึกไม่ได้';setTimeout(()=>btn.textContent=old,1500);return}
+ const files=list.map(s=>new File([s.blob],s.name,{type:s.blob.type}));
+ try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return}}catch(e){if(e&&e.name==='AbortError')return}
+ for(const s of list){const a=document.createElement('a');a.href=s.url;a.download=s.name;document.body.appendChild(a);a.click();a.remove()}}
+$('vSave').addEventListener('click',()=>saveFiles(SHOTS[VI]?[SHOTS[VI]]:[],$('vSave')));
+$('vShare').addEventListener('click',()=>saveFiles(SHOTS[VI]?[SHOTS[VI]]:[],$('vShare')));
+$('gSave').addEventListener('click',()=>saveFiles(SHOTS.slice(),$('gSave')));
+let delArm=0;$('vDel').addEventListener('click',()=>{const s=SHOTS[VI];if(!s)return;const b=$('vDel');
+ if(!delArm){delArm=1;b.textContent='แตะอีกครั้งเพื่อลบ';setTimeout(()=>{delArm=0;b.textContent='ลบ'},2500);return}
+ delArm=0;b.textContent='ลบ';dbDel(s);URL.revokeObjectURL(s.url);SHOTS.splice(VI,1);updThumb();vDraw();if(!SHOTS.length){vInfo();return}vOpen(Math.min(VI,SHOTS.length-1))});
+let gdArm=0;$('gDel').addEventListener('click',()=>{const b=$('gDel');if(!gdArm){gdArm=1;b.textContent='แตะอีกครั้งเพื่อลบทั้งหมด';setTimeout(()=>{gdArm=0;b.textContent='ลบทั้งหมด'},2500);return}
+ gdArm=0;b.textContent='ลบทั้งหมด';SHOTS.splice(0).forEach(s=>{dbDel(s);URL.revokeObjectURL(s.url)});updThumb();$('gal').hidden=true;vw.hidden=true});
 
 // ---------- start ----------
 setF(S.f,false);crDraw();setTab('f');$('grid3').hidden=!S.grid;cv.classList.toggle('full',S.ar===3);
 addEventListener('resize',()=>{placeLens()});
 const botRO=new ResizeObserver(()=>placeLens());botRO.observe($('bot'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRec();else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam(curDev)});
-const APPV='8';
+const APPV='9';
 const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC)location.replace(location.pathname+'?v='+v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 requestAnimationFrame(loop);
+dbLoad();
 startCam();
 }
 </script>
