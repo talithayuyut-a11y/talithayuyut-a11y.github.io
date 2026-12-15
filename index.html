@@ -75,6 +75,20 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .fb button{border-radius:14px;background:#1b2422}
 .fb .pri{background:var(--acc);color:#04130a;font-weight:600}
 .msg{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 210px);text-align:center;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+
+@media (orientation:landscape) and (max-height:540px){
+ .bot{left:auto;top:0;right:0;bottom:0;width:calc(112px + env(safe-area-inset-right));padding:calc(var(--st) + 10px) calc(env(safe-area-inset-right) + 8px) calc(var(--sb) + 10px) 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.45)}
+ .bot>.grab,.hint{display:none}
+ .modes{flex-direction:column;gap:0;order:2}.modes button{min-height:30px;font-size:13px}
+ .row{display:flex;flex-direction:column-reverse;align-items:center;gap:16px;padding:0;order:1}
+ .shut{width:70px;height:70px}.thumb{width:46px;height:46px}.flipb{justify-self:auto;width:46px;height:46px}
+ .top{right:calc(112px + env(safe-area-inset-right));padding:calc(var(--st) + 6px) 10px 6px calc(env(safe-area-inset-left) + 10px);background:none}
+ .fname{font-size:17px}.top button{min-height:38px;font-size:14px}
+ .fs{left:auto;top:0;bottom:0;right:0;width:min(440px,62vw);height:auto;border-radius:22px 0 0 22px;transform:translateX(105%);padding:calc(var(--st) + 4px) calc(env(safe-area-inset-right) + 12px) 10px 12px}
+ .fs.open{transform:translateX(0)}
+ .fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .msg{bottom:calc(var(--sb) + 14px);right:130px}
+}
 </style>
 </head>
 <body>
@@ -144,9 +158,10 @@ $('kR').value=S.k;$('kR').addEventListener('input',e=>{S.k=+e.target.value;keep(
 const fs=$('fs');let OPEN=false;
 function sheet(o){OPEN=o;fs.classList.toggle('open',o);fs.style.transform=''}
 $('bTop').addEventListener('click',()=>sheet(true));
+const LAND=matchMedia('(orientation:landscape) and (max-height:540px)');
 function dragger(el,opening){let y0=null,moved=0;
  el.addEventListener('pointerdown',e=>{y0=e.clientY;moved=0;el.setPointerCapture(e.pointerId);fs.classList.add('drag')});
- el.addEventListener('pointermove',e=>{if(y0==null)return;moved=e.clientY-y0;const h=fs.offsetHeight;
+ el.addEventListener('pointermove',e=>{if(y0==null||LAND.matches)return;moved=e.clientY-y0;const h=fs.offsetHeight;
   const y=opening?Math.max(0,h+Math.min(0,moved)):Math.max(0,moved);fs.style.transform=`translateY(${y}px)`});
  const end=()=>{if(y0==null)return;y0=null;fs.classList.remove('drag');
   if(Math.abs(moved)<8)sheet(opening);else sheet(opening?moved<-50:moved<80)};
@@ -161,7 +176,7 @@ const hudB=$('bHud');hudB.setAttribute('aria-pressed',S.hud);hudB.addEventListen
 // swipe on viewfinder
 let sx=null,sy=0;const cv=$('cv');
 cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
-cv.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))setF(S.f+(dx<0?1:-1),true)});
+cv.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))setF(S.f+(dx<0?1:-1),true);else if(OPEN&&Math.abs(dx)<10&&Math.abs(dy)<10)sheet(false)});
 
 // ---------- WebGL ----------
 const gc=document.createElement('canvas');
@@ -313,10 +328,10 @@ $('sSave').addEventListener('click',async()=>{if(!SHOTS.length)return;const d=aw
  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});$('sSave').textContent='เลือก "บันทึก" ในเมนูแชร์แล้ว';return}}catch(e){if(e&&e.name==='AbortError')return}
  for(const s of SHOTS){const a=document.createElement('a');a.href=s.url;a.download=s.name;document.body.appendChild(a);a.click();a.remove()}});
 
-setF(S.f,false);
+setF(S.f,false);setTimeout(()=>{$('hint').hidden=true},6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec()}else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam()});
 // auto-update: reload when a newer version is on the site
-const APPV='3';
+const APPV='4';
 const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC){location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 startCam();
