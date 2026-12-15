@@ -29,6 +29,7 @@ svg{display:block}
 <style>
 #cv{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 28%;display:block;touch-action:none}
 #cv.full{object-fit:cover}
+.sheet>.acts:first-of-type{flex:none}
 .grid3{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
 .flashW{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .flashW.on{opacity:1;transition:none}
@@ -42,6 +43,7 @@ svg{display:block}
 .pill .rec{background:#ff3b30;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:600 28px Kanit,sans-serif;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4;text-align:center}
 .toast.on{opacity:1}
+.saveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 90px);z-index:7;background:var(--y);color:#111;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.5)}
 .count{position:fixed;inset:0;display:grid;place-items:center;font:600 120px Kanit,sans-serif;text-shadow:0 4px 30px #000;pointer-events:none;z-index:6}
 .msg{position:fixed;left:16px;right:16px;top:calc(var(--st) + 90px);text-align:center;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none;z-index:3}
 </style>
@@ -55,6 +57,7 @@ svg{display:block}
 </div>
 <div class="pill" id="pill"><span id="pFilter">Night Vision</span><span class="rec" id="pRec" hidden>00:00</span></div>
 <div class="toast" id="toast"></div>
+<button type="button" class="saveBar" id="saveBar" hidden>แตะเพื่อบันทึกลงรูปภาพ</button>
 <div class="count" id="count" hidden></div>
 <p class="msg" id="msg" role="status"></p>
 
@@ -159,7 +162,8 @@ svg{display:block}
 .seg button[aria-pressed=true]{background:#636366;color:#fff}
 .viewer{position:fixed;inset:0;z-index:11;background:#000;display:grid;grid-template-rows:auto 1fr auto}
 .vtop{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:calc(var(--st) + 6px) calc(var(--sr) + 12px) 6px calc(var(--sl) + 12px)}
-.vtop button{background:none;color:var(--y);font-size:16px}
+.vtop button{background:none;color:var(--y);font-size:16px;padding:0 8px}.vr{display:flex}
+.ask{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px}.ask>div{background:#2c2c2e;border-radius:16px;padding:18px;max-width:300px;text-align:center;display:grid;gap:8px}.ask p{margin:0;font-size:14px;color:#ccc}.ask .acts button{background:#3a3a3c}.ask .acts .pri{background:var(--y);color:#111}
 .vmid{text-align:center;display:grid;line-height:1.2}.vmid small{color:#999;font-size:12px}
 .vs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
 .vs::-webkit-scrollbar{display:none}
@@ -174,20 +178,21 @@ svg{display:block}
 .ggrid button img{width:100%;height:100%;object-fit:cover;display:block}
 .ggrid button span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);border-radius:6px;padding:0 6px;font-size:11px}
 .ggrid{gap:2px!important}
-#gal{z-index:12}
+#gal{z-index:12;grid-template-rows:auto auto 1fr auto}
 .fb{position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);background:rgba(20,20,20,.94);border-radius:20px;padding:18px;display:grid;gap:10px;text-align:center;z-index:9}
 .fb p{margin:0;font-size:15px}
 .fb button{border-radius:14px;background:#2a2a2a}
 .fb .pri{background:var(--y);color:#111;font-weight:600}
 </style>
 <div class="viewer" id="vw" hidden>
- <div class="vtop"><button type="button" id="vClose">ปิด</button><div class="vmid"><b id="vCnt"></b><small id="vDate"></small></div><button type="button" id="vAll">ทั้งหมด</button></div>
+ <div class="vtop"><button type="button" id="vClose">ปิด</button><div class="vmid"><b id="vCnt"></b><small id="vDate"></small></div><div class="vr"><button type="button" id="vPh">รูปภาพในเครื่อง</button><button type="button" id="vAll">ทั้งหมด</button></div></div>
  <div class="vs" id="vs"></div>
- <div class="vempty" id="vEmpty" hidden><p>ยังไม่มีรูปในอัลบั้มของแอป</p><button type="button" id="vLib">เลือกรูปจากคลังภาพมาใส่ฟิลเตอร์</button></div>
+ <div class="vempty" id="vEmpty" hidden><p>ยังไม่มีรูปในอัลบั้มของแอป</p><button type="button" id="vPh2">เปิดแอปรูปภาพในเครื่อง</button><button type="button" id="vImp2">ดึงรูปจากอัลบั้มเข้ามาดูในแอป</button><button type="button" id="vLib">เลือกรูปมาใส่ฟิลเตอร์</button></div>
  <div class="vbot"><button type="button" id="vShare" aria-label="แชร์"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button><button type="button" class="pri" id="vSave">บันทึกลงรูปภาพ</button><button type="button" id="vDel">ลบ</button></div>
 </div>
 <div class="sheet" id="gal" hidden>
  <h2>อัลบั้ม NOMAD Cam <button type="button" id="gClose">ปิด</button></h2>
+ <div class="acts"><button type="button" id="gPh">เปิดแอปรูปภาพในเครื่อง</button><button type="button" id="gImp">ดึงรูปจากอัลบั้มเข้าแอป</button></div>
  <div class="ggrid" id="ggrid"></div>
  <div class="acts"><button type="button" class="pri" id="gSave">บันทึกทั้งหมดลงรูปภาพ</button><button type="button" id="gDel">ลบทั้งหมด</button></div>
 </div>
@@ -207,6 +212,8 @@ svg{display:block}
 <input type="file" id="iPh" accept="image/*" capture="environment" hidden>
 <input type="file" id="iVi" accept="video/*" capture="environment" hidden>
 <input type="file" id="iLi" accept="image/*,video/*" hidden>
+<input type="file" id="iImp" accept="image/*,video/*" multiple hidden>
+<div class="ask" id="ask" hidden><div><b>เปิดอัลบั้มรูปในเครื่อง?</b><p>NOMAD Cam จะเปิดแอปรูปภาพของไอโฟน ถ้าไอโฟนถามอีกครั้ง ให้กด "เปิด"</p><div class="acts"><button type="button" id="askNo">ไม่</button><button type="button" class="pri" id="askOk">ตกลง</button></div></div></div>
 
 <style>
 .lens{bottom:calc(var(--sb) + 232px)}
@@ -234,7 +241,7 @@ const CATS=[['all','ทั้งหมด'],['f','ฟิล์ม'],['h','สย
 const FX=[['เกรนฟิล์ม','#9a8f80'],['ฝุ่นและรอยขีด','#c9b48a'],['แสงรั่ว','linear-gradient(135deg,#ff6a2b,#ffd36b)'],['Halation','radial-gradient(#fff,#ff3a1a)'],['ขอบมืด','radial-gradient(#777,#000)'],['แสงฟุ้ง','radial-gradient(#fff,#888)'],['แฟลร์เลนส์','linear-gradient(90deg,transparent,#6ab0ff,transparent)'],['โบเก้','radial-gradient(circle at 30% 40%,#ffb84d 25%,#552 26%)'],['ประกายดาว','#fff6d0'],['สแกนไลน์','repeating-linear-gradient(#999 0 2px,#333 2px 4px)'],['สีเหลื่อม','linear-gradient(90deg,#f22,#2cf)'],['ภาพสั่น','#888'],['ฝน','linear-gradient(#5a7fa8,#223)'],['หิมะ','#e8f3ff'],['หมอก','#bbc'],['ผงแสงลอย','radial-gradient(#ffe7a0 20%,#332 22%)'],['กลิตช์','linear-gradient(90deg,#f0a,#0ff)'],['เทป VHS','linear-gradient(#36c,#c4a)']];
 const FR=['ไม่มีกรอบ','โพลารอยด์','ฟิล์ม 35mm','ช่องมองภาพ','ขอบดำ','ขอบขาว'];
 const ARS=['4:3','16:9','1:1','เต็มจอ'];
-const DEF={f:21,k:1,ev:0,tone:0,warm:0,sat:0,fx:Array(18).fill(0),es:1,frame:0,date:false,ar:0,timer:0,grid:false,mir:true,hud:true,sound:true,res4k:false,q:1};
+const DEF={f:21,k:1,ev:0,tone:0,warm:0,sat:0,fx:Array(18).fill(0),es:1,frame:0,date:false,ar:0,timer:0,grid:false,mir:true,hud:true,sound:true,res4k:false,q:1,autosave:true};
 let saved={};try{saved=JSON.parse(localStorage.getItem('nomadcam2')||'{}')}catch(e){}
 const S=Object.assign({},DEF,saved,{face:'environment',mode:'none',z:1,flash:false});
 if(!Array.isArray(S.fx)||S.fx.length!==18)S.fx=DEF.fx.slice();if(S.f>=FL.length)S.f=21;
@@ -453,7 +460,7 @@ $('bChev').addEventListener('click',()=>{const w=$('crw');w.hidden=!w.hidden;$('
 // ---------- settings ----------
 function setDraw(){const sw=(k,a,b)=>`<div class="it"><span>${a}${b?`<small>${b}</small>`:''}</span><button type="button" class="sw" data-k="${k}" aria-pressed="${!!S[k]}" aria-label="${a}"></button></div>`;
  const sg=(k,a,opts)=>`<div class="it"><span>${a}</span><div class="seg" data-k="${k}">${opts.map((o,i)=>`<button type="button" data-v="${i}" aria-pressed="${(+S[k])===i}">${o}</button>`).join('')}</div></div>`;
- $('setlist').innerHTML=sw('grid','เส้นตาราง','ช่วยจัดองค์ประกอบภาพ')+sw('mir','กลับภาพกล้องหน้า','ภาพเซลฟี่เหมือนกระจก')+sw('hud','ตัวหนังสือบนจอ (HUD)','Night Vision, VHS, วงจรปิด')+sw('date','วันที่แบบฟิล์ม','ตัวเลขสีส้มมุมขวาล่าง')+sw('sound','เสียงชัตเตอร์','')+
+ $('setlist').innerHTML=sw('grid','เส้นตาราง','ช่วยจัดองค์ประกอบภาพ')+sw('mir','กลับภาพกล้องหน้า','ภาพเซลฟี่เหมือนกระจก')+sw('hud','ตัวหนังสือบนจอ (HUD)','Night Vision, VHS, วงจรปิด')+sw('date','วันที่แบบฟิล์ม','ตัวเลขสีส้มมุมขวาล่าง')+sw('autosave','บันทึกลงรูปภาพทุกครั้งที่ถ่าย','ถ่ายเสร็จจะเปิดหน้าบันทึกของไอโฟนให้ทันที')+sw('sound','เสียงชัตเตอร์','')+
   sg('res4k','บันทึกวิดีโอ',['HD 1080p','4K'])+sg('q','คุณภาพรูป',['สูง','สูงสุด'])+sg('ar','อัตราส่วนภาพ',ARS)}
 $('bSet').addEventListener('click',()=>{setDraw();$('setS').hidden=false});
 $('sClose').addEventListener('click',()=>{$('setS').hidden=true;crDraw()});
@@ -534,7 +541,11 @@ function loop(){const t=(performance.now()-T0)/1000;
 const SHOTS=[];
 const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`};
 function thumbOf(isVid){if(!isVid)return null;const c=document.createElement('canvas');c.width=160;c.height=160;const g=c.getContext('2d'),k=Math.max(160/cv.width,160/cv.height);g.drawImage(cv,(160-cv.width*k)/2,(160-cv.height*k)/2,cv.width*k,cv.height*k);return c.toDataURL('image/jpeg',.8)}
-function addShot(blob,ext,isVid){const name=`nomadcam-${FL[S.f].s}-${stamp()}-${SHOTS.length+1}.${ext}`;const r={blob,name,isVid,poster:thumbOf(isVid),ts:Date.now()};r.url=URL.createObjectURL(blob);SHOTS.push(r);dbPut(r);updThumb()}
+function addShot(blob,ext,isVid){const name=`nomadcam-${FL[S.f].s}-${stamp()}-${SHOTS.length+1}.${ext}`;const r={blob,name,isVid,poster:thumbOf(isVid),ts:Date.now()};r.url=URL.createObjectURL(blob);SHOTS.push(r);dbPut(r);updThumb();if(S.autosave)autoSave(r)}
+async function autoSave(r){const d=await DL;if(d){try{await d.save({filename:r.name,data:r.blob})}catch(e){}return}
+ const f=new File([r.blob],r.name,{type:r.blob.type});if(!(navigator.canShare&&navigator.canShare({files:[f]}))){saveBar(r);return}
+ try{await navigator.share({files:[f]})}catch(e){if(!e||e.name!=='AbortError')saveBar(r)}}
+let sbT=0;function saveBar(r){const b=$('saveBar');b.hidden=false;b.onclick=async()=>{b.hidden=true;const f=new File([r.blob],r.name,{type:r.blob.type});try{await navigator.share({files:[f]})}catch(e){}};clearTimeout(sbT);sbT=setTimeout(()=>b.hidden=true,8000)}
 function updThumb(){const th=$('bGal');[...th.querySelectorAll('img')].forEach(x=>x.remove());const last=SHOTS[SHOTS.length-1];$('cnt').hidden=true;if(!last)return;const im=new Image();im.alt='';im.src=last.isVid?last.poster:last.url;th.prepend(im)}
 // on-device album (IndexedDB)
 let DB=null;const dbOpen=()=>new Promise(res=>{try{const q=indexedDB.open('nomadcam',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>{DB=q.result;res(DB)};q.onerror=()=>res(null)}catch(e){res(null)}});
@@ -590,7 +601,7 @@ function vInfo(){VI=Math.round(vs.scrollLeft/Math.max(1,vs.clientWidth));const s
  if(s){const d=new Date(s.ts||Date.now());$('vDate').textContent=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`}else $('vDate').textContent='';
  [...vs.querySelectorAll('video')].forEach((v,k)=>{if(v.parentNode!==vs.children[VI])v.pause()})}
 let vT=0;vs.addEventListener('scroll',()=>{clearTimeout(vT);vT=setTimeout(vInfo,60)});
-$('bGal').addEventListener('click',()=>vOpen(SHOTS.length-1));
+$('bGal').addEventListener('click',()=>{if(!SHOTS.length){goPhotos();return}vOpen(SHOTS.length-1)});
 $('vClose').addEventListener('click',()=>{vw.hidden=true;vs.innerHTML=''});
 $('vAll').addEventListener('click',()=>{$('ggrid').innerHTML=SHOTS.map((s,i)=>`<button type="button" data-i="${i}"><img src="${s.isVid?s.poster:s.url}" alt="">${s.isVid?'<span>วิดีโอ</span>':''}</button>`).join('');$('gal').hidden=false});
 $('ggrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gal').hidden=true;vOpen(+b.dataset.i)});
@@ -610,12 +621,26 @@ let delArm=0;$('vDel').addEventListener('click',()=>{const s=SHOTS[VI];if(!s)ret
 let gdArm=0;$('gDel').addEventListener('click',()=>{const b=$('gDel');if(!gdArm){gdArm=1;b.textContent='แตะอีกครั้งเพื่อลบทั้งหมด';setTimeout(()=>{gdArm=0;b.textContent='ลบทั้งหมด'},2500);return}
  gdArm=0;b.textContent='ลบทั้งหมด';SHOTS.splice(0).forEach(s=>{dbDel(s);URL.revokeObjectURL(s.url)});updThumb();$('gal').hidden=true;vw.hidden=true});
 
+// ---------- device album ----------
+function askPhotos(){$('ask').hidden=false}
+$('askNo').addEventListener('click',()=>{$('ask').hidden=true});
+$('askOk').addEventListener('click',()=>{$('ask').hidden=true;try{localStorage.setItem('nc-photos-ok','1')}catch(e){}openPhotos()});
+function openPhotos(){const t0=Date.now();location.href='photos-redirect://';setTimeout(()=>{if(!document.hidden&&Date.now()-t0<2500){toast('เปิดแอปรูปภาพไม่ได้');msg('เครื่องนี้ไม่ยอมให้เปิดแอปรูปภาพจากเว็บ ใช้ "ดึงรูปจากอัลบั้มเข้าแอป" แทนได้');setTimeout(()=>msg(''),5000)}},1800)}
+function goPhotos(){let ok=null;try{ok=localStorage.getItem('nc-photos-ok')}catch(e){}ok?openPhotos():askPhotos()}
+['vPh','vPh2','gPh'].forEach(id=>$(id).addEventListener('click',goPhotos));
+['vImp2','gImp'].forEach(id=>$(id).addEventListener('click',()=>$('iImp').click()));
+$('iImp').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ for(const f of fs){const isVid=f.type.startsWith('video');const r={blob:f,name:f.name,isVid,poster:null,ts:f.lastModified||Date.now(),url:URL.createObjectURL(f)};
+  if(isVid){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=r.url;v.addEventListener('loadeddata',()=>{try{const c=document.createElement('canvas');c.width=160;c.height=160;const k=Math.max(160/v.videoWidth,160/v.videoHeight);c.getContext('2d').drawImage(v,(160-v.videoWidth*k)/2,(160-v.videoHeight*k)/2,v.videoWidth*k,v.videoHeight*k);r.poster=c.toDataURL('image/jpeg',.8)}catch(e){}dbPut(r);updThumb()},{once:true})}
+  else dbPut(r);SHOTS.push(r)}
+ updThumb();$('gal').hidden=true;vOpen(SHOTS.length-fs.length);toast(`ดึงมา ${fs.length} ไฟล์`)});
+
 // ---------- start ----------
 setF(S.f,false);crDraw();setTab('f');$('grid3').hidden=!S.grid;cv.classList.toggle('full',S.ar===3);
 addEventListener('resize',()=>{placeLens()});
 const botRO=new ResizeObserver(()=>placeLens());botRO.observe($('bot'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRec();else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam(curDev)});
-const APPV='9';
+const APPV='11';
 const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC)location.replace(location.pathname+'?v='+v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 requestAnimationFrame(loop);
