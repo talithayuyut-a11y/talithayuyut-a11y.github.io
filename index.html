@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOMAD Cam">
+<meta name="theme-color" content="#07090a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>NOMAD Cam</title>
+<meta name="claude:search" content="A phone camera filter app in Thai. Shoot a photo or video with the phone camera, then apply live WebGL filters such as night vision, thermal, horror, glitch, VHS, pixel, neon edges, cinema, haunted fog, hellfire and CCTV, and save the result. Dark camera-style interface with a filter strip and a big shutter button.">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090a;--panel:#121719;--line:#243034;--ink:#eaf2ee;--mute:#93a6a0;--acc:#4dff88}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Kanit,system-ui,sans-serif;overflow-x:clip}
+button{font:500 15px Kanit,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:grid;gap:12px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font:800 30px/1.05 Kanit,sans-serif;margin:0}
+h1 span{color:var(--acc)}
+.live{flex:none;min-height:38px;font-size:14px}
+.stage{position:relative;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line);display:flex;justify-content:center;align-items:center;min-height:300px}
+.stage canvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto}
+.badge{position:absolute;left:12px;top:10px;font-size:13px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.55);color:var(--acc)}
+</style>
+<main>
+<header><h1>NOMAD <span>Cam</span></h1><button type="button" class="live" id="bLive">กล้องสด</button></header>
+<div class="stage"><canvas id="cv" aria-label="ภาพตัวอย่างพร้อมฟิลเตอร์"></canvas><span class="badge" id="badge">ภาพตัวอย่าง</span></div>
+
+<style>
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 auto;scroll-snap-align:start;display:grid;justify-items:center;gap:4px;padding:8px 10px;min-width:84px;font-size:14px}
+.strip i{width:46px;height:46px;border-radius:50%;display:block}
+.strip button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ctl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.ctl output{text-align:right;color:var(--mute)}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.tog{display:flex;gap:8px;flex-wrap:wrap}
+.tog button{flex:1 1 0}
+.tog button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+</style>
+<div class="strip" id="strip" role="group" aria-label="ฟิลเตอร์"></div>
+<div class="ctl"><label for="kR">ความแรง</label><input type="range" id="kR" min="0" max="1" step="0.05" value="1"><output id="kO">100%</output></div>
+<div class="tog"><button type="button" id="bHud" aria-pressed="true">หน้าจอ HUD</button><button type="button" id="bMir" aria-pressed="false">กลับซ้ายขวา</button></div>
+
+<style>
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:6px 0}
+.shut{width:78px;height:78px;border-radius:50%;border:4px solid var(--ink);background:var(--acc);padding:0;box-shadow:inset 0 0 0 4px var(--bg)}
+.shut.rec{background:#ff3b3b}
+.bar .l,.bar .r{display:grid;gap:6px}
+.prog{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--acc)}
+.msg{margin:0;min-height:1.5em;font-size:14px;color:var(--mute);text-align:center}
+.save{display:flex;gap:8px;flex-wrap:wrap}
+.save button{flex:1 1 0}
+.primary{background:var(--acc);border-color:var(--acc);color:#04130a;font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<div class="bar">
+ <div class="l"><button type="button" id="bLib">คลังภาพ</button></div>
+ <button type="button" class="shut" id="bShot" aria-label="ถ่ายรูป"></button>
+ <div class="r"><button type="button" id="bVid">ถ่ายวิดีโอ</button></div>
+</div>
+<div class="save" id="saveRow" hidden>
+ <button type="button" class="primary" id="bSave">บันทึกรูป</button>
+ <button type="button" class="primary" id="bExp">ส่งออกวิดีโอ</button>
+</div>
+<div class="prog" id="prog" hidden><div class="pbar"><i id="pFill"></i></div><div style="display:flex;justify-content:space-between"><span id="pTxt">กำลังส่งออก…</span><b id="pPc">0%</b></div><button type="button" id="pCancel">ยกเลิก</button></div>
+<p class="msg" id="msg" role="status"></p>
+<p class="note">กดปุ่มกลางเพื่อเปิดกล้องไอโฟนถ่ายรูป หรือ "ถ่ายวิดีโอ" เพื่ออัดคลิป ถ่ายเสร็จฟิลเตอร์จะใส่ให้ทันที เลื่อนเปลี่ยนฟิลเตอร์ได้ก่อนบันทึก ภาพตอนเปิดหน้าเป็นฉากตัวอย่างที่วาดด้วยโค้ด</p>
+<input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="fVideo" accept="video/*" capture="environment" hidden>
+<input type="file" id="fLib" accept="image/*,video/*" hidden>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const FL=[['ปกติ','#888'],['Night Vision','#2bd94f'],['ความร้อน','linear-gradient(135deg,#1b0a5c,#d0213a,#ffd23a)'],['หลอน','#5a0d12'],['กลิตช์','linear-gradient(90deg,#ff2b5c,#00e5ff)'],['VHS','linear-gradient(#3b6dd1,#d14f9b)'],['พิกเซล','repeating-conic-gradient(#ffb13b 0 25%,#3b7bff 0 50%)'],['ไซเบอร์','linear-gradient(135deg,#b44dff,#00e5ff)'],['ภาพยนตร์','linear-gradient(135deg,#0f5d66,#e08a3c)'],['หมอกหลอน','radial-gradient(#b44dff,#07040c)'],['ไฟนรก','radial-gradient(circle at 50% 80%,#ffe2a8,#c9372b 50%,#100)'],['กล้องวงจรปิด','#6b6f70']];
+const S={f:1,k:1,hud:true,mir:false,mode:'demo',src:null,isVid:false,busy:false};
+const strip=$('strip');
+strip.innerHTML=FL.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.f}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('');
+strip.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.f=+b.dataset.i;[...strip.children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('kR').addEventListener('input',e=>{S.k=+e.target.value;$('kO').textContent=Math.round(S.k*100)+'%'});
+$('bHud').addEventListener('click',()=>{S.hud=!S.hud;$('bHud').setAttribute('aria-pressed',S.hud)});
+$('bMir').addEventListener('click',()=>{S.mir=!S.mir;$('bMir').setAttribute('aria-pressed',S.mir)});
+const msg=t=>$('msg').textContent=t;
+
+// ---------- WebGL ----------
+const gc=document.createElement('canvas');
+const gl=gc.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false});
+const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D U;uniform vec2 R;uniform float T,K,M;uniform int F;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+vec3 tx(vec2 uv){uv=clamp(uv,0.,1.);if(M>.5)uv.x=1.-uv.x;return texture2D(U,uv).rgb;}
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 blur(vec2 uv,float r){vec2 p=r/R;return (tx(uv)*4.+tx(uv+vec2(p.x,0))+tx(uv-vec2(p.x,0))+tx(uv+vec2(0,p.y))+tx(uv-vec2(0,p.y))+tx(uv+p)+tx(uv-p)+tx(uv+vec2(p.x,-p.y))+tx(uv-vec2(p.x,-p.y)))/12.;}
+vec2 barrel(vec2 uv,float k){vec2 c=uv-.5;return .5+c*(1.+k*dot(c,c));}
+float vig(vec2 uv,float s){vec2 c=(uv-.5)*vec2(R.x/min(R.x,R.y),R.y/min(R.x,R.y));return 1.-s*dot(c,c);}
+void main(){vec2 uv=v;vec3 o=tx(uv),c=o;float g=h(uv*R+fract(T*7.)*100.)-.5;
+ if(F==1){vec2 u=barrel(uv,.25);vec3 b=blur(u,3.);float l=L(tx(u))*.6+L(b)*.7;l=pow(l,.75)*1.5;l+=max(L(b)-.55,0.)*1.6;l+=g*.22;l*=.94+.06*sin(T*60.);l*=.88+.12*sin(u.y*R.y*1.3);
+  vec2 cc=(u-.5)*vec2(R.x/min(R.x,R.y),R.y/min(R.x,R.y));float m=smoothstep(.62,.52,length(cc*vec2(.75,1.)));c=vec3(.12,1.,.3)*l*mix(.15,1.,m);}
+ else if(F==2){float l=L(blur(uv,4.));l=smoothstep(.05,.95,l);vec3 a=vec3(0,0,.1),b=vec3(.35,0,.6),d=vec3(.95,.1,.2),e=vec3(1,.6,0),f=vec3(1,1,.7);
+  c=l<.25?mix(a,b,l*4.):l<.5?mix(b,d,(l-.25)*4.):l<.75?mix(d,e,(l-.5)*4.):mix(e,f,(l-.75)*4.);c+=g*.04;}
+ else if(F==3){float l=L(o);l=smoothstep(.04,.9,l);c=mix(vec3(.05,.0,.01),vec3(.85,.9,.86),l);c=mix(c,vec3(o.r*1.2,o.g*.3,o.b*.3),smoothstep(.15,.5,o.r-max(o.g,o.b))*.9);
+  c*=.88+.12*step(.08,h(vec2(floor(T*14.),3.)));c+=g*.16;c*=clamp(vig(uv,1.5),0.,1.);}
+ else if(F==4){float t=floor(T*10.),by=floor(uv.y*24.),r=h(vec2(by,t));vec2 u=uv;if(r>.78)u.x+=(h(vec2(t,by))-.5)*.14;float s=.006+.02*step(.85,h(vec2(t,1.)));
+  c=vec3(tx(u+vec2(s,0)).r,tx(u).g,tx(u-vec2(s,0)).b);if(h(vec2(floor(uv.y*60.),t))>.97)c=1.-c;c+=g*.08;}
+ else if(F==5){vec2 u=uv;u.x+=sin(u.y*35.+T*4.)*.0015+(h(vec2(floor(u.y*R.y/3.),floor(T*20.)))-.5)*.003;float tr=fract(T*.12);float band=smoothstep(.03,0.,abs(u.y-tr));u.x+=band*.02*sin(T*90.);
+  vec3 b=blur(u,2.);c=vec3(blur(u+vec2(.005,0),3.).r,b.g,blur(u-vec2(.005,0),3.).b);c=mix(vec3(L(c)),c,1.25)*vec3(1.05,1.,1.08);c+=band*g*.8+g*.1;c*=.94+.06*sin(u.y*R.y*1.5);
+  c+=smoothstep(.06,0.,uv.y)*abs(g)*1.3;c*=clamp(vig(uv,.5),0.,1.);}
+ else if(F==6){float s=max(3.,(5.+11.*K)*min(R.x,R.y)/1080.);vec2 u=(floor(uv*R/s)+.5)*s/R;c=tx(u);c=floor(c*4.999)/4.;vec2 q=fract(uv*R/s);c*=.82+.18*step(.12,q.x)*step(.12,q.y);}
+ else if(F==7){vec2 p=1.5/R;float tl=L(tx(uv+vec2(-p.x,p.y))),t0=L(tx(uv+vec2(0,p.y))),tr=L(tx(uv+p)),l0=L(tx(uv-vec2(p.x,0))),r0=L(tx(uv+vec2(p.x,0))),bl=L(tx(uv-p)),b0=L(tx(uv-vec2(0,p.y))),br=L(tx(uv+vec2(p.x,-p.y)));
+  float gx=tr+2.*r0+br-tl-2.*l0-bl,gy=tl+2.*t0+tr-bl-2.*b0-br,e=smoothstep(.08,.5,length(vec2(gx,gy)));vec3 nc=mix(vec3(.71,.3,1.),vec3(0,.9,1.),uv.y+.2*sin(T+uv.x*4.));
+  c=o*.12*vec3(.5,.4,.9)+nc*e*1.6;c*=.93+.07*sin(uv.y*R.y*.8);}
+ else if(F==8){float l=L(o);c=mix(o,vec3(l),.25);c=c*c*(3.-2.*c);c=mix(c*vec3(.75,1.02,1.08),c*vec3(1.12,.98,.82),smoothstep(.2,.8,l));c+=g*.06;c*=clamp(vig(uv,.7),0.,1.);
+  float bar=.1;if(uv.y<bar||uv.y>1.-bar)c=vec3(0);}
+ else if(F==9){vec2 p=(uv-.5)*R/min(R.x,R.y)*2.6;vec2 q=vec2(fbm(p+vec2(0,T*.12)),fbm(p+vec2(5.2,1.3)-T*.1));float f=fbm(p+1.3*q+vec2(T*.06,0));
+  vec3 base=mix(vec3(L(o)),o,.4)*.75*vec3(.85,.8,1.);vec3 fog=mix(vec3(.71,.3,1.),vec3(0,.9,1.),q.x);c=base+fog*smoothstep(.35,1.,f)*.8;c*=clamp(vig(uv,1.),0.,1.);}
+ else if(F==10){vec2 p=(uv-.5)*R/min(R.x,R.y)*2.;p.y+=T*.7;float f=fbm(p*1.6+1.2*fbm(p*2.2));float fl=f+(.45-uv.y)*1.5;
+  c=o*vec3(1.,.7,.55)*.7;c=mix(c,vec3(.8,.12,.04),smoothstep(0.,.3,fl)*.85);c=mix(c,vec3(1.,.55,.1),smoothstep(.25,.55,fl));c+=vec3(1.,.9,.6)*smoothstep(.5,.8,fl);c+=g*.05;}
+ else if(F==11){vec2 u=barrel(uv,.18);float l=L(tx(u));l=smoothstep(.06,.9,l);c=vec3(l)*vec3(.92,1.,.96);c+=g*.2;c*=.9+.1*sin(u.y*R.y*1.1+T*8.);float r=fract(T*.2);c+=smoothstep(.02,0.,abs(uv.y-r))*.08;
+  if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)c=vec3(0);c*=clamp(vig(uv,.7),0.,1.);}
+ gl_FragColor=vec4(clamp(mix(o,c,K),0.,1.),1.);}`;
+let U={},tex=null,GLOK=false;
+if(gl){try{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const lc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(lc);gl.vertexAttribPointer(lc,2,gl.FLOAT,false,0,0);
+ ['U','R','T','K','M','F'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+ tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);GLOK=true}
+ catch(e){console.error(e)}}
+if(!GLOK)msg('เครื่องนี้เปิด WebGL ไม่ได้ ฟิลเตอร์จะไม่ทำงาน');
+const MAXT=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):4096;
+
+// ---------- output canvas + HUD ----------
+const cv=$('cv'),cx=cv.getContext('2d');
+const pad=n=>String(n).padStart(2,'0');
+function hud(W,H,t){if(!S.hud)return;const f=S.f,u=Math.min(W,H)/100;cx.save();cx.font=`600 ${Math.round(u*4.2)}px Kanit,monospace`;cx.textBaseline='top';
+ const d=new Date(),ds=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+ if(f===1){cx.strokeStyle='rgba(120,255,150,.75)';cx.fillStyle='rgba(120,255,150,.85)';cx.lineWidth=Math.max(1,u*.3);const x=W/2,y=H/2,r=u*6;
+  cx.beginPath();cx.moveTo(x-r*2,y);cx.lineTo(x-r*.6,y);cx.moveTo(x+r*.6,y);cx.lineTo(x+r*2,y);cx.moveTo(x,y-r*2);cx.lineTo(x,y-r*.6);cx.moveTo(x,y+r*.6);cx.lineTo(x,y+r*2);cx.stroke();
+  cx.fillText('NV  GEN-3  x'+(1+S.k*3).toFixed(1),u*5,u*5);cx.textAlign='right';cx.fillText(ds,W-u*5,H-u*9);}
+ else if(f===11){cx.fillStyle='rgba(255,255,255,.9)';cx.fillText('CAM 01',u*4,u*4);cx.textAlign='right';cx.fillText(ds,W-u*4,u*4);
+  if(Math.floor(t*1.5)%2===0){cx.fillStyle='#ff3030';cx.beginPath();cx.arc(W-u*7,H-u*7,u*1.8,0,7);cx.fill()}cx.fillStyle='rgba(255,255,255,.9)';cx.fillText('REC',W-u*10,H-u*9.2);}
+ else if(f===5){cx.fillStyle='rgba(255,255,255,.92)';cx.shadowColor='#000';cx.shadowBlur=u;cx.fillText('PLAY ▶',u*5,u*5);cx.textAlign='left';cx.fillText(`${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}. ${pad(d.getDate())} 1998`,u*5,H-u*10);}
+ cx.restore()}
+function render(src,sw,sh,t){if(!GLOK||!sw||!sh)return;let W=sw,H=sh;const lim=S.lim||1920,s=Math.min(1,lim/Math.max(W,H),MAXT/Math.max(W,H));W=Math.round(W*s/2)*2;H=Math.round(H*s/2)*2;
+ if(gc.width!==W||gc.height!==H){gc.width=W;gc.height=H}if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ gl.viewport(0,0,W,H);gl.bindTexture(gl.TEXTURE_2D,tex);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){return}
+ gl.uniform1i(U.U,0);gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform1f(U.K,S.k);gl.uniform1f(U.M,S.mir?1:0);gl.uniform1i(U.F,S.f);gl.drawArrays(gl.TRIANGLES,0,3);
+ cx.drawImage(gc,0,0);hud(W,H,t)}
+
+// ---------- demo scene (drawn with code) ----------
+const dc=document.createElement('canvas');dc.width=720;dc.height=960;const dx=dc.getContext('2d');
+function demo(t){const W=720,H=960;const sk=dx.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#1a2440');sk.addColorStop(.6,'#3a3550');sk.addColorStop(1,'#141416');dx.fillStyle=sk;dx.fillRect(0,0,W,H);
+ dx.fillStyle='#f3ecd0';dx.beginPath();dx.arc(560,170,52,0,7);dx.fill();
+ dx.fillStyle='#0d0f14';[[0,520,150,440],[130,420,130,540],[250,560,120,400],[360,380,170,580],[520,470,200,490]].forEach(([x,y,w,h],i)=>{dx.fillRect(x,y,w,h);
+  for(let r=0;r<10;r++)for(let c=0;c<4;c++){const on=Math.sin(i*9.1+r*3.7+c*5.3)>.35;if(on){dx.fillStyle=Math.sin(i+r+c+t*.5)>.96?'#fff3b0':'#e0b45a';dx.fillRect(x+12+c*(w-24)/4,y+20+r*40,12,18);dx.fillStyle='#0d0f14'}}});
+ dx.fillStyle='#22232a';dx.fillRect(0,860,W,100);const px=(t*90)%(W+120)-60;dx.fillStyle='#08080a';dx.beginPath();dx.ellipse(px,820,22,60,0,0,7);dx.fill();dx.beginPath();dx.arc(px,745,20,0,7);dx.fill();
+ const lx=W-((t*160)%(W+300));dx.fillStyle='rgba(255,250,220,.95)';dx.beginPath();dx.arc(lx,900,14,0,7);dx.arc(lx+60,900,14,0,7);dx.fill();}
+
+// ---------- sources ----------
+const vid=document.createElement('video');vid.playsInline=true;vid.setAttribute('playsinline','');vid.muted=true;vid.loop=true;
+let img=null,stream=null,objURL=null;
+function setMode(m){S.mode=m;$('saveRow').hidden=!(m==='photo'||m==='video');$('bSave').hidden=false;$('bExp').hidden=m!=='video';
+ $('badge').textContent={demo:'ภาพตัวอย่าง',photo:'รูปของคุณ',video:'คลิปของคุณ',live:'กล้องสด'}[m];$('bShot').classList.toggle('rec',false)}
+function stopLive(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function loadFile(f){if(!f)return;stopLive();if(objURL)URL.revokeObjectURL(objURL);objURL=URL.createObjectURL(f);msg('');
+ if(f.type.startsWith('video')){vid.srcObject=null;vid.src=objURL;vid.loop=true;vid.muted=true;try{await vid.play()}catch(e){}setMode('video')}
+ else{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,MAXT/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);img=c;setMode('photo')};
+  im.onerror=()=>msg('เปิดไฟล์รูปนี้ไม่ได้ ลองรูปอื่น');im.src=objURL}}
+['fPhoto','fVideo','fLib'].forEach(id=>$(id).addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''}));
+
+let REC=null;
+$('bShot').addEventListener('click',()=>{if(S.mode==='live'){if(REC)return;snapLive();return}$('fPhoto').click()});
+$('bVid').addEventListener('click',()=>{if(S.mode==='live'){REC?stopRec():startLiveRec();return}$('fVideo').click()});
+$('bLib').addEventListener('click',()=>$('fLib').click());
+$('bLive').addEventListener('click',async()=>{if(S.mode==='live'){stopLive();setMode('demo');$('bLive').textContent='กล้องสด';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:true}).catch(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}));
+  vid.src='';vid.srcObject=stream;vid.muted=true;await vid.play();setMode('live');$('bLive').textContent='ปิดกล้องสด';msg('กล้องสดพร้อม ปุ่มกลาง = ถ่ายรูป · ถ่ายวิดีโอ = เริ่ม/หยุดอัด')}
+ catch(e){msg('ในแอป Claude เปิดกล้องสดไม่ได้ ใช้ปุ่มถ่ายรูป/ถ่ายวิดีโอด้านล่างแทน (เปิดกล้องไอโฟนให้ถ่าย แล้วใส่ฟิลเตอร์ให้ทันที)')}});
+
+// ---------- loop ----------
+const T0=performance.now();let EXP=null;
+function loop(){const t=(performance.now()-T0)/1000;
+ if(EXP){}else if(S.mode==='demo'){demo(t);S.lim=1280;render(dc,720,960,t)}
+ else if(S.mode==='photo'&&img){S.lim=1600;render(img,img.width,img.height,t)}
+ else if((S.mode==='video'||S.mode==='live')&&vid.readyState>=2){S.lim=1920;render(vid,vid.videoWidth,vid.videoHeight,t)}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// ---------- saving ----------
+const DL=(window.claude&&window.claude.use?Promise.resolve(window.claude.use('downloads')):Promise.resolve(null)).catch(()=>null);
+async function save(blob,name){const d=await DL;if(!d){
+  const file=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});msg('เลือก "บันทึกภาพ/บันทึกวิดีโอ" เพื่อเก็บลงรูปภาพ');return true}}catch(e){if(e&&e.name==='AbortError'){msg('ยกเลิกการบันทึก');return false}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(e){msg('บันทึกไม่สำเร็จ');return false}}
+ try{await d.save({filename:name,data:blob});return true}catch(e){const c=e&&e.code;msg(c==='declined'?'ยกเลิกการบันทึก':c==='rate_limited'?'รอสักครู่แล้วลองใหม่':'บันทึกไม่สำเร็จ ลองอีกครั้ง');return false}}
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`};
+const fname=()=>'nomadcam-'+['normal','nightvision','thermal','horror','glitch','vhs','pixel','cyber','cinema','fog','hellfire','cctv'][S.f]+'-'+stamp();
+async function savePhoto(src,w,h){EXP=1;const t=(performance.now()-T0)/1000;S.lim=4096;render(src,w,h,t);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.93));EXP=null;if(!blob){msg('สร้างรูปไม่ได้');return}
+ msg('กำลังบันทึก…');if(await save(blob,fname()+'.jpg'))msg(`บันทึกรูปแล้ว ${cv.width}×${cv.height}`)}
+$('bSave').addEventListener('click',()=>{if(S.mode==='photo'&&img)savePhoto(img,img.width,img.height);else if(S.mode==='video'&&vid.readyState>=2)savePhoto(vid,vid.videoWidth,vid.videoHeight)});
+function snapLive(){if(vid.readyState>=2)savePhoto(vid,vid.videoWidth,vid.videoHeight)}
+
+const pickMime=()=>{for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''};
+function recorder(audioTracks){if(!window.MediaRecorder||!cv.captureStream){msg('เบราว์เซอร์นี้อัดวิดีโอไม่ได้');return null}
+ const mime=pickMime(),vs=cv.captureStream(30),st=new MediaStream([...vs.getVideoTracks(),...(audioTracks||[])]),opt={videoBitsPerSecond:14e6,audioBitsPerSecond:160000};if(mime)opt.mimeType=mime;
+ try{const r=new MediaRecorder(st,opt),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};return{r,ch,mime,ext:mime.includes('mp4')?'mp4':'webm',vs}}catch(e){msg('เริ่มอัดไม่ได้ในเครื่องนี้');return null}}
+async function finish(R,cancel){R.vs.getVideoTracks().forEach(t=>t.stop());if(cancel){msg('ยกเลิกแล้ว');return}
+ const blob=new Blob(R.ch,{type:R.mime||'video/webm'});if(!blob.size){msg('อัดไม่ได้ภาพ ลองอีกครั้ง');return}
+ msg('กำลังบันทึก…');if(await save(blob,fname()+'.'+R.ext))msg(`บันทึกวิดีโอแล้ว (${(blob.size/1e6).toFixed(1)} MB)`)}
+
+function startLiveRec(){const R=recorder(stream?stream.getAudioTracks():[]);if(!R)return;REC=R;R.r.onstop=()=>{REC=null;$('bVid').textContent='ถ่ายวิดีโอ';$('bShot').classList.remove('rec');finish(R,false)};
+ R.r.start(250);$('bVid').textContent='หยุดอัด';$('bShot').classList.add('rec');msg('กำลังอัด…')}
+function stopRec(){if(REC)REC.r.stop()}
+
+let AC=null,ASRC=null,cancelled=false;
+$('bExp').addEventListener('click',async()=>{if(S.busy||S.mode!=='video')return;S.busy=true;cancelled=false;$('bExp').disabled=true;
+ let at=[];try{const C=window.AudioContext||window.webkitAudioContext;if(!AC)AC=new C();await AC.resume();if(!ASRC)ASRC=AC.createMediaElementSource(vid);const dest=AC.createMediaStreamDestination();ASRC.disconnect();ASRC.connect(dest);ASRC.connect(AC.destination);at=dest.stream.getAudioTracks()}catch(e){at=[]}
+ vid.pause();vid.loop=false;vid.muted=!at.length;vid.currentTime=0;await new Promise(r=>{vid.onseeked=r;setTimeout(r,800)});
+ const R=recorder(at);if(!R){S.busy=false;$('bExp').disabled=false;return}
+ const P=$('prog');P.hidden=false;$('pFill').style.width='0';$('pPc').textContent='0%';$('pTxt').textContent='กำลังใส่ฟิลเตอร์ทีละเฟรม…';
+ const tick=()=>{if(!S.busy)return;const p=vid.duration?vid.currentTime/vid.duration:0;$('pFill').style.width=Math.round(p*100)+'%';$('pPc').textContent=Math.round(p*100)+'%';requestAnimationFrame(tick)};
+ const done=()=>{if(R.r.state!=='inactive')R.r.stop()};
+ R.r.onstop=()=>{S.busy=false;P.hidden=true;$('bExp').disabled=false;vid.onended=null;vid.loop=true;vid.muted=true;if(ASRC)try{ASRC.disconnect()}catch(e){};vid.play().catch(()=>{});finish(R,cancelled)};
+ vid.onended=done;$('pCancel').onclick=()=>{cancelled=true;vid.pause();done()};
+ R.r.start(250);try{await vid.play()}catch(e){msg('เล่นคลิปไม่ได้ แตะส่งออกอีกครั้ง');cancelled=true;done();return}tick()});
+setMode('demo');
+}
+</script>
+</body>
+</html>
