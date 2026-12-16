@@ -57,6 +57,7 @@ svg{display:block}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:600 28px Kanit,sans-serif;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .25s;z-index:4;text-align:center}
 .toast.on{opacity:1}
 .saveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 90px);z-index:7;background:var(--y);color:#111;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.sleep{position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.72);border-radius:0;font-size:16px;line-height:1.6;color:#ddd}.sleep b{color:var(--y);font-size:20px}
 .count{position:fixed;inset:0;display:grid;place-items:center;font:600 120px Kanit,sans-serif;text-shadow:0 4px 30px #000;pointer-events:none;z-index:6}
 .msg{position:fixed;left:16px;right:16px;top:calc(var(--st) + 90px);text-align:center;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none;z-index:3}
 </style>
@@ -73,6 +74,7 @@ svg{display:block}
 <div class="toast" id="toast"></div>
 <button type="button" class="saveBar" id="saveBar" hidden>แตะเพื่อบันทึกลงรูปภาพ</button>
 <div class="count" id="count" hidden></div>
+<button type="button" class="sleep" id="sleep" hidden>กล้องพักอยู่เพื่อประหยัดแบต<br><b>แตะเพื่อเปิดกล้อง</b></button>
 <p class="msg" id="msg" role="status"></p>
 
 <style>
@@ -666,7 +668,7 @@ $('bChev').addEventListener('click',()=>{const w=$('crw');w.hidden=!w.hidden;$('
 // ---------- settings ----------
 function setDraw(){const sw=(k,a,b)=>`<div class="it"><span>${a}${b?`<small>${b}</small>`:''}</span><button type="button" class="sw" data-k="${k}" aria-pressed="${!!S[k]}" aria-label="${a}"></button></div>`;
  const sg=(k,a,opts)=>`<div class="it"><span>${a}</span><div class="seg" data-k="${k}">${opts.map((o,i)=>`<button type="button" data-v="${i}" aria-pressed="${(+S[k])===i}">${o}</button>`).join('')}</div></div>`;
- $('setlist').innerHTML=sw('grid','เส้นตาราง','ช่วยจัดองค์ประกอบภาพ')+sw('mir','กลับภาพกล้องหน้า','ภาพเซลฟี่เหมือนกระจก')+sw('hud','ตัวหนังสือบนจอ (HUD)','Night Vision, VHS, วงจรปิด')+sw('date','วันที่แบบฟิล์ม','ตัวเลขสีส้มมุมขวาล่าง')+sw('autosave','บันทึกลงรูปภาพทุกครั้งที่ถ่าย','ถ่ายเสร็จจะเปิดหน้าบันทึกของไอโฟนให้ทันที')+sw('recAudio','อัดเสียงในวิดีโอ','ไมค์เปิดเฉพาะตอนอัดวิดีโอ ถ่ายรูปไม่ใช้ไมค์')+
+ $('setlist').innerHTML=sw('grid','เส้นตาราง','ช่วยจัดองค์ประกอบภาพ')+sw('mir','กลับภาพกล้องหน้า','ภาพเซลฟี่เหมือนกระจก')+sw('hud','ตัวหนังสือบนจอ (HUD)','Night Vision, VHS, วงจรปิด')+sw('date','วันที่แบบฟิล์ม','ตัวเลขสีส้มมุมขวาล่าง')+sw('autosave','บันทึกลงรูปภาพทุกครั้งที่ถ่าย','ถ่ายเสร็จจะเปิดหน้าบันทึกของไอโฟนให้ทันที')+sw('recAudio','อัดเสียงในวิดีโอ','ไมค์เปิดเฉพาะตอนอัด อัดเสร็จปิดทันที')+
   sg('res4k','บันทึกวิดีโอ',['HD 1080p','4K'])+sg('q','คุณภาพรูป',['สูง','สูงสุด'])+sg('ar','อัตราส่วนภาพ',ARS)+`<p style="margin:10px 0;color:#aaa;font-size:12px;line-height:1.5">ความเป็นส่วนตัว: ภาพและวิดีโอประมวลผลในเบราว์เซอร์และเก็บในอุปกรณ์ ไม่มีการอัปโหลดภาพหรือวิดีโอไปยังเซิร์ฟเวอร์ การแชร์หรือส่งออกจะเกิดขึ้นเมื่อคุณกดสั่งเอง แอปโหลดเว็บและตรวจเวอร์ชันผ่านอินเทอร์เน็ต</p>`}
 $('bSet').addEventListener('click',()=>{setDraw();$('setS').hidden=false});
 $('sClose').addEventListener('click',()=>{$('setS').hidden=true;crDraw()});
@@ -741,8 +743,9 @@ modes.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!REC
 const T0=performance.now();let FREEZE=false;
 const HASVF='requestVideoFrameCallback' in HTMLVideoElement.prototype;let NF=true,lastR=0,vfArmed=0;
 function armVF(){if(!HASVF)return;const my=++vfArmed;try{vid.requestVideoFrameCallback(function f(){if(my!==vfArmed)return;NF=true;vid.requestVideoFrameCallback(f)})}catch(e){}}
+const UIC=['setS','nmWelcome','nmPerm','nmShare','nmInstallHelp'];
 function loop(){const now=performance.now(),t=(now-T0)/1000;
- if(!FREEZE){if((S.mode==='live'||S.mode==='fvid')&&vid.readyState>=2){if(!HASVF||NF||now-lastR>400||(OPEN&&TQ.length)){NF=false;lastR=now;render(vid,vid.videoWidth,vid.videoHeight,t,REC?RL:PL)}}
+ if(!FREEZE&&!UIC.some(id=>!$(id).hidden)){if((S.mode==='live'||S.mode==='fvid')&&vid.readyState>=2){if(!HASVF||NF||now-lastR>400||(OPEN&&TQ.length)){NF=false;lastR=now;render(vid,vid.videoWidth,vid.videoHeight,t,REC?RL:PL)}}
   else if(S.mode==='fimg'&&img&&(now-lastR>33)){lastR=now;render(img,img.width,img.height,t,PL)}}
  requestAnimationFrame(loop)}
 
@@ -779,7 +782,7 @@ function startRec(audio){const ov=needOv(),src=ov?cv:gc;if(!window.MediaRecorder
  const mime=pickMime(),vs=src.captureStream(30),st=new MediaStream([...vs.getVideoTracks(),...(audio||[])]),opt={videoBitsPerSecond:S.res4k?40e6:14e6,audioBitsPerSecond:160000};if(mime)opt.mimeType=mime;
  let r;try{r=new MediaRecorder(st,opt)}catch(e){msg('เริ่มอัดไม่ได้');return false}
  const ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
- r.onstop=()=>{vs.getVideoTracks().forEach(t=>t.stop());clearInterval(recTick);$('pRec').hidden=true;$('bShot').classList.remove('rec');
+ r.onstop=()=>{vs.getVideoTracks().forEach(t=>t.stop());dropMic();clearInterval(recTick);$('pRec').hidden=true;$('bShot').classList.remove('rec');
   const b=new Blob(ch,{type:mime||'video/webm'});const R0=REC;REC=null;RL=1920;if(b.size&&!(R0&&R0.cancel))addShot(b,mime.includes('mp4')?'mp4':'webm',true);if(S.onRecEnd)S.onRecEnd()};
  REC={r,cancel:false};r.start(250);recT0=performance.now();$('pRec').hidden=false;$('pRec').textContent='00:00';$('bShot').classList.add('rec');
  recTick=setInterval(()=>{const s=Math.floor((performance.now()-recT0)/1000);$('pRec').textContent=pad(Math.floor(s/60))+':'+pad(s%60)},250);return true}
@@ -797,7 +800,7 @@ sb.addEventListener('contextmenu',e=>e.preventDefault());
 sb.addEventListener('pointerdown',e=>{e.preventDefault();if(S.mode!=='live'||MODE==='video'||S.timer)return;held=false;holdT=setTimeout(()=>{held=true;sb.classList.add('rec');getMic().then(at=>{if(held)startRec(at);else dropMic()})},380)});
 const release=()=>{clearTimeout(holdT);if(held){held=false;stopRec();if(!REC)sb.classList.remove('rec')}};
 sb.addEventListener('pointerup',release);sb.addEventListener('pointercancel',release);sb.addEventListener('pointerleave',()=>{if(held)release()});
-sb.addEventListener('click',()=>{if(S.mode==='fvid'){REC?stopRec():exportClip();return}
+sb.addEventListener('click',()=>{if(S.mode==='paused'){resumeCam();return}if(S.mode==='fvid'){REC?stopRec():exportClip();return}
  if(S.mode==='live'&&MODE==='video'){REC?stopRec():liveRec();return}
  if(S.mode==='none'){$(MODE==='video'?'iVi':'iPh').click();return}if(REC||held)return;photo()});
 
@@ -858,8 +861,21 @@ function permTipOnce(){if(!nmIOS)return;let seen=null;try{seen=localStorage.getI
 setF(S.f,false);crDraw();setTab('f');$('grid3').hidden=!S.grid;setFull(S.ar===3);
 addEventListener('resize',()=>{placeLens()});
 const botRO=new ResizeObserver(()=>placeLens());botRO.observe($('bot'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();dropMic()}else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam(curDev)});
-const APPV='15';
+// ---------- power saving: camera and mic run only while you are looking at the camera ----------
+let PAUSE=null,lastTouch=performance.now();
+function pauseCam(why){if(S.mode!=='live'||REC)return;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}try{vid.pause();vid.srcObject=null}catch(e){}dropMic();PAUSE=why;S.mode='paused';$('lens').hidden=true;$('sleep').hidden=why!=='idle'}
+function resumeCam(){if(S.mode!=='paused')return;PAUSE=null;$('sleep').hidden=true;lastTouch=performance.now();startCam(curDev)}
+function killAll(){stopRec();dropMic();if(S.mode==='live')pauseCam('bg');else if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)killAll();else if(PAUSE==='bg')resumeCam()});
+addEventListener('pagehide',killAll);addEventListener('freeze',killAll);addEventListener('beforeunload',killAll);
+addEventListener('pageshow',e=>{if(e.persisted&&PAUSE==='bg')resumeCam()});
+document.addEventListener('pointerdown',()=>{lastTouch=performance.now()},{capture:true,passive:true});
+$('sleep').addEventListener('click',resumeCam);
+const covered=()=>!$('vw').hidden||!$('gal').hidden;
+setInterval(()=>{if(document.hidden)return;
+ if(covered()){if(S.mode==='live'&&!REC)pauseCam('ui')}else if(PAUSE==='ui')resumeCam();
+ if(S.mode==='live'&&!REC&&performance.now()-lastTouch>120000)pauseCam('idle')},700);
+const APPV='16';
 const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC){let tr=null;try{tr=sessionStorage.getItem('nc-try')}catch(e){}if(tr===v)return;try{sessionStorage.setItem('nc-try',v)}catch(e){}location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 requestAnimationFrame(loop);
