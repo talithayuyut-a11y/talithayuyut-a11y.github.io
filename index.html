@@ -146,6 +146,7 @@ svg{display:block}
 .fgrid button[aria-pressed=true]{color:var(--y)}
 .egrid{overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
 .egrid button{min-height:64px;border-radius:14px;background:#262626;display:grid;align-content:center;justify-items:center;gap:2px;padding:6px;font-size:13px;line-height:1.2}
+.fxp{grid-column:1/-1;height:48px;flex:none;align-items:center;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.fxp::-webkit-scrollbar{display:none}.fxp button{flex:0 0 auto;min-height:38px!important;border-radius:99px!important;background:#3a3520!important;color:var(--y);font-weight:600;padding:0 14px!important}
 .egrid button i{width:22px;height:22px;border-radius:50%;display:block}
 .egrid button[aria-pressed=true]{background:#3a3520;color:var(--y);box-shadow:inset 0 0 0 1.5px var(--y)}
 </style>
@@ -338,14 +339,15 @@ svg{display:block}
 const $=id=>document.getElementById(id);
 const FL=[{"n":"ปกติ","s":"normal","f":0,"c":"c","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Portrait Film 400","s":"portra400","f":51,"c":"f","p":[0.92,0.35,0.07,0.1],"a":[0.98,0.95,0.92],"b":[1.06,1,0.92],"d":0.04},{"n":"Portrait Film 800","s":"portra800","f":51,"c":"f","p":[0.95,0.4,0.11,0.15],"a":[0.95,0.93,0.95],"b":[1.08,1,0.9],"d":0.05},{"n":"Vivid Film 100","s":"ektar100","f":51,"c":"f","p":[1.35,0.6,0.03,0],"a":[0.95,0.97,1.05],"b":[1.05,1,0.95],"d":0.01},{"n":"Warm Color 200","s":"gold200","f":51,"c":"f","p":[1.15,0.45,0.08,0.1],"a":[1,0.95,0.85],"b":[1.12,1.03,0.82],"d":0.04},{"n":"Everyday Color 200","s":"colorplus200","f":51,"c":"f","p":[1.05,0.4,0.1,0.1],"a":[1,0.93,0.85],"b":[1.1,1,0.85],"d":0.06},{"n":"Cool Green Film 400","s":"superia400","f":51,"c":"f","p":[1.1,0.5,0.09,0.05],"a":[0.9,1.02,0.98],"b":[1.02,1.04,0.95],"d":0.04},{"n":"Pastel Portrait 400","s":"pro400h","f":51,"c":"f","p":[0.85,0.3,0.07,0.05],"a":[0.9,1,1.02],"b":[1,1.04,1.02],"d":0.07},{"n":"Natural Color 200","s":"c200","f":51,"c":"f","p":[1,0.4,0.1,0.05],"a":[0.92,1,1],"b":[1.03,1.03,0.95],"d":0.05},{"n":"Vivid Landscape 50","s":"velvia50","f":51,"c":"f","p":[1.6,0.8,0.03,0],"a":[0.9,0.95,1.1],"b":[1.05,1,1],"d":0},{"n":"Neon Night Film 800","s":"cinestill800t","f":51,"c":"f","p":[0.95,0.5,0.1,0.9],"a":[0.8,0.92,1.15],"b":[0.98,1,1.12],"d":0.04},{"n":"Daylight Cinema 50","s":"cinestill50d","f":51,"c":"f","p":[1.05,0.4,0.03,0.5],"a":[0.95,0.98,1.02],"b":[1.05,1.02,0.97],"d":0.03},{"n":"Classic Chrome 64","s":"kodachrome64","f":51,"c":"f","p":[1.25,0.65,0.05,0],"a":[0.92,0.9,1.05],"b":[1.1,1.02,0.88],"d":0.02},{"n":"Classic Grain B&W","s":"hp5","f":51,"c":"f","p":[0,0.55,0.12,0],"a":[1,1,1],"b":[1,1,1],"d":0.04},{"n":"High Contrast B&W","s":"trix","f":51,"c":"f","p":[0,0.8,0.14,0],"a":[1,1,1],"b":[1.02,1,0.98],"d":0.02},{"n":"High Speed B&W 3200","s":"delta3200","f":51,"c":"f","p":[0,0.6,0.22,0],"a":[1,1,1],"b":[1,1,1],"d":0.08},{"n":"Instant Square","s":"polaroid600","f":51,"c":"f","p":[0.8,0.2,0.06,0],"a":[0.8,0.95,1.05],"b":[1.1,1.02,0.88],"d":0.14},{"n":"Instant Mini","s":"instax","f":51,"c":"f","p":[1.1,0.35,0.04,0],"a":[0.92,1,1.05],"b":[1.04,1.02,1],"d":0.07},{"n":"กล้องใช้แล้วทิ้ง","s":"disposable","f":51,"c":"f","p":[1.25,0.55,0.12,0.1],"a":[0.85,1,0.9],"b":[1.12,1.05,0.85],"d":0.05},{"n":"Toy Camera Vignette","s":"lomo","f":51,"c":"f","p":[1.5,0.9,0.1,0],"a":[0.75,0.85,1.1],"b":[1.15,1.05,0.8],"d":0},{"n":"Cross Process","s":"crossprocess","f":51,"c":"f","p":[1.3,0.8,0.06,0],"a":[0.7,1,0.9],"b":[1.15,1.1,0.7],"d":0.08},{"n":"UV ใส","s":"uv","f":13,"c":"l","p":[1,1.04,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"CPL โพลาไรซ์","s":"cpl","f":55,"c":"l","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"CPL แรง","s":"cpl-strong","f":55,"c":"l","p":[1.7,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ND8 ลดแสง","s":"nd8","f":74,"c":"l","p":[0.55,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ND64 ลดแสงมาก","s":"nd64","f":74,"c":"l","p":[0.3,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"GND ฟ้าเข้ม","s":"gnd","f":54,"c":"l","p":[0.8,0.5,0,0],"a":[0.45,0.45,0.5],"b":[1,1,1],"d":0},{"n":"GND ฟ้าคราม","s":"gnd-blue","f":54,"c":"l","p":[0.8,0.5,0,0],"a":[0.55,0.75,1.15],"b":[1,1,1],"d":0},{"n":"GND ซันเซ็ต","s":"gnd-sunset","f":54,"c":"l","p":[0.85,0.5,0,0],"a":[1.25,0.65,0.35],"b":[1,1,1],"d":0},{"n":"GND โทแบคโค","s":"gnd-tobacco","f":54,"c":"l","p":[0.8,0.5,0,0],"a":[0.9,0.65,0.4],"b":[1,1,1],"d":0},{"n":"GND ชมพูม่วง","s":"gnd-pink","f":54,"c":"l","p":[0.8,0.5,0,0],"a":[1.1,0.6,0.9],"b":[1,1,1],"d":0},{"n":"Black Diffusion 1/8","s":"bpm8","f":52,"c":"l","p":[0.35,0.04,0.02,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Black Diffusion 1/4","s":"bpm4","f":52,"c":"l","p":[0.6,0.08,0.03,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Black Diffusion 1/2","s":"bpm2","f":52,"c":"l","p":[1,0.14,0.05,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"White Diffusion","s":"wpm","f":52,"c":"l","p":[0.8,0.2,0.1,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Soft Glow","s":"glimmer","f":52,"c":"l","p":[0.8,0.05,0,0],"a":[1.1,1.05,1.15],"b":[1,1,1],"d":0},{"n":"Gold Diffusion","s":"gold-diff","f":52,"c":"l","p":[0.9,0.1,0.03,0],"a":[1.2,0.95,0.6],"b":[1,1,1],"d":0},{"n":"Soft Focus","s":"softfocus","f":67,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Fog ฟิลเตอร์หมอก","s":"fogfilter","f":71,"c":"l","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Star 4 แฉก","s":"star4","f":53,"c":"l","p":[4,1,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Star 6 แฉก","s":"star6","f":53,"c":"l","p":[6,1,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Star 8 แฉก","s":"star8","f":53,"c":"l","p":[8,0.8,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Streak ฟ้า","s":"streak-blue","f":72,"c":"l","p":[0,0,0,0],"a":[0.25,0.55,1],"b":[1,1,1],"d":0},{"n":"Streak ทอง","s":"streak-gold","f":72,"c":"l","p":[0,0,0,0],"a":[1,0.65,0.25],"b":[1,1,1],"d":0},{"n":"Streak ชมพู","s":"streak-pink","f":72,"c":"l","p":[0,0,0,0],"a":[1,0.4,0.9],"b":[1,1,1],"d":0},{"n":"อนามอร์ฟิก","s":"anamorphic","f":61,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ปริซึมรุ้ง","s":"prism-rainbow","f":59,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ปริซึมหลายภาพ","s":"prism-multi","f":60,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Split Diopter ซ้ายขวา","s":"split-v","f":58,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Split Diopter บนล่าง","s":"split-h","f":58,"c":"l","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Swirl Bokeh","s":"helios","f":62,"c":"l","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Selective Focus","s":"lensbaby","f":63,"c":"l","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Center Spot","s":"centerspot","f":68,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Toy Camera","s":"holga","f":64,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Pinhole รูเข็ม","s":"pinhole","f":65,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เลนส์วินเทจ","s":"vintage-lens","f":69,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ตาปลาวงกลม","s":"circular-fisheye","f":66,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Double Exposure ภาพซ้อน","s":"double-exposure","f":70,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Night Sky ตัดแสงเมือง","s":"nightsky","f":73,"c":"l","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Warming 85","s":"warm85","f":13,"c":"l","p":[1.05,1,0,0],"a":[1.05,0.9,0.72],"b":[1.1,1,0.84],"d":0},{"n":"Warming 81A","s":"warm81a","f":13,"c":"l","p":[1,1,0,0],"a":[1.02,0.97,0.9],"b":[1.05,1,0.94],"d":0},{"n":"Cooling 80A","s":"cool80a","f":13,"c":"l","p":[1,1,0,0],"a":[0.82,0.93,1.15],"b":[0.9,0.98,1.12],"d":0},{"n":"FL-D ม่วงแดง","s":"fld","f":13,"c":"l","p":[1,1,0,0],"a":[1.05,0.9,1.05],"b":[1.06,0.95,1.04],"d":0},{"n":"ขาวดำ ฟิลเตอร์แดง 25","s":"bw-red","f":56,"c":"l","p":[1,0.1,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ขาวดำ ฟิลเตอร์ส้ม 21","s":"bw-orange","f":56,"c":"l","p":[0.75,0.3,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ขาวดำ ฟิลเตอร์เหลือง 8","s":"bw-yellow","f":56,"c":"l","p":[0.5,0.45,0.05,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ขาวดำ ฟิลเตอร์เขียว 11","s":"bw-green","f":56,"c":"l","p":[0.15,0.8,0.05,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ขาวดำ ฟิลเตอร์ฟ้า 47","s":"bw-blue","f":56,"c":"l","p":[0.05,0.15,0.8,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"อินฟราเรด 720nm","s":"ir720","f":57,"c":"l","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"Night Vision","s":"nightvision","f":1,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ความร้อน","s":"thermal","f":2,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"หลอน","s":"horror","f":3,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"กลิตช์","s":"glitch","f":4,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"VHS","s":"vhs","f":5,"c":"r","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"พิกเซล","s":"pixel","f":6,"c":"r","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ไซเบอร์","s":"cyber","f":7,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ภาพยนตร์","s":"cinema","f":8,"c":"c","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"หมอกหลอน","s":"fog","f":9,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ไฟนรก","s":"hellfire","f":10,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"กล้องวงจรปิด","s":"cctv","f":11,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ดูโอ เลือด","s":"duo-blood","f":12,"c":"c","p":[0,0,0,0],"a":[0.039,0.0,0.008],"b":[1.0,0.29,0.227],"d":0},{"n":"ดูโอ นอแมด","s":"duo-nomad","f":12,"c":"c","p":[0,0,0,0],"a":[0.071,0.0,0.169],"b":[0.247,0.91,1.0],"d":0},{"n":"ดูโอ ไซเบอร์","s":"duo-cyber","f":12,"c":"c","p":[0,0,0,0],"a":[0.102,0.0,0.188],"b":[1.0,0.169,0.839],"d":0},{"n":"ดูโอ พิษ","s":"duo-toxic","f":12,"c":"c","p":[0,0,0,0],"a":[0.008,0.063,0.024],"b":[0.714,1.0,0.416],"d":0},{"n":"ดูโอ ทอง","s":"duo-gold","f":12,"c":"c","p":[0,0,0,0],"a":[0.078,0.039,0.008],"b":[1.0,0.851,0.541],"d":0},{"n":"ดูโอ น้ำแข็ง","s":"duo-ice","f":12,"c":"c","p":[0,0,0,0],"a":[0.008,0.031,0.094],"b":[0.847,0.953,1.0],"d":0},{"n":"ขาวดำ","s":"bw","f":13,"c":"c","p":[0,1.1,0.06,0.6],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ขาวดำจัด","s":"bw-hard","f":13,"c":"c","p":[0,1.6,0.1,1],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ซีเปีย","s":"sepia","f":13,"c":"r","p":[0,1.05,0.06,0.8],"a":[0.75,0.55,0.35],"b":[1.1,0.95,0.75],"d":0},{"n":"วินเทจ 70s","s":"vintage70","f":13,"c":"r","p":[0.7,0.9,0.08,0.8],"a":[0.9,0.8,0.95],"b":[1.1,1,0.75],"d":0},{"n":"ฟิล์มเย็น","s":"film-cool","f":13,"c":"c","p":[0.8,1.15,0.05,0.5],"a":[0.7,0.9,1.1],"b":[0.95,1,1.05],"d":0},{"n":"ฟิล์มอุ่น","s":"film-warm","f":13,"c":"c","p":[1.1,1.1,0.05,0.5],"a":[0.95,0.85,0.75],"b":[1.12,1,0.82],"d":0},{"n":"ซัมเมอร์","s":"summer","f":13,"c":"c","p":[1.35,1.05,0,0.2],"a":[1,0.95,0.9],"b":[1.1,1.05,0.9],"d":0},{"n":"ราตรีม่วง","s":"night-purple","f":13,"c":"c","p":[0.9,1.2,0.05,0.8],"a":[0.5,0.3,0.9],"b":[1.05,0.8,1.15],"d":0},{"n":"เมืองฝน","s":"rain-city","f":13,"c":"c","p":[0.85,1.2,0.04,0.7],"a":[0.5,0.85,0.95],"b":[1.1,0.95,0.85],"d":0},{"n":"โกลเด้นอาวร์","s":"golden-hour","f":13,"c":"c","p":[1.2,1.05,0.03,0.4],"a":[0.9,0.7,0.5],"b":[1.2,1,0.7],"d":0},{"n":"ซอมบี้","s":"zombie","f":13,"c":"h","p":[0.5,1.2,0.08,1],"a":[0.6,0.85,0.55],"b":[0.95,1.1,0.8],"d":0},{"n":"คอมมิกจุด","s":"halftone-comic","f":14,"c":"a","p":[6,0,0,0],"a":[0.078,0.078,0.078],"b":[1.0,0.89,0.302],"d":0},{"n":"หนังสือพิมพ์","s":"newspaper","f":14,"c":"r","p":[4,0,0,0],"a":[0.078,0.078,0.078],"b":[0.949,0.933,0.89],"d":0},{"n":"ป๊อปอาร์ต","s":"pop-art","f":15,"c":"a","p":[3,1,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"คาไลโด 6","s":"kaleido6","f":16,"c":"x","p":[6,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"คาไลโด 12","s":"kaleido12","f":16,"c":"x","p":[12,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"กระจกซ้ายขวา","s":"mirror-lr","f":17,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"กระจกบนล่าง","s":"mirror-tb","f":17,"c":"x","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"กระจก 4 ช่อง","s":"mirror-4","f":17,"c":"x","p":[2,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ตาปลา","s":"fisheye","f":18,"c":"x","p":[0.6,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"หน้าบีบ","s":"pinch","f":18,"c":"x","p":[-0.7,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"วังวน","s":"swirl","f":19,"c":"x","p":[3,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"จอ LED","s":"led","f":20,"c":"r","p":[5,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ป้ายไฟแดง","s":"led-red","f":20,"c":"r","p":[6,1,0,0],"a":[1,0.25,0.15],"b":[1,1,1],"d":0},{"n":"เลนส์เพี้ยน","s":"chromatic","f":21,"c":"x","p":[1.5,0.8,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"แสงฟุ้ง","s":"bloom","f":21,"c":"c","p":[0.2,2,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ทีวีจอตู้","s":"crt","f":22,"c":"r","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ภาพสเก็ตช์","s":"sketch","f":23,"c":"a","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"นูนโลหะ","s":"emboss","f":24,"c":"a","p":[0.8,0,0,0],"a":[1,0.85,0.55],"b":[1,1,1],"d":0},{"n":"ฝนตก","s":"rain","f":25,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"หิมะตก","s":"snow","f":26,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"แสงรั่ว","s":"light-leak","f":27,"c":"r","p":[1,0,0,0],"a":[1.0,0.416,0.169],"b":[1.0,0.827,0.42],"d":0},{"n":"เมทริกซ์","s":"matrix","f":28,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"วิญญาณซ้อน","s":"ghost","f":29,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"โฮโลแกรม","s":"hologram","f":30,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"อินฟราเรด","s":"infrared","f":31,"c":"c","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เอกซเรย์","s":"xray","f":32,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ใต้น้ำ","s":"underwater","f":33,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เมามึน","s":"drunk","f":34,"c":"x","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ไอร้อน","s":"heat-haze","f":34,"c":"x","p":[0.35,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"หนังเก่า","s":"old-film","f":35,"c":"r","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"นีออนรุ้ง","s":"neon","f":36,"c":"a","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"การ์ตูน","s":"cartoon","f":37,"c":"a","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ซูมพุ่ง","s":"zoom","f":38,"c":"x","p":[1,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ฝันหวาน","s":"dreamy","f":39,"c":"c","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"รุ้งไหล","s":"rainbow","f":40,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เมืองจิ๋ว","s":"tilt-shift","f":41,"c":"a","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"วอร์ฮอล 4 ช่อง","s":"warhol","f":42,"c":"a","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"ซินซิตี้","s":"sin-city","f":43,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เลือดไหล","s":"blood-drip","f":44,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"พายุฟ้าผ่า","s":"storm","f":45,"c":"h","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"กระจกแตก","s":"cracked","f":46,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เรดาร์","s":"radar","f":47,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"เงาน้ำ","s":"reflection","f":48,"c":"x","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"มือถือปี 2000","s":"y2k-phone","f":49,"c":"r","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0},{"n":"สีน้ำ","s":"watercolor","f":50,"c":"a","p":[0,0,0,0],"a":[1,1,1],"b":[1,1,1],"d":0}];
 const CATS=[['all','ทั้งหมด'],['l','ฟิลเตอร์เลนส์'],['f','ฟิล์ม'],['h','สยอง'],['r','ย้อนยุค'],['c','โทนสี'],['a','ศิลปะ'],['x','เอฟเฟกต์']];
-const FX=[['เกรนฟิล์ม','#9a8f80'],['ฝุ่นและรอยขีด','#c9b48a'],['แสงรั่ว','linear-gradient(135deg,#ff6a2b,#ffd36b)'],['Halation','radial-gradient(#fff,#ff3a1a)'],['ขอบมืด','radial-gradient(#777,#000)'],['แสงฟุ้ง','radial-gradient(#fff,#888)'],['แฟลร์เลนส์','linear-gradient(90deg,transparent,#6ab0ff,transparent)'],['โบเก้','radial-gradient(circle at 30% 40%,#ffb84d 25%,#552 26%)'],['ประกายดาว','#fff6d0'],['สแกนไลน์','repeating-linear-gradient(#999 0 2px,#333 2px 4px)'],['สีเหลื่อม','linear-gradient(90deg,#f22,#2cf)'],['ภาพสั่น','#888'],['ฝน','linear-gradient(#5a7fa8,#223)'],['หิมะ','#e8f3ff'],['หมอก','#bbc'],['ผงแสงลอย','radial-gradient(#ffe7a0 20%,#332 22%)'],['กลิตช์','linear-gradient(90deg,#f0a,#0ff)'],['เทป VHS','linear-gradient(#36c,#c4a)']];
+const FX=[['เกรนฟิล์ม','#9a8f80'],['ฝุ่นและรอยขีด','#c9b48a'],['แสงรั่ว','linear-gradient(135deg,#ff6a2b,#ffd36b)'],['Halation','radial-gradient(#fff,#ff3a1a)'],['ขอบมืด','radial-gradient(#777,#000)'],['แสงฟุ้ง','radial-gradient(#fff,#888)'],['แฟลร์เลนส์','linear-gradient(90deg,transparent,#6ab0ff,transparent)'],['โบเก้','radial-gradient(circle at 30% 40%,#ffb84d 25%,#552 26%)'],['ประกายดาว','#fff6d0'],['สแกนไลน์','repeating-linear-gradient(#999 0 2px,#333 2px 4px)'],['สีเหลื่อม','linear-gradient(90deg,#f22,#2cf)'],['ภาพสั่น','#888'],['ฝน','linear-gradient(#5a7fa8,#223)'],['หิมะ','#e8f3ff'],['หมอก','#bbc'],['ผงแสงลอย','radial-gradient(#ffe7a0 20%,#332 22%)'],['กลิตช์','linear-gradient(90deg,#f0a,#0ff)'],['เทป VHS','linear-gradient(#36c,#c4a)'],['ประกายไฟลอย','radial-gradient(#ffb04a 25%,#311 28%)'],['เส้นความเร็ว','repeating-conic-gradient(#fff 0 4deg,#333 4deg 14deg)'],['เลเซอร์สแกน','linear-gradient(transparent 45%,#ff1530 48%,transparent 52%),#222'],['แสงลำ God Rays','linear-gradient(135deg,#fff3c4,#554)'],['ควัน','radial-gradient(#ccc,#555)'],['ดาวระยิบ','radial-gradient(#fff 12%,#113 15%)'],['ฟองสบู่','radial-gradient(transparent 55%,#8ef 60%,#f8e 66%,transparent 70%),#223'],['กลีบซากุระ','radial-gradient(#ffb8cc 30%,#433 33%)'],['ขอบนีออน','conic-gradient(#f0a,#0ff,#ff0,#f0a)'],['วงแฟลร์','radial-gradient(circle at 30% 30%,#fff 10%,transparent 12%,transparent 30%,#9cf 32%,transparent 36%),#223'],['ไฟดิสโก้','conic-gradient(#f2a,#29f,#4f3,#f2a)'],['ชีพจรตามบีท','radial-gradient(#f44 30%,#311 60%)'],['เส้นขอบเรืองแสง','linear-gradient(135deg,#0ff,#f0f)'],['กากเพชร','radial-gradient(#fff 8%,#987 12%)'],['ไฟไหม้ขอบจอ','radial-gradient(#222 40%,#f60 70%,#ff3)'],['ฟ้าแลบ','linear-gradient(100deg,#113 45%,#cdf 50%,#113 55%)']];
+const FXP=[['หนังผี',[22,33,4,0,1]],['MV นีออน',[26,28,30,5]],['ไซไฟ',[20,9,10,16]],['แอ็กชัน',[19,27,6,11]],['ฝันหวาน',[25,7,23,5]],['ไฟนรก',[18,32,22,3]],['ปาร์ตี้',[28,29,31,15]],['ล้างเอฟเฟกต์',[]]];
 const FR=['ไม่มีกรอบ','โพลารอยด์','ฟิล์ม 35mm','ช่องมองภาพ','ขอบดำ','ขอบขาว'];
 const ARS=['4:3','16:9','1:1','เต็มจอ'];
 const NVI=Math.max(0,FL.findIndex(x=>x.s==='nightvision'));
-const DEF={f:NVI,recent:['nightvision','portra400','bpm4','normal'],k:1,ev:0,tone:0,warm:0,sat:0,fx:Array(18).fill(0),es:1,frame:0,date:false,ar:0,timer:0,grid:false,mir:true,hud:true,recAudio:true,res4k:false,q:1,autosave:true};
+const DEF={f:NVI,recent:['nightvision','portra400','bpm4','normal'],k:1,ev:0,tone:0,warm:0,sat:0,fx:Array(34).fill(0),es:1,frame:0,date:false,ar:0,timer:0,grid:false,mir:true,hud:true,recAudio:true,res4k:false,q:1,autosave:true};
 let saved={};try{saved=JSON.parse(localStorage.getItem('nomadcam3')||'{}')}catch(e){}
 const S=Object.assign({},DEF,saved,{face:'environment',mode:'none',z:1,flash:false});
-if(!Array.isArray(S.fx)||S.fx.length!==18)S.fx=DEF.fx.slice();{const i=FL.findIndex(x=>x.s===saved.fslug);S.f=i>=0?i:NVI}if(!Array.isArray(S.recent))S.recent=DEF.recent.slice();
+if(!Array.isArray(S.fx))S.fx=DEF.fx.slice();while(S.fx.length<34)S.fx.push(0);S.fx.length=34;{const i=FL.findIndex(x=>x.s===saved.fslug);S.f=i>=0?i:NVI}if(!Array.isArray(S.recent))S.recent=DEF.recent.slice();
 const keep=()=>{const o={};for(const k in DEF)o[k]=S[k];o.fslug=FL[S.f]&&FL[S.f].s;try{localStorage.setItem('nomadcam3',JSON.stringify(o))}catch(e){}};
 const msg=t=>{$('msg').textContent=t};
 let toastT=0;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),900)};
@@ -393,7 +395,7 @@ const setFull=f=>{cv.classList.toggle('full',!!f);$('gv').classList.toggle('full
 const gc=$('gv');
 const gl=gc.getContext('webgl',{preserveDrawingBuffer:false,premultipliedAlpha:false,antialias:false,alpha:false,powerPreference:'high-performance'});
 const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
-const FSRC=`precision highp float;varying vec2 v;uniform sampler2D U;uniform vec2 R;uniform float T,K,M;uniform int F;uniform vec4 P;uniform vec3 C1,C2;uniform float FD,Z;uniform vec4 CR,A;uniform float E[18];
+const FSRC=`precision highp float;varying vec2 v;uniform sampler2D U;uniform vec2 R;uniform float T,K,M;uniform int F;uniform vec4 P;uniform vec3 C1,C2;uniform float FD,Z;uniform vec4 CR,A;uniform float E[34];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
@@ -406,6 +408,9 @@ float edge(vec2 uv){vec2 p=1.5/R;float tl=L(tx(uv+vec2(-p.x,p.y))),t0=L(tx(uv+ve
 void main(){vec2 uv=v;
 #if X11
 uv+=E[11]*(vec2(h(vec2(floor(T*15.),1.)),h(vec2(floor(T*15.),2.)))-.5)*.012;
+#endif
+#if X29
+uv=(uv-.5)*(1.-.05*E[29]*pow(.5+.5*sin(T*7.),8.))+.5;
 #endif
 vec3 o=tx(uv),c=o;float g=h(uv*R+fract(T*7.)*100.)-.5;
  if(F==1){vec2 u=barrel(uv,.25);vec3 b=blur(u,3.);float l=L(tx(u))*.6+L(b)*.7;l=pow(l,.75)*1.5;l+=max(L(b)-.55,0.)*1.6;l+=g*.22;l*=.94+.06*sin(T*60.);l*=.88+.12*sin(u.y*R.y*1.3);
@@ -537,6 +542,51 @@ vec3 o=tx(uv),c=o;float g=h(uv*R+fract(T*7.)*100.)-.5;
 #if X17
  if(E[17]>0.){float tr=fract(T*.12);c+=smoothstep(.04,0.,abs(uv.y-tr))*g*.8*E[17];c+=smoothstep(.05,0.,uv.y)*abs(g)*E[17];c=mix(c,vec3(L(c)),.1*E[17]);}
 #endif
+#if X18
+ {for(int i=0;i<2;i++){float fi=float(i);vec2 q=uv*a2*(6.+fi*5.);q.y-=T*(.45+fi*.3);q.x+=sin(T*.9+q.y*.7+fi)*.25;vec2 id=floor(q),f=fract(q);float d=length(f-vec2(h(id),h(id+5.)));c+=vec3(1.,.45,.1)*smoothstep(.07,0.,d)*step(.78,h(id+2.))*(.6+.4*sin(T*7.+h(id)*20.))*(1.2-uv.y*.6)*E[18];}}
+#endif
+#if X19
+ {vec2 p=(uv-.5)*a2;float an=atan(p.y,p.x),r=length(p);float ln=step(.86,h(vec2(floor(an*70.),floor(T*14.))));c=mix(c,vec3(1.),ln*smoothstep(.28,.75,r)*.75*E[19]);}
+#endif
+#if X20
+ {float ly=fract(T*.35);float dd=abs(uv.y-ly);c+=vec3(1.,.08,.12)*(smoothstep(.004,0.,dd)*1.6+exp(-dd*35.)*.3)*E[20];c+=vec3(1.,.08,.12)*step(.97,fract(uv.x*R.x/24.))*exp(-dd*12.)*.25*E[20];}
+#endif
+#if X21
+ {vec2 lp=vec2(.2,1.1);vec2 d=(uv-lp)/12.*.9;vec2 sp=uv;float ac=0.;for(int i=0;i<12;i++){sp-=d;ac+=max(L(tx(sp))-.55,0.);}float an=atan(uv.y-lp.y,uv.x-lp.x);float rays=pow(.5+.5*sin(an*38.+sin(T*.3)*2.),6.)*smoothstep(1.4,.2,length((uv-lp)*a2));c+=vec3(1.,.92,.75)*(ac*.12+rays*.16)*E[21];}
+#endif
+#if X22
+ {float f=fbm(uv*a2*2.+vec2(0.,-T*.22)+fbm(uv*3.+T*.08));c=mix(c,vec3(.78,.78,.8),smoothstep(.42,.9,f)*(1.1-uv.y)*.6*E[22]);}
+#endif
+#if X23
+ {vec2 q=uv*a2*28.;vec2 id=floor(q),f=fract(q);float st=smoothstep(.07,0.,length(f-vec2(h(id),h(id+5.))))*step(.9,h(id+9.))*(.45+.55*sin(T*3.+h(id)*30.));c+=vec3(.9,.95,1.)*st*(1.-L(c))*1.4*E[23];}
+#endif
+#if X24
+ {vec2 q=uv*a2*3.;q.y-=T*.15;vec2 id=floor(q),f=fract(q);float r=.14+.18*h(id);float d=length(f-.5-(vec2(h(id),h(id+1.))-.5)*.3);float ring=smoothstep(r,r-.015,d)*smoothstep(r-.06,r-.015,d);vec3 rb=.5+.5*cos(6.2832*(d*3.+T*.2+vec3(0.,.33,.67)));c+=rb*ring*step(.55,h(id+2.))*.7*E[24];}
+#endif
+#if X25
+ {vec2 q=uv*a2*5.;q.y+=T*.3;q.x+=sin(T*.8+q.y)*.4;vec2 id=floor(q),f=fract(q)-.5;f-=(vec2(h(id),h(id+4.))-.5)*.5;float an=T*2.+h(id)*6.;f=vec2(f.x*cos(an)-f.y*sin(an),f.x*sin(an)+f.y*cos(an));float e=length(f/vec2(.09,.05));c=mix(c,vec3(1.,.72,.82),smoothstep(1.,.6,e)*step(.62,h(id+3.))*E[25]);}
+#endif
+#if X26
+ {vec2 bd=min(uv,1.-uv)*a2;float d=min(bd.x,bd.y);vec3 nc=.5+.5*cos(6.2832*(T*.2+uv.x+uv.y+vec3(0.,.33,.67)));c+=nc*(smoothstep(.006,0.,abs(d-.03))*1.3+exp(-d*22.)*.3)*E[26];}
+#endif
+#if X27
+ {vec2 gv=(vec2(.5)-uv)*.45;vec3 gs=vec3(0);for(int i=1;i<=5;i++){float fi=float(i);gs+=max(tx(clamp(uv+gv*fi,0.,1.))-.75,0.)*vec3(.6+.4*sin(fi),.7,1.-.1*fi);}vec2 hv=normalize(vec2(.5)-uv+.0001)*.4;c+=(gs*.7+max(tx(clamp(uv+hv,0.,1.))-.75,0.)*.6)*E[27];}
+#endif
+#if X28
+ {for(int i=0;i<3;i++){float fi=float(i);vec2 ci=vec2(.5+.35*sin(T*(.7+fi*.3)+fi*2.),.5+.35*cos(T*(.9+fi*.2)+fi));float d=length((uv-ci)*a2);vec3 col=fi<.5?vec3(1.,.15,.6):fi<1.5?vec3(.1,.6,1.):vec3(.4,1.,.2);float k=smoothstep(.38,0.,d);c+=(c*col*1.1+col*.07)*k*E[28];}}
+#endif
+#if X30
+ {float e=edge(uv);c+=(.5+.5*cos(6.2832*(T*.3+uv.y+vec3(0.,.33,.67))))*smoothstep(.1,.5,e)*1.2*E[30];}
+#endif
+#if X31
+ {vec2 q=uv*R/5.;vec2 id=floor(q);float tw=step(.965,h(id+floor(T*10.)));c+=vec3(1.,.97,.9)*tw*smoothstep(.5,.8,L(tx((id+.5)*5./R)))*1.2*E[31];}
+#endif
+#if X32
+ {vec2 bd=min(uv,1.-uv)*a2;float d=min(bd.x,bd.y);float f=fbm(uv*a2*5.+vec2(0.,-T*.5));float rim=.05+f*.09-d;c=mix(c,vec3(.03,.01,0.),smoothstep(-.004,.006,rim)*E[32]);c*=1.-smoothstep(.0,-.05,rim)*0.;c+=mix(vec3(1.,.25,0.),vec3(1.,.8,.3),.5+.5*sin(T*6.+f*20.))*exp(-abs(rim)*70.)*1.6*E[32];c=mix(c,c*vec3(1.,.8,.6),smoothstep(-.08,0.,rim)*.5*E[32]);}
+#endif
+#if X33
+ {float tt=T*1.1;float sd=floor(tt);float on=step(.55,h(vec2(sd,1.)))*step(fract(tt),.14);float x=.25+.5*h(vec2(sd,2.))+(fbm(vec2(uv.y*6.,sd))-.5)*.35;float d=abs(uv.x-x)*a2.x;c+=vec3(.8,.85,1.)*(smoothstep(.004,0.,d)*1.6+exp(-d*50.)*.35+.12)*on*E[33];}
+#endif
 #if X9
  if(E[9]>0.)c*=1.-E[9]*.2*(.5+.5*sin(uv.y*R.y*1.4));
 #endif
@@ -546,6 +596,9 @@ vec3 o=tx(uv),c=o;float g=h(uv*R+fract(T*7.)*100.)-.5;
 #if X4
  if(E[4]>0.)c*=mix(1.,clamp(vig(uv,1.2),0.,1.),E[4]);
 #endif
+#if X29
+ c*=1.+.18*E[29]*pow(.5+.5*sin(T*7.),8.);
+#endif
 #if X0
  if(E[0]>0.)c+=g*.16*E[0]*(1.2-L(c)*.6);
 #endif
@@ -553,7 +606,7 @@ vec3 o=tx(uv),c=o;float g=h(uv*R+fract(T*7.)*100.)-.5;
 let tex=null,GLOK=false;const PROGS=new Map();let CUR=null;
 const UN=['U','R','T','K','M','F','P','C1','C2','FD','Z','CR','A','E'];
 function mkProg(fid,mask){const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
- let hdr='';for(let i=0;i<18;i++)hdr+=`#define X${i} ${(mask>>i)&1}\n`;
+ let hdr='';for(let i=0;i<34;i++)hdr+=`#define X${i} ${String(mask||'')[i]==='1'?1:0}\n`;
  const src=hdr+(fid<0?FSRC:FSRC.replace('uniform int F;','const int F='+fid+';'));
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,src));gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));const U={};UN.forEach(k=>U[k]=gl.getUniformLocation(pr,k));return{pr,U}}
@@ -561,12 +614,12 @@ function prog(fid,mask){const k=fid+':'+mask;let p=PROGS.get(k);if(!p){try{p=mkP
 if(gl){try{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- prog(FLi(),0);GLOK=true}catch(e){console.error(e);msg('เครื่องนี้เปิดฟิลเตอร์ไม่ได้: '+String(e.message||e).slice(0,80))}}
+ prog(FLi(),'');GLOK=true}catch(e){console.error(e);msg('เครื่องนี้เปิดฟิลเตอร์ไม่ได้: '+String(e.message||e).slice(0,80))}}
 function FLi(){return FL[S.f]?FL[S.f].f:0}
 const MAXT=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):4096;
-const EF=new Float32Array(18);
+const EF=new Float32Array(34);
 function setU(U,x){gl.uniform1i(U.F,x.f);gl.uniform4fv(U.P,x.p);gl.uniform3fv(U.C1,x.a);gl.uniform3fv(U.C2,x.b);gl.uniform1f(U.FD,x.d||0)}
-const fxMask=()=>S.fx.reduce((m,v,i)=>v?m|(1<<i):m,0);
+const fxMask=()=>S.fx.map(v=>v?1:0).join('');
 const needOv=()=>!!(S.frame||S.date||(S.hud&&[1,5,11].includes(FLi())));
 const PL=Math.min(1280,Math.round(Math.max(innerWidth,innerHeight)*Math.min(devicePixelRatio||1,2)));
 let TQ=[];
@@ -588,9 +641,9 @@ function render(src,sw,sh,t,lim,cap){if(!GLOK||!sw||!sh)return;
  if(gc.width!==W||gc.height!==H){gc.width=W;gc.height=H}
  gl.bindTexture(gl.TEXTURE_2D,tex);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){return}
  const base=(U)=>{gl.uniform1i(U.U,0);gl.uniform1f(U.T,t);gl.uniform1f(U.K,S.k);gl.uniform1f(U.M,S.mirNow?1:0);gl.uniform1f(U.Z,DZ);gl.uniform4f(U.CR,crx,cry,crw,crh);gl.uniform4f(U.A,S.ev,S.tone,S.warm,S.sat)};
- if(!cap&&OPEN&&TAB==='f'&&TQ.length){const p=prog(-1,0);base(p.U);const tw=Math.min(120,W),th=Math.min(H,Math.round(tw*H/W));gl.uniform2f(p.U.R,tw,th);
+ if(!cap&&OPEN&&TAB==='f'&&TQ.length){const p=prog(-1,'');base(p.U);const tw=Math.min(120,W),th=Math.min(H,Math.round(tw*H/W));gl.uniform2f(p.U.R,tw,th);
   for(let j=0;j<4&&TQ.length;j++){const i=TQ.shift(),c=TH[i].canvas;if(c.width!==tw||c.height!==th){c.width=tw;c.height=th}gl.viewport(0,0,tw,th);setU(p.U,FL[i]);gl.drawArrays(gl.TRIANGLES,0,3);TH[i].drawImage(gc,0,H-th,tw,th,0,0,tw,th)}}
- const p=prog(FLi(),fxMask());base(p.U);for(let i=0;i<18;i++)EF[i]=S.fx[i]?S.es:0;gl.uniform1fv(p.U.E,EF);gl.uniform2f(p.U.R,W,H);setU(p.U,FL[S.f]);gl.viewport(0,0,W,H);gl.drawArrays(gl.TRIANGLES,0,3);
+ const p=prog(FLi(),fxMask());base(p.U);for(let i=0;i<34;i++)EF[i]=S.fx[i]?S.es:0;gl.uniform1fv(p.U.E,EF);gl.uniform2f(p.U.R,W,H);setU(p.U,FL[S.f]);gl.viewport(0,0,W,H);gl.drawArrays(gl.TRIANGLES,0,3);
  const ov=needOv();if(cap||ov)compose(W,H,t,true);if(!cap){if(gc.hidden!==ov)gc.hidden=ov;if(cv.hidden!==!ov)cv.hidden=!ov}}
 function compose(W,H,t,fr){const F=fr?S.frame:0,m=Math.min(W,H);let CW=W,CH=H,x=0,y=0,bg=null;
  if(F===1){const b=Math.round(m*.06),bb=Math.round(m*.26);CW=W+2*b;CH=H+b+bb;x=b;y=b;bg='#f3f0e8'}
@@ -626,8 +679,8 @@ function queueThumbs(){TQ=[...strip.children].map((b,i)=>b.hidden?-1:i).filter(i
 function setF(i,show){S.f=(i+FL.length)%FL.length;[...strip.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===S.f));
  $('pFilter').textContent=FL[S.f].n;$('gName').textContent=FL[S.f].n;if(show)toast(FL[S.f].n);S.recent=[FL[S.f].s,...S.recent.filter(x=>x!==FL[S.f].s)].slice(0,10);quickDraw();keep();if(typeof crDraw==='function'&&cr)crDraw()}
 strip.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setF(+b.dataset.i,false);setTimeout(()=>sheet(false),180)}});
-const egrid=$('egrid');egrid.innerHTML=FX.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${!!S.fx[i]}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('');
-egrid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.fx[i]=S.fx[i]?0:1;b.setAttribute('aria-pressed',!!S.fx[i]);keep();crDraw()});
+const egrid=$('egrid');function egDraw(){egrid.innerHTML='<div class="fxp">'+FXP.map((x,i)=>`<button type="button" data-p="${i}">${x[0]}</button>`).join('')+'</div>'+FX.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${!!S.fx[i]}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('')}egDraw();
+egrid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p!=null){const pr=FXP[+b.dataset.p];S.fx=S.fx.map(()=>0);pr[1].forEach(k=>S.fx[k]=1);egDraw();keep();crDraw();toast(pr[0]);return}const i=+b.dataset.i;S.fx[i]=S.fx[i]?0:1;b.setAttribute('aria-pressed',!!S.fx[i]);keep();crDraw()});
 const rgrid=$('rgrid');
 function drawFrames(){rgrid.innerHTML=FR.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${S.frame===i}">${x}</button>`).join('')+`<button type="button" data-d="1" aria-pressed="${S.date}">วันที่แบบฟิล์ม</button><button type="button" data-h="1" aria-pressed="${S.hud}">ตัวหนังสือบนจอ (HUD)</button>`}
 drawFrames();rgrid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)S.date=!S.date;else if(b.dataset.h)S.hud=!S.hud;else S.frame=+b.dataset.i;drawFrames();keep();crDraw()});
@@ -676,7 +729,7 @@ $('setlist').addEventListener('click',e=>{const b=e.target.closest('button');if(
  if(b.classList.contains('sw')){const k=b.dataset.k;S[k]=!S[k];if(k==='grid')$('grid3').hidden=!S.grid;if(k==='mir')S.mirNow=S.face==='user'&&S.mir}
  else{const k=b.parentNode.dataset.k,v=+b.dataset.v;S[k]=k==='ar'?v:k==='res4k'?!!v:v;if(k==='ar')setFull(S.ar===3);if(k==='res4k'&&S.mode==='live')startCam(curDev)}
  keep();setDraw();drawFrames()});
-$('sReset').addEventListener('click',()=>{Object.assign(S,JSON.parse(JSON.stringify(DEF)));keep();setDraw();drawFrames();setF(S.f,false);[...egrid.children].forEach(b=>b.setAttribute('aria-pressed','false'));$('grid3').hidden=true;setFull(false);crDraw()});
+$('sReset').addEventListener('click',()=>{Object.assign(S,JSON.parse(JSON.stringify(DEF)));keep();setDraw();drawFrames();setF(S.f,false);egDraw();$('grid3').hidden=true;setFull(false);crDraw()});
 
 // ---------- camera, lenses, zoom ----------
 const vid=document.createElement('video');vid.playsInline=true;vid.setAttribute('playsinline','');vid.muted=true;
@@ -875,7 +928,7 @@ const covered=()=>!$('vw').hidden||!$('gal').hidden;
 setInterval(()=>{if(document.hidden)return;
  if(covered()){if(S.mode==='live'&&!REC)pauseCam('ui')}else if(PAUSE==='ui')resumeCam();
  if(S.mode==='live'&&!REC&&performance.now()-lastTouch>120000)pauseCam('idle')},700);
-const APPV='16';
+const APPV='17';
 const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC){let tr=null;try{tr=sessionStorage.getItem('nc-try')}catch(e){}if(tr===v)return;try{sessionStorage.setItem('nc-try',v)}catch(e){}location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 requestAnimationFrame(loop);
