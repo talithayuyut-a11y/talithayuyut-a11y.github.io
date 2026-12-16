@@ -217,7 +217,7 @@ svg{display:block}
 <div class="sheet" id="setS" hidden>
  <h2>ตั้งค่า <button type="button" id="sClose">เสร็จ</button></h2>
  <div class="setlist" id="setlist"></div>
- <div class="acts"><button type="button" id="sReset">รีเซ็ตการตั้งค่าทั้งหมด</button><button type="button" id="nmOpenShare">แชร์แอป / QR Code</button></div>
+ <div class="acts"><button type="button" id="sReset">รีเซ็ตการตั้งค่าทั้งหมด</button><button type="button" id="nmOpenShare">แชร์แอป / QR Code</button><button type="button" id="nmOpenPerm">หยุดถามสิทธิ์กล้องทุกครั้ง</button></div>
 </div>
 <div class="fb" id="fb" hidden>
  <p id="fbTxt">เปิดกล้องสดไม่ได้ในหน้านี้ ใช้กล้องไอโฟนถ่ายแทนได้ แล้วฟิลเตอร์จะใส่ให้ทันที</p>
@@ -305,6 +305,20 @@ svg{display:block}
   </div>
   <p class="nm-muted">หากไม่พบตัวเลือกนี้ ให้ตรวจว่าเปิดเว็บด้วย Safari โดยตรง ไม่ใช่เบราว์เซอร์ภายในแอปอื่น</p>
   <div class="nm-actions"><button type="button" class="nm-primary" id="nmInstallDone">เข้าใจแล้ว</button></div>
+ </section>
+</div>
+<div class="nm-overlay" id="nmPerm" hidden>
+ <section class="nm-card" role="dialog" aria-modal="true" aria-labelledby="nmPermTitle">
+  <h2 id="nmPermTitle">ไม่ให้ถามสิทธิ์กล้องทุกครั้ง</h2>
+  <p>ไอโฟนเป็นคนถามสิทธิ์ ไม่ใช่แอป ตั้งครั้งเดียวแล้วจะไม่ถามอีก</p>
+  <div class="nm-steps">
+   <div class="nm-step"><b>1</b><span>เปิดแอป <strong>ตั้งค่า</strong> ของไอโฟน → <strong>แอป</strong> → <strong>Safari</strong></span></div>
+   <div class="nm-step"><b>2</b><span>เลื่อนลงไปที่ <strong>การตั้งค่าสำหรับเว็บไซต์</strong> → <strong>กล้อง</strong> → เลือก <strong>อนุญาต</strong></span></div>
+   <div class="nm-step"><b>3</b><span>ทำแบบเดียวกันที่ <strong>ไมโครโฟน</strong> → <strong>อนุญาต</strong> (ใช้ตอนอัดวิดีโอ)</span></div>
+   <div class="nm-step"><b>4</b><span>ปิดแอป NOMAD Cam ให้สนิท (ปัดทิ้ง) แล้วเปิดใหม่</span></div>
+  </div>
+  <p class="nm-muted">iOS 17 หรือเก่ากว่า: ตั้งค่า → Safari → กล้อง / ไมโครโฟน → อนุญาต<br>หรือใน Safari แตะ <strong>aA</strong> ข้างช่องที่อยู่เว็บ → การตั้งค่าเว็บไซต์ → กล้อง → อนุญาต</p>
+  <div class="nm-actions"><button type="button" class="nm-primary" id="nmPermDone">เข้าใจแล้ว</button></div>
  </section>
 </div>
 <div class="nm-overlay" id="nmShare" hidden>
@@ -666,13 +680,13 @@ $('sReset').addEventListener('click',()=>{Object.assign(S,JSON.parse(JSON.string
 const vid=document.createElement('video');vid.playsInline=true;vid.setAttribute('playsinline','');vid.muted=true;
 let stream=null,img=null,fileURL=null,curDev=null,DEV={main:null,ultra:null,tele:null},LENS='main',HWZ=null;
 const track=()=>stream&&stream.getVideoTracks()[0];
-async function startCam(devId){$('fb').hidden=true;
+async function startCam(devId){$('fb').hidden=true;if(stream&&stream.getVideoTracks().some(t=>t.readyState==='live')&&(devId||null)===curDev&&S.face===(stream._face||S.face)&&!!S.res4k===!!stream._4k&&S.mode==='live')return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showFb();return}
  if(stream)stream.getTracks().forEach(t=>t.stop());
  const v={width:{ideal:S.res4k?3840:1920},height:{ideal:S.res4k?2160:1080},frameRate:{ideal:30}};
  if(devId)v.deviceId={exact:devId};else v.facingMode=S.face;
  try{stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
-  curDev=devId||null;vid.srcObject=stream;vid.loop=false;await vid.play();armVF();S.mirNow=S.face==='user'&&S.mir;S.mode='live';msg('');
+  stream._face=S.face;stream._4k=!!S.res4k;curDev=devId||null;vid.srcObject=stream;vid.loop=false;await vid.play();armVF();S.mirNow=S.face==='user'&&S.mir;S.mode='live';msg('');
   const t=track(),caps=t&&t.getCapabilities?t.getCapabilities():{};HWZ=caps.zoom||null;$('bFlash').hidden=false;
   if(!devId)await findLenses();lensDraw()}
  catch(e){showFb(e&&e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตกล้อง ไปที่ ตั้งค่า > Safari > กล้อง แล้วเลือก "อนุญาต" หรือใช้ปุ่มด้านล่างแทน':null)}}
@@ -758,14 +772,14 @@ async function photo(){const src=S.mode==='fimg'?img:vid,w=S.mode==='fimg'?img.w
 function blink(){const f=$('flashW');f.style.background='#000';f.classList.add('on');setTimeout(()=>{f.classList.remove('on');setTimeout(()=>f.style.background='',200)},60)}
 const pickMime=()=>{for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''};
 let REC=null,recT0=0,recTick=0;
-let MIC=null;async function getMic(){if(!S.recAudio)return[];try{MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});return MIC.getAudioTracks()}catch(e){return[]}}
+let MIC=null;async function getMic(){if(!S.recAudio)return[];if(MIC&&MIC.getAudioTracks().some(t=>t.readyState==='live'))return MIC.getAudioTracks();try{MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});return MIC.getAudioTracks()}catch(e){return[]}}
 const dropMic=()=>{if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null}};
 function startRec(audio){const ov=needOv(),src=ov?cv:gc;if(!window.MediaRecorder||!src.captureStream){msg('เครื่องนี้อัดวิดีโอไม่ได้');dropMic();return false}
  RL=S.res4k?3840:1920;const t=(performance.now()-T0)/1000;if(S.mode==='live'&&vid.readyState>=2)render(vid,vid.videoWidth,vid.videoHeight,t,RL);
  const mime=pickMime(),vs=src.captureStream(30),st=new MediaStream([...vs.getVideoTracks(),...(audio||[])]),opt={videoBitsPerSecond:S.res4k?40e6:14e6,audioBitsPerSecond:160000};if(mime)opt.mimeType=mime;
  let r;try{r=new MediaRecorder(st,opt)}catch(e){msg('เริ่มอัดไม่ได้');return false}
  const ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
- r.onstop=()=>{vs.getVideoTracks().forEach(t=>t.stop());dropMic();clearInterval(recTick);$('pRec').hidden=true;$('bShot').classList.remove('rec');
+ r.onstop=()=>{vs.getVideoTracks().forEach(t=>t.stop());clearInterval(recTick);$('pRec').hidden=true;$('bShot').classList.remove('rec');
   const b=new Blob(ch,{type:mime||'video/webm'});const R0=REC;REC=null;RL=1920;if(b.size&&!(R0&&R0.cancel))addShot(b,mime.includes('mp4')?'mp4':'webm',true);if(S.onRecEnd)S.onRecEnd()};
  REC={r,cancel:false};r.start(250);recT0=performance.now();$('pRec').hidden=false;$('pRec').textContent='00:00';$('bShot').classList.add('rec');
  recTick=setInterval(()=>{const s=Math.floor((performance.now()-recT0)/1000);$('pRec').textContent=pad(Math.floor(s/60))+':'+pad(s%60)},250);return true}
@@ -834,17 +848,23 @@ let qT=0;function showQuick(on){const q=$('quick');q.hidden=!on;clearTimeout(qT)
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all){showQuick(false);sheet(true,'f');return}setF(+b.dataset.i,true);showQuick(true)});
 $('quick').addEventListener('scroll',()=>showQuick(true),{passive:true});
 function hideAll(){showQuick(false);if(!$('crw').hidden){$('crw').hidden=true;$('bChev').classList.remove('up');ADJ=null;adjDraw()}if(OPEN)sheet(false)}
+const nmPerm=()=>{$('setS').hidden=true;$('nmPerm').hidden=false};
+$('nmOpenPerm').addEventListener('click',nmPerm);
+$('nmPermDone').addEventListener('click',()=>{$('nmPerm').hidden=true;try{localStorage.setItem('nm-perm-tip','1')}catch(e){}});
+function permTipOnce(){if(!nmIOS)return;let seen=null;try{seen=localStorage.getItem('nm-perm-tip');const n=+(localStorage.getItem('nm-launches')||0)+1;localStorage.setItem('nm-launches',n);if(n<2)return}catch(e){return}
+ if(!seen&&$('nmWelcome').hidden)setTimeout(()=>{if(S.mode==='live')$('nmPerm').hidden=false},1200)}
+
 // ---------- start ----------
 setF(S.f,false);crDraw();setTab('f');$('grid3').hidden=!S.grid;setFull(S.ar===3);
 addEventListener('resize',()=>{placeLens()});
 const botRO=new ResizeObserver(()=>placeLens());botRO.observe($('bot'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRec();else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam(curDev)});
-const APPV='14';
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();dropMic()}else if(S.mode==='live'&&stream&&stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam(curDev)});
+const APPV='15';
 const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():APPV).then(v=>{v=v.trim();if(v&&v!==APPV&&!REC){let tr=null;try{tr=sessionStorage.getItem('nc-try')}catch(e){}if(tr===v)return;try{sessionStorage.setItem('nc-try',v)}catch(e){}location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 requestAnimationFrame(loop);
 dbLoad();
-startCam();
+startCam().then(permTipOnce);
 }
 </script>
 </body>
