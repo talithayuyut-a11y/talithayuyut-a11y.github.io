@@ -1,0 +1,74 @@
+{
+  "name": "NOMAD MASTER BLACK LABEL",
+  "version": "1.0.0",
+  "repository": "https://github.com/talithayuyut-a11y/talithayuyut-a11y.github.io",
+  "projects": [
+    {
+      "id": "nomad-cam",
+      "name": "NOMAD Cam",
+      "type": "PWA",
+      "source_path": "/",
+      "entry": "index.html",
+      "status": "source-present",
+      "url": "https://talithayuyut-a11y.github.io/"
+    },
+    {
+      "id": "dungeon-lava",
+      "name": "Dungeon Lava",
+      "type": "Browser Game",
+      "source_path": "/dungeon-lava/",
+      "entry": "dungeon-lava/index.html",
+      "status": "source-present",
+      "url": "https://talithayuyut-a11y.github.io/dungeon-lava/"
+    },
+    {
+      "id": "nomad-codex",
+      "name": "NOMAD Codex Universal Ultimate",
+      "type": "Codex Skills",
+      "source_path": "/.agents/skills/",
+      "entry": "NOMAD_CODEX/manifest.json",
+      "status": "source-present"
+    },
+    {
+      "id": "detective-world-of-secrets",
+      "name": "Detective World of Secrets",
+      "type": "Godot Game",
+      "source_path": null,
+      "status": "brief-only-needs-source-import"
+    },
+    {
+      "id": "the-night-shift",
+      "name": "The Night Shift",
+      "type": "Animation Series",
+      "source_path": null,
+      "status": "production-briefs-only-needs-source-import"
+    },
+    {
+      "id": "dark-humanity",
+      "name": "DARK HUMANITY",
+      "type": "Documentary Production",
+      "source_path": null,
+      "status": "production-briefs-only-needs-source-import"
+    },
+    {
+      "id": "nomad-sonic-scanner",
+      "name": "NOMAD Sonic Scanner",
+      "type": "Hardware and Software Prototype",
+      "source_path": null,
+      "status": "concept-only-needs-source-and-prototype"
+    },
+    {
+      "id": "nomad-projection-mapping",
+      "name": "NOMAD Projection Mapping",
+      "type": "Live Visual Production",
+      "source_path": null,
+      "status": "workflow-notes-only-needs-showfiles-and-asset-import"
+    }
+  ],
+  "policy": [
+    "Only mark a project runnable when source and dependencies are present.",
+    "Preserve existing application files.",
+    "Do not include secrets, paid binaries or unlicensed assets.",
+    "Run project-specific builds and QA after import."
+  ]
+}
