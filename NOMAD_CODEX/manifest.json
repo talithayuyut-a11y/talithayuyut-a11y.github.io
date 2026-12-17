@@ -1,0 +1,16 @@
+{
+  "name": "NOMAD CODEX UNIVERSAL ULTIMATE",
+  "version": "2.1.0",
+  "skill_count": 19,
+  "skill_root": ".agents/skills",
+  "knowledge_docs": 4,
+  "templates": 4,
+  "validation": "python NOMAD_CODEX/tests/verify_pack.py",
+  "safety": [
+    "additive-only PR",
+    "no credentials stored",
+    "no unverified package execution",
+    "backup before destructive changes",
+    "authorized defensive security only"
+  ]
+}

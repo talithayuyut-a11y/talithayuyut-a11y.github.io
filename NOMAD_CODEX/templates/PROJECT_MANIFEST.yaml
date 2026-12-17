@@ -1,0 +1,17 @@
+project:
+  name: ""
+  slug: ""
+  version: "0.1.0"
+  status: "discovery"
+  owner: "NOMAD"
+  platforms: []
+  target_outputs: []
+  constraints: []
+  repository: ""
+  tools:
+    required: []
+    optional: []
+    verified_versions: {}
+  acceptance_criteria: []
+  risks: []
+  approvals_required: []
