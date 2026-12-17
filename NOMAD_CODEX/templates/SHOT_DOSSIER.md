@@ -1,0 +1,15 @@
+# SHOT DOSSIER
+- Project / episode:
+- Scene / shot ID:
+- Duration:
+- Aspect ratio / resolution:
+- Narrative purpose:
+- Characters / assets:
+- Start pose / end pose:
+- Camera / lens / movement:
+- Lighting / palette:
+- Action beats and timing:
+- VFX / audio cues:
+- Continuity locks:
+- Required source files:
+- Acceptance criteria:

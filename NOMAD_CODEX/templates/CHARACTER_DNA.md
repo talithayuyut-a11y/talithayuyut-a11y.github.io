@@ -1,0 +1,11 @@
+# CHARACTER DNA
+- Character ID / canonical name:
+- Silhouette and proportions:
+- Face landmarks:
+- Palette and materials:
+- Costume and accessories:
+- Allowed expressions:
+- Forbidden changes:
+- Rig and motion constraints:
+- Camera and lighting constraints:
+- Reference asset paths and version:
