@@ -25,7 +25,7 @@ function Install-OptionalPackage {
 $Repo = 'https://github.com/talithayuyut-a11y/talithayuyut-a11y.github.io'
 $Zip = "$Repo/archive/refs/heads/main.zip"
 Write-Host 'Optional foundation tools. Each install requires a separate yes/no confirmation.'
-Install-OptionalPackage -Id '9PLM9XGG6VKS' -Name 'ChatGPT desktop app (includes Codex)' -MicrosoftStore
+Install-OptionalPackage -Id '9NT1R1C2HH7J' -Name 'ChatGPT desktop app (includes Codex)' -MicrosoftStore
 Install-OptionalPackage -Id 'Git.Git' -Name 'Git for Windows'
 Install-OptionalPackage -Id 'OpenJS.NodeJS.LTS' -Name 'Node.js LTS'
 Install-OptionalPackage -Id 'Python.Python.3.14' -Name 'Python 3.14'
