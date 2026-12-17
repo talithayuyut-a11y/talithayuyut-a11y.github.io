@@ -805,7 +805,7 @@ const GC={};let GK='',GI=0;
 function mesh(part,org,mat,sk){const key=GK+'|'+(GI++);const g=GC[key]||(GC[key]=partGeo(part,org,sk));const m=new THREE.Mesh(g,mat);m.castShadow=true;return m;}
 function make(id,sk=0){GK=id+'|'+sk;GI=0;const A=RIGA[id],d=DEF[id]?DEF[id](A):DEF._generic(A,id),D=d.dims,mat=new THREE.MeshLambertMaterial({vertexColors:true});
  const J={},G=()=>new THREE.Group(),v=x=>x*VS;
- const root=G(),g=G();root.add(g);
+ const root=G(),fixY=G(),g=G();fixY.rotation.y=Math.PI/2;root.add(fixY);fixY.add(g);
  const legLen=D.thigh+D.shin+D.foot;
  J.hips=G();J.hips.position.y=v(legLen);g.add(J.hips);
  J.torso=G();J.hips.add(J.torso);J.torso.add(mesh(d.torso,[d.torso.W/2,0,d.torso.D/2],mat,sk));
@@ -855,7 +855,7 @@ function makeSeg(id,s,sk=0){const V=VOX[id],A=RIGA[id],W=V.W,H=V.H,D=V.D,lo=ub(V
    for(const kk of[0,1,2,0,2,3]){P.push(...q[kk]);N.push(...n);C.push(Math.min(1,r*k),Math.min(1,g*k),Math.min(1,b*k));}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo[part]=g;}
  geo.done=true;
- const J={},root=G(),gg=G();root.add(gg);const at=(k)=>J0[k]||J0.hip,pos=(a,b)=>[(at(a)[0]-at(b)[0])*s,(at(a)[1]-at(b)[1])*s];
+ const J={},root=G(),fixY=G(),gg=G();fixY.rotation.y=Math.PI/2;root.add(fixY);fixY.add(gg);const at=(k)=>J0[k]||J0.hip,pos=(a,b)=>[(at(a)[0]-at(b)[0])*s,(at(a)[1]-at(b)[1])*s];
  const mk=(part,grp)=>{if(geo[part]){const m=new THREE.Mesh(geo[part],mat);m.castShadow=true;grp.add(m);}};
  J.hips=G();J.hips.position.set((at('hip')[0]-W/2)*s,at('hip')[1]*s,0);gg.add(J.hips);
  J.torso=G();J.hips.add(J.torso);mk(0,J.torso);mk(14,J.hips);
@@ -1814,7 +1814,7 @@ function v3init(){if(VW)return VW;const cv=$('#v3c'),R=new THREE.WebGLRenderer({
  cv.addEventListener('pointermove',e=>{if(!drag)return;VW.yaw-=(e.clientX-drag[0])*.012;VW.pitch=Math.max(-.1,Math.min(1.2,VW.pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];});
  cv.addEventListener('wheel',e=>{e.preventDefault();VW.zoom=Math.max(.6,Math.min(1.8,(VW.zoom||1)*(e.deltaY>0?1.08:.93)));},{passive:false});return VW;}
 const V3CL=[['idle','ยืน'],['walk','เดิน'],['run','วิ่ง'],['attack','โจมตี'],['special','ท่าพิเศษ'],['skill','สกิล'],['hit','โดนตี'],['death','ตาย'],['spawn','ปรากฏตัว']];
-function open3D(id,title,info,sk=0){const X=v3init();if(X.v){X.sc.remove(X.v.t);}X.v=voxHero(id,sk);X.sc.add(X.v.t);X.id=id;X.clip='idle';X.ct=0;X.zoom=1;
+function open3D(id,title,info,sk=0){const X=v3init();if(X.v){X.sc.remove(X.v.t);}X.v=voxHero(id,sk);X.sc.add(X.v.t);X.id=id;X.clip='idle';X.ct=0;X.zoom=1;X.yaw=Math.PI/2+.5;X.pitch=.25;
  const isMon=!!(FOES[id]&&!HIDS.includes(id));X.gr.scale.setScalar(Math.max(1,X.v.h/2.2));
  $('#v3t').textContent=title;$('#v3i').innerHTML=info;$('#v3k').innerHTML=V3CL.filter(c=>isMon||!(c[0]==='special'||c[0]==='spawn')).map(([k,n])=>`<button data-c="${k}" class="${k==='idle'?'on':''}">${n}</button>`).join('');
  $('#v3d').classList.add('on');PAUSED_BY_V3=!PAUSED;if(PAUSED_BY_V3)PAUSED=true;if(!X.run){X.run=true;X.last=performance.now();requestAnimationFrame(v3loop);}}
