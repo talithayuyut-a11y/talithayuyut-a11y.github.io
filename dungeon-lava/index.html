@@ -696,13 +696,50 @@ function addHeroAura(root,vm,id){
   for(const side of [-1,1]){const w=new THREE.Mesh(wingGeo,mat);w.position.set(side*.48,vm.h*.72,-.22);w.rotation.z=side*.38;root.add(w);}
  }
 }
+function addHeroSignature(vm,id){
+ if(!vm||!vm.g||!id.startsWith('hx_'))return;
+ const g=vm.g,box=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
+ const metal=0xc7d3df,gold=0xf3c85b,dark=0x292d3c,wood=0x805638;
+ const cfg={
+ hx_spear:{main:0x7286aa,accent:metal,hat:'helm',weapon:'spear'},
+ hx_brawler:{main:0xb94e32,accent:gold,hat:'band',weapon:'fist'},
+ hx_thief:{main:0x405c46,accent:0x9acb74,hat:'hood',weapon:'dagger'},
+ hx_hunter:{main:0x647744,accent:0xd2b879,hat:'hood',weapon:'bow'},
+ hx_apprentice:{main:0x3159a2,accent:0x9bd4ff,hat:'wizard',weapon:'staff'},
+ hx_nun:{main:0xe9dfbd,accent:gold,hat:'veil',weapon:'cross'},
+ hx_samurai:{main:0x344b9b,accent:0xe4e8ef,hat:'kabuto',weapon:'katana'},
+ hx_paladin:{main:0xc49b36,accent:0xffe9a0,hat:'helm',weapon:'sword'},
+ hx_gunner:{main:0x8f3946,accent:gold,hat:'pirate',weapon:'gun'},
+ hx_druid:{main:0x477b48,accent:0x9bd46c,hat:'leaf',weapon:'staff'},
+ hx_valkyrie:{main:0xb9c8da,accent:0xffffff,hat:'wing',weapon:'spear'},
+ hx_archmage:{main:0x55409b,accent:0xe0c8ff,hat:'wizard',weapon:'staff'}
+ }[id];
+ if(!cfg)return;
+ const {main,accent,hat,weapon}=cfg;
+ // Distinct shoulder/cape accents and a compact chibi headpiece.
+ box(.78,.22,.18,main,0,.92,-.29);
+ if(['helm','kabuto','pirate'].includes(hat)){box(.72,.18,.62,accent,0,1.78,0);box(.48,.24,.48,dark,0,1.91,0);}
+ if(['hood','veil'].includes(hat)){box(.76,.22,.68,main,0,1.72,0);box(.48,.12,.5,accent,0,1.83,.03);}
+ if(hat==='wizard'){box(.48,.16,.48,accent,0,1.78,0);box(.28,.42,.28,main,0,2.04,0);box(.62,.12,.62,accent,0,1.88,0);}
+ if(hat==='band'){box(.58,.12,.5,main,0,1.78,.02);box(.22,.12,.12,accent,.34,1.78,.05);}
+ if(hat==='leaf'){box(.22,.48,.18,accent,0,1.99,0);box(.52,.12,.3,main,0,1.83,0);}
+ if(hat==='wing'){for(const side of [-1,1]){box(.18,.66,.16,accent,side*.52,1.36,-.2);box(.28,.18,.16,accent,side*.62,1.67,-.2);}}
+ // weapon silhouettes are mounted on the character, not used by combat logic.
+ if(weapon==='spear'||weapon==='staff'){box(.09,1.35,.09,wood,.58,.88,-.12);box(.24,.3,.12,accent,.58,1.62,-.12);}
+ if(weapon==='sword'||weapon==='katana'){box(.1,.92,.1,metal,.58,.91,-.12);box(.28,.1,.14,gold,.58,.48,-.12);}
+ if(weapon==='dagger'||weapon==='fist'){box(.28,.22,.28,accent,.48,.58,-.1);}
+ if(weapon==='bow'){box(.1,.95,.1,wood,.58,.9,-.12);box(.12,.72,.1,accent,.66,.9,-.12);}
+ if(weapon==='gun'){box(.42,.16,.18,dark,.58,.86,-.12);box(.12,.32,.12,metal,.68,1.02,-.12);}
+ if(weapon==='cross'){box(.12,.5,.12,gold,.58,.9,-.12);box(.34,.1,.12,gold,.58,1.02,-.12);}
+ if(id==='hx_spear'||id==='hx_paladin'){box(.42,.58,.12,accent,-.58,.78,-.12);box(.18,.18,.14,gold,-.58,.78,-.2);}
+}
 function mkUnit(side,kind,x,z){const root=new THREE.Group();scene.add(root);
  const sh=new THREE.Mesh(CIRC,SHM);sh.rotation.x=-Math.PI/2;sh.position.y=.04;sh.scale.setScalar(BIG(kind)?3.4:1.2);root.add(sh);
  let sp=null,mat=null,vm=null;
  if(VOX[kind]){vm=voxHero(kind,HIDS.includes(kind)?(S.heroes[HIDS.indexOf(kind)].skin||0):0);root.add(vm.t);}
  else if(BUILD[kind]){const m=BUILD[kind]();const t=new THREE.Group();t.add(m.g);root.add(t);vm={t,g:m.g,legL:new THREE.Group(),legR:new THREE.Group(),mat:null,arm:m.armR,arm2:m.armL,h:SIZE[kind]};}
  else{mat=new THREE.SpriteMaterial({map:tex(fname(kind,'front')),transparent:true,alphaTest:.12,side:THREE.DoubleSide});sp=new THREE.Sprite(mat);sp.center.set(.5,0);root.add(sp);}
- if(side==='h')addHeroAura(root,vm,kind);
+ if(side==='h'){addHeroSignature(vm,kind);addHeroAura(root,vm,kind);}
  const u={side,kind,sp,mat,vm,view:'front',flip:1,root,pos:new THREE.Vector3(x,gY(x,z),z),face:0,alive:true,t:Math.random(),en:0,stun:0,shield:0,swing:0,lunge:0,hitT:0,deadT:0,spin:0,ph:Math.random()*6,hits:0,walk:0};
  root.position.copy(u.pos);mkBar(u);return u;}
 const L=new THREE.Vector3(VIL.x+2,2,VIL.z+2);let Lface=0;
