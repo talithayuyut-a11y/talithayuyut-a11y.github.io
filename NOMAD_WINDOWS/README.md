@@ -14,12 +14,12 @@
    powershell -NoProfile -ExecutionPolicy Bypass -File .\INSTALL.ps1
 4. Review NOMAD_WINDOWS\INSTALL_REPORT.json.
 
-The script does not silently install applications, disable antivirus, change Windows security settings, modify drivers, or overwrite an unrecognized existing folder.
+The script asks separately before installing the ChatGPT desktop app (with Codex), Git, Node.js LTS, Python 3.14 and GitHub CLI through winget. Declining any prompt skips that package. It does not disable antivirus, change Windows security settings, modify drivers, or overwrite an unrecognized existing folder.
 
 ## Codex
 Open the repository root in Codex. Skills are in .agents/skills/. If they are not discovered immediately, reopen the project. Invoke $nomad-master-orchestrator for cross-domain work.
 
-Codex itself must be installed separately from the official OpenAI/Codex distribution for Windows.
+The setup can offer to install the official ChatGPT desktop app, which includes Codex, from Microsoft Store using the product ID in OpenAI's Windows documentation.
 
 ## Repository project map
 - Root index.html and manifest: NOMAD Cam PWA.
