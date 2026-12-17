@@ -352,7 +352,7 @@ const HEROES=[
  {id:'hy_dragonlord',name:'จ้าวมังกรเพลิง',role:'ตีแรง',hp:125,atk:13,int:1.35,melee:1,crit:.14,skill:'ลมหายใจมังกร',col:'#ff5020',cls:'berserker',rar:'SSR'},
  {id:'hy_archangel',name:'เทพธิดาแห่งแสง',role:'ฮีล',hp:96,atk:4.6,int:1.45,melee:0,crit:0,skill:'สวรรค์ประทาน',col:'#fff0a0',cls:'cleric',rar:'SSR'}
 ];
-HEROES.forEach((h,i)=>{if(!h.cls){h.cls=h.id;h.rar='L';}});
+HEROES.forEach((h,i)=>{if(!h.cls){h.cls=h.id;h.rar='N';}});
 const ELN={fire:'ไฟ',water:'น้ำ',wind:'ลม',light:'แสง',dark:'มืด'},ELC={fire:'#ff6a3a',water:'#4ab0ff',wind:'#5ee06a',light:'#ffd34d',dark:'#b36bff'},ELI={fire:'🔥',water:'💧',wind:'🍃',light:'☀️',dark:'🌙'};
 const ELOF={knight:'light',berserker:'fire',rogue:'dark',archer:'wind',mage:'dark',cleric:'light',hx_spear:'water',hx_brawler:'fire',hx_thief:'wind',hx_hunter:'wind',hx_apprentice:'water',hx_nun:'light',hx_samurai:'water',hx_paladin:'light',hx_gunner:'fire',hx_druid:'wind',hx_valkyrie:'light',hx_archmage:'dark',
  hy_lancer:'water',hy_berserker:'fire',hy_gunner:'fire',hy_alchemist:'dark',hy_engineer:'wind',hy_healer:'water',hy_dragonknight:'fire',hy_icemage:'water',hy_shadow:'dark',hy_holypriest:'light',hy_dragonlord:'fire',hy_archangel:'light',
@@ -965,7 +965,7 @@ const CIRC=new THREE.CircleGeometry(.5,20),SHM=new THREE.MeshBasicMaterial({colo
 function fname(k,v){return HIDS.includes(k)?k+'_'+v:k;}
 // rarity aura (idea contributed in the repo, simplified to fit the image-based heroes)
 const AURAG=new THREE.RingGeometry(.62,.69,32),AURAC=new THREE.BoxGeometry(.1,.1,.1);
-function addHeroAura(root,vm,id){const i=HIDS.indexOf(id);if(i<0||!vm)return;const r=HEROES[i].rar||'R',color={L:0xffd166,SSR:0xffc94a,SR:0xc084fc,R:0x7bd88f}[r];
+function addHeroAura(root,vm,id){const i=HIDS.indexOf(id);if(i<0||!vm)return;const r=HEROES[i].rar||'R',color={N:0xb8c0d0,L:0xff4a6a,SSR:0xffc94a,SR:0xc084fc,R:0x5a8dff}[r];
  const ring=new THREE.Mesh(AURAG,new THREE.MeshBasicMaterial({color,transparent:true,opacity:r==='SSR'?.55:.3,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.065;root.add(ring);
  if(r==='SR'||r==='SSR'){const m=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8}),g=new THREE.Group();g.userData.spin=1;for(let n=0;n<(r==='SSR'?6:4);n++){const a=n*Math.PI*2/(r==='SSR'?6:4),c=new THREE.Mesh(AURAC,m);c.position.set(Math.cos(a)*.66,.25+(n%2)*.2,Math.sin(a)*.66);g.add(c);}root.add(g);root.userData.aura=g;}}
 function mkUnit(side,kind,x,z){const root=new THREE.Group();scene.add(root);
@@ -1503,7 +1503,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #tabs{grid-template-columns:repeat(7,1fr)!important}#tabs button{font-size:10.5px}#tabs button img{width:24px!important;height:24px!important}
 .team{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.team button{background:#1a1030;border:2px solid #3d2a6e;border-radius:10px;padding:4px 2px;font-size:11px;color:#fff;display:grid;place-items:center}.team button img{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 15%}.team button.on{border-color:#ffd34d}
 .hg button{position:relative}.hg button.in{box-shadow:inset 0 0 0 2px #55e0ff66}.rr{position:absolute;top:2px;left:3px;font-size:10px;font-weight:700;padding:0 4px;border-radius:4px;background:#000a}
-.r-R .rr,.rb.r-R{color:#9fd0ff}.r-SR .rr,.rb.r-SR{color:#e09bff}.r-SSR .rr,.rb.r-SSR{color:#ffd34d}.r-L .rr,.rb.r-L{color:#ff8a5c}
+.r-R .rr,.rb.r-R{color:#9fd0ff}.r-SR .rr,.rb.r-SR{color:#e09bff}.r-SSR .rr,.rb.r-SSR{color:#ffd34d}.r-N .rr,.rb.r-N{color:#ff8a5c}
 .hg .r-SR,.team .r-SR{border-color:#9b5cff}.hg .r-SSR,.team .r-SSR{border-color:#ffd34d;box-shadow:0 0 10px #ffd34d66}
 .rb{font-size:12px;padding:1px 6px;border-radius:5px;background:#000a;font-weight:700}
 .intm{align-self:center;font-size:12px;color:#55e0ff;margin-right:6px}.up.sw{font-size:11px;padding:4px 6px}
@@ -1526,7 +1526,7 @@ const power=()=>Math.round(S.team.reduce((a,i)=>{const s=heroStats(i);return a+s
  $('#hudB').prepend($('#speeds'));$('#hudB').insertAdjacentHTML('beforeend','<button class="btn" id="askBtn"></button>');
  view.insertAdjacentHTML('beforeend',`<div id="arrow"><i></i><span id="arrD"></span></div><div id="strip"></div>
  <div id="sheet"><header><b id="shT"></b><button class="btn" id="shX">ปิด</button></header><div class="body" id="shB"></div></div>
- <nav id="tabs"><button data-t="world" class="on"><img src="${IMG.wp_knight[0]}" alt="">ผจญภัย</button><button data-t="gacha"><img src="${IMG.it_gem[0]}" alt="">อัญเชิญ</button><button data-t="hero"><img src="${IMG.wp_mage[0]}" alt="">ฮีโร่<i class="rd" id="rdH"></i></button><button data-t="mode"><img src="${IMG.it_chest[0]}" alt="">โหมด<i class="rd" id="rdM"></i></button><button data-t="quest"><img src="${IMG.it_rune[0]}" alt="">ภารกิจ<i class="rd" id="rdQ"></i></button><button data-t="shop"><img src="${IMG.it_coin[0]}" alt="">ร้านค้า</button><button data-t="bag"><img src="${IMG.it_chest[0]}" alt="">กระเป๋า</button></nav>`);
+ <nav id="tabs"><button data-t="world" class="on"><img src="${IMG.wp_knight[0]}" alt="">ผจญภัย</button><button data-t="hero"><img src="${IMG.wp_mage[0]}" alt="">ฮีโร่<i class="rd" id="rdH"></i></button><button data-t="bag"><img src="${IMG.it_chest[0]}" alt="">กระเป๋า</button><button data-t="gacha"><img src="${IMG.it_gem[0]}" alt="">กาชา</button><button data-t="quest"><img src="${IMG.it_rune[0]}" alt="">ภารกิจ<i class="rd" id="rdQ"></i><i class="rd" id="rdM"></i></button><button data-t="codex"><img src="${IMG.it_horn[0]}" alt="">สารานุกรม</button><button data-t="shop"><img src="${IMG.it_coin[0]}" alt="">ร้านค้า</button></nav>`);
  buildStrip();}
 function buildStrip(){$('#strip').innerHTML=heroes.map((u,i)=>`<button data-i="${i}" aria-label="สกิล ${NM[u.kind]}"><img id="sp-${i}" alt=""><i class="en" id="se-${i}"></i><span class="hp"><i id="sh-${i}"></i></span></button>`).join('');}
 let TAB='world',SEL=0;
@@ -1537,8 +1537,8 @@ function render(){const B=$('#shB');
  if(TAB==='hero'){$('#shT').textContent='ฮีโร่';if(!S.heroes[SEL].owned)SEL=S.team[0];const h=S.heroes[SEL],b=HEROES[SEL],st=heroStats(SEL),lc=lvCost(h.lv),gc=gearCost(h.gear),mk=matOf(SEL),mc=matCost(h.gear),sc=(h.sk||0)+1,slot=S.team.indexOf(SEL);
   const own=HEROES.map((x,i)=>i).filter(i=>S.heroes[i].owned);
   B.innerHTML=`<h4>ทีมออกรบ · แตะฮีโร่ด้านล่างแล้วกด "ใส่ทีม"</h4><div class="pres">${[0,1,2,3,4].map(k=>`<button data-pre="${k}" class="${S.pre===k?'on':''}">${k+1}</button>`).join('')}<span>ชุดทีม · พลัง <b>${fmt(power())}</b></span></div><div class="team">${S.team.map((i,k)=>`<button data-sel="${i}" class="${i===SEL?'on':''} r-${HEROES[i].rar}"><img class="art" src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}</button>`).join('')}</div>
-  <h4>ฮีโร่ทั้งหมด ${own.length}/${HEROES.length}</h4><div class="hg">${own.map(i=>`<button data-sel="${i}" class="${i===SEL?'on':''} r-${HEROES[i].rar} ${S.team.includes(i)?'in':''}"><span class="rr">${HEROES[i].rar==='L'?'ตำนาน':HEROES[i].rar}</span><span class="el">${ELI[HEROES[i].el]}</span><img class="art" src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}<br>Lv ${S.heroes[i].lv} ${'★'.repeat(S.heroes[i].star||0)}</button>`).join('')}</div>
-  <div class="hd"><img class="pv" src="${skinPort(b.id,h.skin)}" alt="${NM[b.id]}"><div><div class="nm">${NM[b.id]} <span class="rb r-${b.rar}">${b.rar==='L'?'ตำนาน':b.rar}</span> ${'★'.repeat(h.star||0)}</div><div class="sub">${b.name} · ${b.role} · สกิล ${b.skill} · <b style="color:${ELC[b.el]}">${ELI[b.el]} ธาตุ${ELN[b.el]}</b></div>
+  <h4>ฮีโร่ทั้งหมด ${own.length}/${HEROES.length}</h4><div class="hg">${own.map(i=>`<button data-sel="${i}" class="${i===SEL?'on':''} r-${HEROES[i].rar} ${S.team.includes(i)?'in':''}"><span class="rr">${HEROES[i].rar==='N'?'N':HEROES[i].rar}</span><span class="el">${ELI[HEROES[i].el]}</span><img class="art" src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}<br>Lv ${S.heroes[i].lv} ${'★'.repeat(S.heroes[i].star||0)}</button>`).join('')}</div>
+  <div class="hd"><img class="pv" src="${skinPort(b.id,h.skin)}" alt="${NM[b.id]}"><div><div class="nm">${NM[b.id]} <span class="rb r-${b.rar}">${b.rar}</span> ${'★'.repeat(h.star||0)}</div><div class="sub">${b.name} · ${b.role} · สกิล ${b.skill} · <b style="color:${ELC[b.el]}">${ELI[b.el]} ธาตุ${ELN[b.el]}</b></div>
   <div class="st"><span>เลเวล <b>${h.lv}</b></span><span>อาวุธ <b>+${h.gear}</b></span><span>ATK <b>${fmt(st.atk)}</b></span><span>HP <b>${fmt(st.hp)}</b></span><span>สกิล <b>Lv${h.sk||0}</b></span><span>ดาว <b>+${(h.star||0)*12}%</b></span></div>
   <div class="acts">${slot>=0?`<span class="intm">อยู่ในทีม ช่อง ${slot+1}</span>`:`<span class="intm">แทนที่ใครในทีม?</span>${S.team.map((i,k)=>`<button class="up sw" data-swap="${k}"><img class="ic" src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}</button>`).join('')}`}</div>
   <div class="acts"><button class="up" data-a="lv" ${S.gold<lc?'disabled':''}>เลเวลอัป <img class="ic" src="${IMG.it_coin[0]}" alt="">${fmt(lc)}</button>
@@ -1551,7 +1551,7 @@ function render(){const B=$('#shB');
   B.innerHTML=`<div class="gbn"><img class="portal" src="${ART2.it.portal}" alt=""><b>ประตูอัญเชิญแดนบล็อกนอร์</b><small>ใช้ทองอัญเชิญฮีโร่ใหม่ · SSR 5% · SR 27% · R 68% · 10 ครั้งการันตี SR ขึ้นไป 1 ตัว<br>ได้ตัวซ้ำ = ดาว +1 (ATK/HP +12% ต่อดาว สูงสุด 5 ดาว)</small>
   <div class="acts"><button class="up" data-pull="1" ${S.gold<c1?'disabled':''}>อัญเชิญ 1 ครั้ง · <img class="ic" src="${IMG.it_coin[0]}" alt="">${fmt(c1)}</button><button class="up sk" data-pull="10" ${S.gold<c10?'disabled':''}>อัญเชิญ 10 ครั้ง · <img class="ic" src="${IMG.it_coin[0]}" alt="">${fmt(c10)}</button>${(S.ticket||0)>0?`<button class="up tk" data-pull="t">ใช้ตั๋วอัญเชิญ ×10 (มี ${S.ticket})</button>`:''}<button class="up gm" data-pull="g" ${(S.inv.gem||0)<30?'disabled':''}>อัญเชิญ 1 ครั้ง · <img class="ic" src="${IMG.it_gem[0]}" alt="">30 คริสตัล</button></div></div>
   <div id="gres" class="gres">${(GLAST||[]).map((i,k)=>`<div class="gc r-${HEROES[i].rar}" style="animation-delay:${k*.08}s"><span class="rr">${HEROES[i].rar}</span><img class="art" src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}<small>${GNEW[k]?'ใหม่!':'ดาว +1'}</small></div>`).join('')}</div>
-  <h4>ฮีโร่ในประตู</h4><div class="cx">${HEROES.map((x,i)=>i).filter(i=>HEROES[i].rar!=='L').map(i=>`<div><img class="art" src="${artOf(HEROES[i].id)}" alt="" style="${S.heroes[i].owned?'':'filter:brightness(.25)'}"><span><b>${NM[HEROES[i].id]} <span class="rb r-${HEROES[i].rar}">${HEROES[i].rar}</span></b><small>${HEROES[i].role} · ${HEROES[i].skill} · ${TITLE[HEROES[i].id]}</small></span></div>`).join('')}</div>`;}
+  <h4>ฮีโร่ในประตู</h4><div class="cx">${HEROES.map((x,i)=>i).filter(i=>HEROES[i].rar!=='N').map(i=>`<div><img class="art" src="${artOf(HEROES[i].id)}" alt="" style="${S.heroes[i].owned?'':'filter:brightness(.25)'}"><span><b>${NM[HEROES[i].id]} <span class="rb r-${HEROES[i].rar}">${HEROES[i].rar}</span></b><small>${HEROES[i].role} · ${HEROES[i].skill} · ${TITLE[HEROES[i].id]}</small></span></div>`).join('')}</div>`;}
  else if(TAB==='quest'){$('#shT').textContent='ภารกิจ';const o=objective();dailyFix();
   const dm=DM.map(m=>{const n=Math.min(m.need,S.daily.n[m.id]||0),c=S.daily.c[m.id];return`<div class="ms"><img src="${IMG.it_gem[0]}" alt=""><div><b>${m.t} ${n}/${m.need}</b><small>รางวัล คริสตัล ${m.g} + ทอง</small><div class="bar"><i style="width:${n/m.need*100}%"></i></div></div><button class="up" data-claim="${m.id}" ${c||n<m.need?'disabled':''}>${c?'รับแล้ว':'รับ'}</button></div>`;}).join('');
   B.innerHTML=`<h4>เนื้อเรื่องหลัก</h4><div class="ms"><img src="${IMG.it_rune[0]}" alt=""><div><b>${o.t}</b><small>${o.s}</small></div><button class="up" data-go="1">ไปเลย</button></div>
@@ -1758,6 +1758,171 @@ function npcTick(dt,time){let best=null,bd=3;
   if(d2<11){const[x,y,ok]=scr(NPV.set(n.pos.x,n.pos.y+n.v.h+.35,n.pos.z).clone());n.tag.style.display=ok?'':'none';n.tag.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;}else n.tag.style.display='none';}
  NPCNEAR=best;const b=$('#npcBtn');if(best&&!CUT&&!dlgOn&&TAB==='world'){b.hidden=false;const t='💬 คุยกับ '+best.d[1];if(b.textContent!==t)b.textContent=t;}else b.hidden=true;
  if(NPCACT&&!dlgOn){const n=NPCACT;NPCACT=null;npcDo(n.d[4],n.d[0]);}}
+// ---------- v2.0 UI: rarity & class, compendium with 3D viewer, inventory grid with equip preview, settings & pause, team HUD ----------
+const RARN={N:'ทั่วไป',R:'หายาก',SR:'พิเศษ',SSR:'ตำนาน',L:'ในตำนาน'},RARC={N:'#aab3c5',R:'#5a8dff',SR:'#c06aff',SSR:'#ffb020',L:'#ff4a6a'};
+const CLSD={tank:['แทงก์','🛡️'],warrior:['นักรบ','⚔️'],ranger:['เรนเจอร์','🏹'],mage:['เมจ','🔮'],support:['ซัพพอร์ต','✚'],assassin:['แอสซาซิน','🗡️'],engineer:['เอนจิเนียร์','⚙️']};
+const CLSOF={knight:'tank',berserker:'warrior',archer:'ranger',mage:'mage',cleric:'support',rogue:'assassin'};
+const clsKey=h=>h.id==='hy_engineer'?'engineer':CLSOF[h.cls]||'warrior';
+const clsTag=h=>{const c=CLSD[clsKey(h)];return`<span class="ct">${c[1]} ${c[0]}</span>`;};
+const rarTag=r=>`<span class="rt" style="--rc:${RARC[r]}">${r}</span>`;
+const TIERN={NORMAL:'ทั่วไป',ELITE:'อีลีท',GUARDIAN:'การ์เดียน',BOSS:'บอส',ULTIMATE:'อัลติเมท'};
+const ATKN={imp:'แทงสามง่าม · พุ่งแทงเมื่อโกรธ',golem:'ทุบสองมือ · กระโดดทุบพื้น',wraith:'ร่ายเวทมืด · ลอยหมุนปล่อยพลัง',boss:'ทุบพื้นลาวา · กระโดดกระแทก',g_sakura:'กวาดกิ่งซากุระ · หมุนพายุกลีบ',
+ g_sun:'ยิงแสงอาทิตย์ · หมุนเผาทุ่ง',g_pumpkin:'เหวี่ยงตะเกียงไฟ · กระโดดฟัน',g_yeti:'ทุบน้ำแข็ง · กระโดดถล่ม',lv_m:'ฟาดคบเพลิง',lv_f:'ฟันดาบ · กระแทกโล่',thug:'แทงมีด · พุ่งชาร์จ',
+ lk_king:'ร่ายเวทอาร์เคน · หมุนปล่อยพลัง',lk_queen:'งับ · ผงะกระพือปีก',g_sin:'ร่ายพลังบาป · หมุนปลดปล่อยบาปทั้งเจ็ด'};
+// ---- styles: dark / lava / gold, purple only for highlights ----
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root{--bg:#0e0c11;--panel:#17141b;--panel2:#211c26;--line:#3a2e2a;--lava:#ff7a1a;--gold:#ffc94a}
+#sheet{background:#121015f5!important;border-top:2px solid #ff7a1a66!important}
+#sheet header{background:#18141c}#sheet header b{color:var(--gold);font-size:18px}
+#shX{background:#2a2228!important;border:2px solid #ff7a1a!important;color:#fff!important;font-weight:700}
+#tabs{background:#0d0b10f5!important;border-top:2px solid #ff7a1a55!important}#tabs button.on{background:linear-gradient(#3a1d10,#1c120e)!important;color:#ffc94a!important;box-shadow:inset 0 2px 0 #ff7a1a}
+.up{background:linear-gradient(#ff9a2a,#e0661a)!important;color:#1a0d05!important;border:none!important}.up.sk{background:linear-gradient(#9a5cff,#6a32d0)!important;color:#fff!important}.up:disabled{filter:grayscale(.8) brightness(.6)}
+.rt{display:inline-block;min-width:26px;text-align:center;padding:0 5px;border-radius:5px;font-weight:700;font-size:11px;color:#111;background:var(--rc)}
+.ct{display:inline-block;padding:0 6px;border-radius:5px;font-size:11px;background:#2a2228;color:#ffd9a8;border:1px solid #4a3a30}
+.seg{display:flex;gap:6px;margin:4px 0 8px}.seg button{flex:1;min-height:38px;border-radius:9px;background:#211c26;border:2px solid #3a2e2a;color:#ddd;font:700 13px 'Chakra Petch',sans-serif}.seg button.on{border-color:#ff7a1a;color:#ffc94a;background:#2a1a12}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.cc{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 4px 8px;border-radius:12px;background:linear-gradient(#211c26,#151218);border:2px solid var(--rc,#3a2e2a);color:#fff;font:600 12px 'Chakra Petch',sans-serif;text-align:center}
+.cc img{width:100%;aspect-ratio:1;object-fit:contain}.cc .rt{position:absolute;top:4px;left:4px}.cc small{color:#bba;font-size:10px}.cc.lock img{filter:brightness(.18)}.cc.lock{opacity:.8}
+#v3d{position:fixed;inset:0;z-index:50;background:#0b090dee;display:none;flex-direction:column}#v3d.on{display:flex}
+#v3d header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:2px solid #ff7a1a55}#v3d header b{flex:1;color:#ffc94a;font-size:17px}
+#v3d header button,#v3d .clips button{min-height:40px;padding:0 14px;border-radius:9px;background:#2a2228;border:2px solid #ff7a1a;color:#fff;font:700 13px 'Chakra Petch',sans-serif}
+#v3c{flex:1 1 52%;min-height:220px;width:100%;touch-action:none}#v3d .clips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px}#v3d .clips button{border-color:#3a2e2a;flex:1 1 auto}#v3d .clips button.on{border-color:#ffc94a;color:#ffc94a}
+#v3i{flex:0 1 auto;max-height:36vh;overflow:auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom));font-size:13px;line-height:1.5}#v3i .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}#v3i .kv span{background:#1c1820;border-radius:8px;padding:4px 6px;font-size:11px;color:#bba}#v3i .kv b{display:block;color:#fff;font-size:14px}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}.it{position:relative;aspect-ratio:1;border-radius:10px;background:#1c1820;border:2px solid #3a2e2a;display:grid;place-items:center;padding:4px}.it.on{border-color:#ffc94a;box-shadow:0 0 10px #ff7a1a88}
+.it img{width:78%;height:78%;object-fit:contain}.it i{position:absolute;right:4px;bottom:2px;font-style:normal;font-weight:700;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}.it em{position:absolute;left:4px;top:2px;font-style:normal;font-size:10px;color:#ffc94a}
+.idet{display:flex;gap:10px;align-items:center;background:#1c1820;border:2px solid #ff7a1a55;border-radius:12px;padding:10px;margin-bottom:10px}.idet img{width:64px;height:64px;object-fit:contain}.idet div{flex:1}.idet small{display:block;color:#bba}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center;font-size:13px;margin:6px 0}.cmp .up2{color:#79e85f;font-weight:700}.cmp .dn2{color:#ff6a6a;font-weight:700}
+select.hs{min-height:38px;border-radius:9px;background:#211c26;color:#fff;border:2px solid #3a2e2a;font:600 13px 'Chakra Petch',sans-serif;padding:0 8px;max-width:100%}
+#gear{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle;pointer-events:auto}#gear button{width:36px;height:36px;border-radius:10px;background:#17141be6;border:2px solid #ff7a1a88;color:#fff;font-size:18px}
+#pauseV{position:absolute;inset:0;z-index:7;display:none;place-items:center;background:#0008;color:#ffc94a;font:700 28px 'Chakra Petch',sans-serif;pointer-events:none}#pauseV.on{display:grid}
+#teamHud{display:grid;gap:3px;background:#120f15e6;border:2px solid #3a2e2a;border-radius:10px;padding:5px 8px;width:190px;font-size:11px}#teamHud .r{display:flex;justify-content:space-between}#teamHud .b{height:7px;background:#000a;border-radius:4px;overflow:hidden}#teamHud .b i{display:block;height:100%}
+#setM{position:fixed;inset:0;z-index:55;background:#000a;display:none;place-items:center}#setM.on{display:grid}#setM .box{width:min(92vw,420px);background:#17141b;border:2px solid #ff7a1a;border-radius:16px;padding:14px}#setM h3{margin:0 0 8px;color:#ffc94a}
+#setM .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #2a2228}#setM .row button{min-height:38px;min-width:70px;border-radius:9px;background:#2a2228;border:2px solid #3a2e2a;color:#fff;font:700 13px 'Chakra Petch',sans-serif}#setM .row button.on{border-color:#ffc94a;color:#ffc94a}
+</style>`);
+// ---- 3D viewer (its own renderer, only runs while open) ----
+document.body.insertAdjacentHTML('beforeend',`<div id="v3d"><header><button id="v3x">‹ กลับ</button><b id="v3t"></b></header><canvas id="v3c"></canvas><div class="clips" id="v3k"></div><div id="v3i"></div></div>
+<div id="setM"><div class="box"><h3>ตั้งค่า</h3><div id="setB"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="up" id="setX" style="flex:1;min-height:42px;border-radius:10px">‹ กลับเข้าเกม</button></div></div></div>`);
+document.getElementById('top').insertAdjacentHTML('beforeend','<span id="gear"><button id="pauseB" aria-label="หยุดเกม">⏸</button><button id="setOpen" aria-label="ตั้งค่า">⚙</button></span>');view.insertAdjacentHTML('beforeend','<div id="pauseV">หยุดเกมชั่วคราว · กด ▶ เพื่อเล่นต่อ</div>');$('#shX').textContent='‹ กลับ';
+let VW=null;
+function v3init(){if(VW)return VW;const cv=$('#v3c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+ if(R.shadowMap)R.shadowMap.enabled=true;const sc=new THREE.Scene();sc.background=new THREE.Color(0x141016);sc.add(new THREE.HemisphereLight(0xfff2e0,0x3a2030,.95));
+ const sun=new THREE.DirectionalLight(0xffffff,.95);sun.position.set(3,6,4);sun.castShadow=true;sc.add(sun);const lv=new THREE.PointLight(0xff6a2a,1.1,10);lv.position.set(-2,1,-2);sc.add(lv);
+ const gr=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.3,10),new THREE.MeshLambertMaterial({color:0x2a2228}));gr.position.y=-.15;gr.receiveShadow=true;sc.add(gr);
+ const cam=new THREE.PerspectiveCamera(35,1,.1,80);VW={R,sc,cam,gr,v:null,yaw:.5,pitch:.25,clip:'idle',ct:0,run:false,last:0,time:0,id:null};
+ let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);});cv.addEventListener('pointerup',()=>drag=null);
+ cv.addEventListener('pointermove',e=>{if(!drag)return;VW.yaw-=(e.clientX-drag[0])*.012;VW.pitch=Math.max(-.1,Math.min(1.2,VW.pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];});
+ cv.addEventListener('wheel',e=>{e.preventDefault();VW.zoom=Math.max(.6,Math.min(1.8,(VW.zoom||1)*(e.deltaY>0?1.08:.93)));},{passive:false});return VW;}
+const V3CL=[['idle','ยืน'],['walk','เดิน'],['run','วิ่ง'],['attack','โจมตี'],['special','ท่าพิเศษ'],['skill','สกิล'],['hit','โดนตี'],['death','ตาย'],['spawn','ปรากฏตัว']];
+function open3D(id,title,info,sk=0){const X=v3init();if(X.v){X.sc.remove(X.v.t);}X.v=voxHero(id,sk);X.sc.add(X.v.t);X.id=id;X.clip='idle';X.ct=0;X.zoom=1;
+ const isMon=!!(FOES[id]&&!HIDS.includes(id));X.gr.scale.setScalar(Math.max(1,X.v.h/2.2));
+ $('#v3t').textContent=title;$('#v3i').innerHTML=info;$('#v3k').innerHTML=V3CL.filter(c=>isMon||!(c[0]==='special'||c[0]==='spawn')).map(([k,n])=>`<button data-c="${k}" class="${k==='idle'?'on':''}">${n}</button>`).join('');
+ $('#v3d').classList.add('on');PAUSED_BY_V3=!PAUSED;if(PAUSED_BY_V3)PAUSED=true;if(!X.run){X.run=true;X.last=performance.now();requestAnimationFrame(v3loop);}}
+let PAUSED_BY_V3=false;
+$('#v3k').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!VW)return;VW.clip=b.dataset.c;VW.ct=0;document.querySelectorAll('#v3k button').forEach(x=>x.classList.toggle('on',x===b));});
+function close3D(){$('#v3d').classList.remove('on');if(VW){VW.run=false;if(VW.v){VW.sc.remove(VW.v.t);VW.v=null;}}if(PAUSED_BY_V3){PAUSED=false;PAUSED_BY_V3=false;}}
+$('#v3x').addEventListener('click',close3D);
+function v3loop(now){const X=VW;if(!X||!X.run)return;requestAnimationFrame(v3loop);const dt=Math.min(.05,(now-X.last)/1000);X.last=now;X.time+=dt;X.ct+=dt;
+ const cv=$('#v3c'),w=cv.clientWidth|0,h=cv.clientHeight|0;if(w&&h&&(cv.width!==Math.round(w*X.R.getPixelRatio())||cv.height!==Math.round(h*X.R.getPixelRatio()))){X.R.setSize(w,h,false);X.cam.aspect=w/h;X.cam.updateProjectionMatrix();}
+ const c=X.clip,s={time:X.time,dt,spd:c==='walk'?1.8:c==='run'?5.2:0,atk:-1,skill:-1,hit:0,dead:-1,stun:0,sp:-1,spawn:-1};
+ if(c==='attack'){const k=(X.ct%1.1)/.55;s.atk=k>1?-1:k;}if(c==='skill')s.skill=Math.min(1,(X.ct%1.8)/1.2);if(c==='hit'){const k=(X.ct%.9)/.3;s.hit=k<1?1-k:0;}if(c==='death')s.dead=X.ct%3;if(c==='special')s.sp=Math.min(1,(X.ct%1.6)/.9);if(c==='spawn')s.spawn=Math.min(1,(X.ct%2)/.9);
+ if(X.v&&X.v.rig)RIG.pose(X.v,s);const hh=X.v?X.v.h:2,r=Math.max(4,hh*2.1)*(X.zoom||1);
+ X.cam.position.set(Math.sin(X.yaw)*Math.cos(X.pitch)*r,hh*.5+Math.sin(X.pitch)*r,Math.cos(X.yaw)*Math.cos(X.pitch)*r);X.cam.lookAt(0,hh*.5,0);if(!(PAUSED===false&&0))X.R.render(X.sc,X.cam);}
+// ---- details ----
+function heroInfo(i){const b=HEROES[i],h=S.heroes[i],st=heroStats(i),own=h.owned;
+ return`<div>${rarTag(b.rar)} ${clsTag(b)} <span class="ct" style="color:${ELC[b.el]}">${ELI[b.el]} ธาตุ${ELN[b.el]}</span> ${own?'':'<span class="ct">ยังไม่มี · อัญเชิญได้จากกาชา</span>'}</div>
+ <div style="color:#ffc94a;margin-top:4px">${b.name} · ${TITLE[b.id]||''}</div>
+ <div class="kv"><span>เลเวล<b>${own?h.lv:'-'}</b></span><span>ATK<b>${fmt(st.atk)}</b></span><span>HP<b>${fmt(st.hp)}</b></span><span>บทบาท<b>${b.role}</b></span><span>คริติคอล<b>${Math.round(b.crit*100)}%</b></span><span>ดาว<b>${'★'.repeat(h.star||0)||'-'}</b></span></div>
+ <div>สกิล: <b>${b.skill}</b> (Lv${h.sk||0}) · ระยะ: ${b.melee?'ประชิด':'ไกล'}</div>
+ <div>อุปกรณ์: ${h.ew?EQ[h.ew].n+' +'+(h.ewl||0):'ไม่มีอาวุธเสริม'} · ${h.ea?EQ[h.ea].n+' +'+(h.eal||0):'ไม่มีเกราะ'}</div>
+ ${own?`<div style="display:flex;gap:6px;margin-top:8px"><button class="up" data-v3="up" data-i="${i}" style="flex:1;min-height:40px;border-radius:9px" ${S.gold<lvCost(h.lv)?'disabled':''}>เลเวลอัป · ${fmt(lvCost(h.lv))} ทอง</button><button class="up sk" data-v3="go" data-i="${i}" style="flex:1;min-height:40px;border-radius:9px">ไปหน้าฮีโร่</button></div>`:''}`;}
+function monInfo(k){const F=FOES[k],t=BTAG[k]||'NORMAL',d=(BEAST.find(b=>b[0]===k)||[0,''])[1];
+ return`<div><span class="ct">${TIERN[t]}</span> <span class="ct" style="color:${ELC[ELOF[k]]}">${ELI[ELOF[k]]} ธาตุ${ELN[ELOF[k]]}</span> ${BIG(k)?'<span class="ct">ร่างยักษ์ · มีเฟส 2</span>':''}</div>
+ <div class="kv"><span>HP พื้นฐาน<b>${fmt(F.hp)}</b></span><span>ATK พื้นฐาน<b>${fmt(F.atk)}</b></span><span>ระยะ<b>${F.melee?'ประชิด':'ไกล'}</b></span></div><div>ท่าโจมตี: <b>${ATKN[k]||'-'}</b></div><div style="color:#bba">${d}</div>`;}
+function npcInfo(d){return`<div><span class="ct">${d[2]}</span> <span class="ct">อยู่ที่ ${TOWNS[d[3]].name}</span></div><div style="margin-top:6px">“${d[5]}”</div>`;}
+$('#v3i').addEventListener('click',e=>{const b=e.target.closest('[data-v3]');if(!b)return;const i=+b.dataset.i,h=S.heroes[i];
+ if(b.dataset.v3==='up'){const c=lvCost(h.lv);if(S.gold<c)return;S.gold-=c;h.lv++;const u=heroes.find(x=>x.i===i);if(u){refresh(u);u.hp=u.max;}dailyInc('up');save();$('#v3i').innerHTML=heroInfo(i);}
+ else{close3D();SEL=i;openTab('hero');}});
+// ---- compendium tab ----
+let CXT='hero';
+function renderCodex(B){$('#shT').textContent='สารานุกรมตัวละคร';
+ const seg=`<div class="seg">${[['hero','ฮีโร่ '+HEROES.length],['mon','ปีศาจ '+BEAST.length],['npc','NPC '+NPCD.length],['land','ดินแดน']].map(([k,n])=>`<button data-cx="${k}" class="${CXT===k?'on':''}">${n}</button>`).join('')}</div>`;
+ let body='';
+ if(CXT==='hero'){const own=S.heroes.filter(h=>h.owned).length;body=`<small style="color:#bba">มีแล้ว ${own}/${HEROES.length} · แตะการ์ดเพื่อดูโมเดล 3D</small>`+['N','R','SR','SSR','L'].map(r=>{const l=HEROES.map((h,i)=>i).filter(i=>HEROES[i].rar===r);if(!l.length)return'';return`<h4 style="color:${RARC[r]}">${r} · ${RARN[r]} (${l.length})</h4><div class="cg">${l.map(i=>`<button class="cc ${S.heroes[i].owned?'':'lock'}" style="--rc:${RARC[r]}" data-cxh="${i}">${rarTag(r)}<img src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}<small>${CLSD[clsKey(HEROES[i])][1]} ${CLSD[clsKey(HEROES[i])][0]} · ${ELI[HEROES[i].el]}</small></button>`).join('')}</div>`;}).join('');}
+ else if(CXT==='mon'){body=['NORMAL','ELITE','GUARDIAN','BOSS','ULTIMATE'].map(t=>{const l=BEAST.filter(b=>(BTAG[b[0]]||'NORMAL')===t);if(!l.length)return'';return`<h4>${TIERN[t]} · ${t}</h4><div class="cg">${l.map(([k])=>`<button class="cc" style="--rc:${t==='NORMAL'?'#5a6070':t==='ELITE'?'#d09a30':t==='GUARDIAN'?'#9b5cff':t==='BOSS'?'#ff4a3a':'#ff3ad0'}" data-cxm="${k}"><img src="${ART2.beast[k]||''}" alt="">${FOES[k]?FOES[k].name:NM[k]}<small>${ELI[ELOF[k]]} ${TIERN[t]}</small></button>`).join('')}</div>`;}).join('');}
+ else if(CXT==='npc'){const G={};NPCD.forEach(d=>(G[d[2]]=G[d[2]]||[]).push(d));body=Object.entries(G).map(([g,l])=>`<h4>${g}</h4><div class="cg">${l.map(d=>`<button class="cc" style="--rc:#4a3a30" data-cxn="${d[0]}"><img src="${ART2.npc[d[0]]||''}" alt="">${d[1]}<small>${TOWNS[d[3]].name}</small></button>`).join('')}</div>`).join('');}
+ else body=`<div class="cx">${LANDS.map(l=>`<div><i style="background:${l[1]}"></i><span><b>${l[0]}</b><small>${l[2]}</small></span></div>`).join('')}</div>`;
+ B.innerHTML=seg+body;}
+// ---- inventory grid with equip preview ----
+let ISEL=null,IHERO=null;
+const ITEMS=()=>{const L=[];for(const k of['horn','rune','gem'])L.push({k,cat:'วัสดุ',n:S.inv[k]||0,img:IMG['it_'+k][0],name:ITN[k],desc:ITD[k]});for(const k of['red','blue'])L.push({k,cat:'ยา',n:S.inv[k]||0,img:IMG['it_'+k][0],name:ITN[k],desc:ITD[k]});
+ for(const k of Object.keys(EQ).filter(k=>!EQ[k].use))L.push({k,cat:'อุปกรณ์',eq:1,n:S.eq[k]||0,img:ART2.it[k],name:EQ[k].n,desc:(EQ[k].t==='w'?'ATK +':'HP +')+Math.round(EQ[k].v*100)+'% · ฮีโร่ละ 1 ชิ้น'});
+ L.push({k:'ticket',cat:'ตั๋ว',n:S.ticket||0,img:ART2.it.portal,name:'ตั๋วอัญเชิญ ×10',desc:'ใช้อัญเชิญ 10 ครั้งฟรีที่หน้ากาชา'});return L;};
+let ICAT='ทั้งหมด';
+function renderBag(B){$('#shT').textContent='กระเป๋า & อุปกรณ์';const all=ITEMS(),cats=['ทั้งหมด','วัสดุ','ยา','อุปกรณ์','ตั๋ว'],list=all.filter(x=>ICAT==='ทั้งหมด'||x.cat===ICAT);
+ const sel=all.find(x=>x.k===ISEL);let det='';
+ if(sel){det=`<div class="idet"><img src="${sel.img}" alt=""><div><b>${sel.name} × ${sel.n}</b><small>${sel.desc}</small>`;
+  if(sel.k==='blue')det+=`<button class="up" data-bag="use" style="margin-top:6px;min-height:36px;border-radius:9px;padding:0 14px" ${S.inv.blue>0?'':'disabled'}>ใช้ยาฟ้า</button>`;
+  if(sel.k==='ticket')det+=`<button class="up" data-bag="gacha" style="margin-top:6px;min-height:36px;border-radius:9px;padding:0 14px">ไปหน้ากาชา</button>`;
+  if(sel.eq){const t=EQ[sel.k].t,owned=HEROES.map((h,i)=>i).filter(i=>S.heroes[i].owned);if(IHERO==null||!S.heroes[IHERO].owned)IHERO=S.team[0];const h=S.heroes[IHERO],key='e'+t,cur=h[key];
+   const before=heroStats(IHERO),old=h[key],oldl=h[key+'l'];h[key]=sel.k;if(old!==sel.k)h[key+'l']=old===sel.k?oldl:(oldl||0);const after=heroStats(IHERO);h[key]=old;h[key+'l']=oldl;
+   const stat=t==='w'?'atk':'hp',bv=before[stat],av=after[stat],cls=av>bv?'up2':av<bv?'dn2':'';
+   det+=`<div style="margin-top:6px"><select class="hs" data-bag="hero">${owned.map(i=>`<option value="${i}" ${i===IHERO?'selected':''}>${NM[HEROES[i].id]}${S.team.includes(i)?' (ในทีม)':''}</option>`).join('')}</select></div>
+   <div class="cmp"><span>${stat.toUpperCase()} ปัจจุบัน <b>${fmt(bv)}</b></span><span>→</span><span>หลังใส่ <b class="${cls}">${fmt(av)}</b></span></div>
+   <div style="font-size:12px;color:#bba">ช่อง${t==='w'?'อาวุธเสริม':'เกราะ'}ตอนนี้: ${cur?EQ[cur].n+' +'+(h[key+'l']||0):'ว่าง'}</div>
+   <div style="display:flex;gap:6px;margin-top:6px"><button class="up" data-bag="equip" style="flex:1;min-height:38px;border-radius:9px" ${(S.eq[sel.k]||0)>0&&cur!==sel.k?'':'disabled'}>ใส่ให้ ${NM[HEROES[IHERO].id]}</button><button class="up sk" data-bag="unequip" style="flex:1;min-height:38px;border-radius:9px" ${cur?'':'disabled'}>ถอดช่องนี้</button></div>`;}
+  det+=`</div></div>`;}
+ B.innerHTML=`<div class="seg">${cats.map(c=>`<button data-icat="${c}" class="${ICAT===c?'on':''}">${c}</button>`).join('')}</div>${det||'<small style="color:#bba">แตะไอเทมเพื่อดูรายละเอียด / ใส่อุปกรณ์</small>'}
+  <div class="ig" style="margin-top:8px">${list.map(x=>`<button class="it ${ISEL===x.k?'on':''}" data-it="${x.k}"><img src="${x.img}" alt="${x.name}"><i>${x.n}</i>${x.eq?'<em>EQ</em>':''}</button>`).join('')}</div>
+  <h4>โรงตีเหล็ก · คราฟต์จากของดรอป</h4>${Object.keys(EQ).map(k=>{const r=EQ[k],ok=canCraft(k);return`<div class="ms"><img src="${ART2.it[k==='p1'?'red':k==='p2'?'blue':k]}" alt=""><div><b>${r.n}${r.use?'':' (มี '+(S.eq[k]||0)+')'}</b><small>ใช้ ${Object.entries(r.c).map(([m,n])=>ITN[m]+' '+n+' (มี '+(S.inv[m]||0)+')').join(', ')} + ${fmt(r.g)} ทอง</small></div><button class="up" data-craft="${k}" ${ok?'':'disabled'}>คราฟต์</button></div>`;}).join('')}`;}
+// ---- route the new tabs ----
+{const _render=render;render=function(){const B=$('#shB');
+ if(TAB==='codex'){renderCodex(B);return;}
+ if(TAB==='bag'){renderBag(B);return;}
+ if(TAB==='quest'){_render();const t=document.createElement('div');renderMode(t);$('#shT').textContent='ภารกิจ & โหมด';B.insertAdjacentHTML('afterbegin',t.innerHTML);return;}
+ _render();};}
+$('#shB').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.cx){CXT=d.cx;render();return;}
+ if(d.cxh!=null){const i=+d.cxh;open3D(HEROES[i].id,NM[HEROES[i].id],heroInfo(i),S.heroes[i].skin||0);return;}
+ if(d.cxm){open3D(d.cxm,FOES[d.cxm].name,monInfo(d.cxm));return;}
+ if(d.cxn){const nd=NPCD.find(x=>x[0]===d.cxn);open3D(nd[0],nd[1],npcInfo(nd));return;}
+ if(d.icat){ICAT=d.icat;render();return;}
+ if(d.it){ISEL=ISEL===d.it?null:d.it;render();return;}
+ if(d.bag==='use'){$('#blueBtn').click();render();return;}
+ if(d.bag==='gacha'){openTab('gacha');return;}
+ if(d.bag==='equip'||d.bag==='unequip'){const h=S.heroes[IHERO],t=EQ[ISEL].t,key='e'+t;
+  if(d.bag==='equip'){if(!(S.eq[ISEL]>0))return;if(h[key])S.eq[h[key]]=(S.eq[h[key]]||0)+1;S.eq[ISEL]--;h[key]=ISEL;toast('gem',NM[HEROES[IHERO].id]+' ใส่ '+EQ[ISEL].n);}
+  else if(h[key]){S.eq[h[key]]=(S.eq[h[key]]||0)+1;h[key]=null;toast('rune','ถอดอุปกรณ์แล้ว');}
+  const u=heroes.find(x=>x.i===IHERO);if(u)refresh(u);save();render();return;}},true);
+$('#shB').addEventListener('change',e=>{if(e.target.dataset.bag==='hero'){IHERO=+e.target.value;render();}});
+// hero tab: 3D button in the detail panel
+{const _r2=render;render=function(){_r2();if(TAB==='hero'){const pv=document.querySelector('#shB .hd .pv');if(pv&&!document.getElementById('h3d')){const b=document.createElement('button');b.id='h3d';b.className='up sk';b.textContent='ดูโมเดล 3D';b.style.cssText='margin-top:6px;min-height:36px;border-radius:9px;width:100%';pv.after(b);b.onclick=()=>open3D(HEROES[SEL].id,NM[HEROES[SEL].id],heroInfo(SEL),S.heroes[SEL].skin||0);}
+  const nm=document.querySelector('#shB .hd .nm');if(nm&&!nm.dataset.cls){nm.dataset.cls=1;nm.insertAdjacentHTML('beforeend',' '+clsTag(HEROES[SEL]));}}};}
+// ---- settings + pause ----
+if(!S.gfx)S.gfx={sh:1,fx:1};
+function applyGfx(){if(renderer.shadowMap)renderer.shadowMap.enabled=!!S.gfx.sh;scene.traverse(o=>{if(o.isPoints)o.visible=!!S.gfx.fx;});}
+function renderSet(){const r=(lab,inner)=>`<div class="row"><span>${lab}</span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${inner}</span></div>`;
+ $('#setB').innerHTML=r('ความเร็วเกม',[1,2,3].map(s=>`<button data-st="sp" data-v="${s}" class="${S.speed===s?'on':''}">x${s}</button>`).join(''))+r('สกิลออโต้',`<button data-st="as" class="${S.autoSkill?'on':''}">${S.autoSkill?'เปิด':'ปิด'}</button>`)+r('ล่าออโต้',`<button data-st="au" class="${S.auto?'on':''}">${S.auto?'เปิด':'ปิด'}</button>`)
+ +r('เงา (ปิดให้ลื่นขึ้น)',`<button data-st="sh" class="${S.gfx.sh?'on':''}">${S.gfx.sh?'เปิด':'ปิด'}</button>`)+r('อนุภาค/เอฟเฟกต์',`<button data-st="fx" class="${S.gfx.fx?'on':''}">${S.gfx.fx?'เปิด':'ปิด'}</button>`)
+ +r('คัทซีนเปิดเกม',`<button data-st="cut">ดูอีกครั้ง</button>`)+r('ทดสอบหีบ AFK',`<button data-st="afk">+2 ชม.</button>`)+r('บันทึกเกม',`<button data-st="save">บันทึกเดี๋ยวนี้</button>`)+r('เริ่มเกมใหม่ (ลบเซฟ)',`<button data-st="reset" style="border-color:#ff4a4a">เริ่มใหม่</button>`);}
+$('#setOpen').addEventListener('click',()=>{renderSet();$('#setM').classList.add('on');});
+$('#setX').addEventListener('click',()=>$('#setM').classList.remove('on'));
+$('#setB').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const k=b.dataset.st;
+ if(k==='sp'){const s=+b.dataset.v;const sb=document.querySelector(`#speeds [data-s="${s}"]`);if(sb)sb.click();else S.speed=s;}
+ if(k==='as'){S.autoSkill=!S.autoSkill;}if(k==='au'){$('#autoBtn').click();}
+ if(k==='sh'){S.gfx.sh=S.gfx.sh?0:1;applyGfx();}if(k==='fx'){S.gfx.fx=S.gfx.fx?0:1;applyGfx();}
+ if(k==='cut'){$('#setM').classList.remove('on');$('#cutAgain').click();return;}if(k==='afk'){$('#offTest').click();}
+ if(k==='save'){save();toast('chest','บันทึกเกมแล้ว');}
+ if(k==='reset'){$('#resetBtn').click();if($('#resetBtn').textContent!=='เริ่มใหม่'){b.textContent='กดอีกครั้งเพื่อยืนยัน';return;}$('#setM').classList.remove('on');}
+ save();renderSet();});
+$('#pauseB').addEventListener('click',()=>{PAUSED=!PAUSED;PAUSED_BY_V3=false;$('#pauseB').textContent=PAUSED?'▶':'⏸';$('#pauseV').classList.toggle('on',PAUSED);});
+setTimeout(applyGfx,500);
+// ---- team HUD: HP / level / EXP / wave ----
+$('#top').insertAdjacentHTML('afterend','<div id="teamHud"><div class="r"><b id="thLv">Lv 1</b><span id="thWave"></span></div><div class="b"><i id="thHp" style="background:linear-gradient(90deg,#ff4a3a,#ff9a2a)"></i></div><div class="b"><i id="thXp" style="background:linear-gradient(90deg,#ffc94a,#fff0a0)"></i></div></div>');
+setInterval(()=>{let hp=0,mx=0;heroes.forEach(u=>{hp+=u.alive?u.hp:0;mx+=u.max;});$('#thHp').style.width=(mx?hp/mx*100:0)+'%';
+ const T=S.team.map(i=>S.heroes[i]),lv=Math.round(T.reduce((a,h)=>a+h.lv,0)/T.length),xp=T.reduce((a,h)=>a+h.xp/xpNeed(h.lv),0)/T.length;$('#thLv').textContent='ทีม Lv '+lv+' · HP '+Math.round(mx?hp/mx*100:0)+'%';$('#thXp').style.width=(xp*100)+'%';
+ $('#thWave').textContent=CH?CH.name:(combat?'⚔ กำลังต่อสู้':'');},400);
+// the old settings strip in the bag is gone: keep its buttons reachable from settings only
+{const th=document.getElementById('toolHome');if(th)th.remove();}
 
 // ---------- start ----------
 portraits();invUI();hud();cards();drawMini();
@@ -1766,8 +1931,9 @@ $('#itemList').innerHTML=['gold','gem','red','blue','chest','horn','rune'].map(k
 if(!S.seen)startCut();else{setTimeout(()=>banner(ZN[biomeOf(dV(L.x,L.z))]),300);}
 setInterval(cards,300);setInterval(drawMini,250);setInterval(save,5000);
 let prev=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;const sd=dt*S.speed;
- if(CUT)cutStep(dt);else if(!pend&&!dlgOn)update(sd);anim(CUT?dt:sd,now/1000);renderer.render(scene,cam);if(!CUT)overlay(dt);}
+let PAUSED=false;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;const sd=PAUSED?0:dt*S.speed;
+ if(CUT)cutStep(dt);else if(!pend&&!dlgOn&&!PAUSED)update(sd);anim(CUT?dt:sd,now/1000);renderer.render(scene,cam);if(!CUT)overlay(dt);}
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
