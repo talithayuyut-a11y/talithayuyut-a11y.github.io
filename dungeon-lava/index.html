@@ -1091,7 +1091,8 @@ function update(dt){
  else if(S.auto&&!combat&&party.length){
   const ch=chests.find(c=>!c.open&&dist2(c,L)<16);
   if(ch)goal=ch;else{
-  if(!huntT||!huntT.mobs.some(m=>m.alive)){const lv=avgLv(),qk=(Q[S.q.ch]||{}).k;let best=null,bd=1e9;for(const p of packs){if(!p.mobs.some(m=>m.alive)||p.lvl>lv+1)continue;const d=dist2(p.home,L)*(p.kinds.includes(qk)?.35:1);if(d<bd){bd=d;best=p;}}huntT=best;}
+  if(!huntT||!huntT.mobs.some(m=>m.alive)){const lv=avgLv(),qk=(Q[S.q.ch]||{}).k;let best=null,bd=1e9;for(const p of packs){if(!p.mobs.some(m=>m.alive)||p.lvl>lv+1||p.ch)continue;const d=dist2(p.home,L)*(p.kinds.includes(qk)?.35:1);if(d<bd){bd=d;best=p;}}
+   if(!best){let bl=1e9;for(const p of packs){if(!p.mobs.some(m=>m.alive)||p.ch||p.boss||p.guard||p.camp)continue;const sc=p.lvl*40+dist2(p.home,L);if(sc<bl){bl=sc;best=p;}}}huntT=best;}
   if(huntT){const m=huntT.mobs.find(m=>m.alive);goal=m?m.pos:null;}}
  }
  if(goal&&!(combat&&!(mx||mz)&&!tapT)){const dx=goal.x-L.x,dz=goal.z-L.z,d=Math.hypot(dx,dz);if(d>.05){const s=Math.min(d,5.2*dt);L.x+=dx/d*s;L.z+=dz/d*s;Lface=Math.atan2(-dz,dx);}}
@@ -2098,6 +2099,9 @@ $('#mapC').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClien
  tapT={x:Math.max(-48,Math.min(48,px)),z:Math.max(-48,Math.min(48,pz))};marker.visible=true;marker.position.set(tapT.x,gY(tapT.x,tapT.z)+.05,tapT.z);closeMap();toast('rune','กำลังเดินไปยังจุดที่เลือก');});
 addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){$('#mapM').classList.contains('on')?closeMap():openMap();}if(e.key==='Escape'){closeMap();if(typeof close3D==='function')close3D();}});
 
+// auto mode: story lines advance by themselves so the party keeps hunting
+{let lastTxt='',since=0;setInterval(()=>{const d=$('#dlg');if(!S.auto||CUT||!dlgOn||d.hidden){since=0;return;}const t=$('#dlgT').textContent;if(t!==lastTxt){lastTxt=t;since=0;return;}since+=.5;if(since>=3.5){since=0;lastTxt='';if(!pxFinish())nextLine();}},500);}
+
 // ---------- start ----------
 portraits();invUI();hud();cards();drawMini();
 $('#castList').innerHTML=ORIG.map(h=>`<div><img src="${PORT[h.id]||''}" alt="${NM[h.id]}"><div><b>${NM[h.id]}</b><small>${h.name} · สกิล ${h.skill}</small><span>${TITLE[h.id]}</span></div></div>`).join('')+`<div><img src="${PORT.boss||''}" alt="มัลกราธ"><div><b>มัลกราธ</b><small>จอมปีศาจลาวา · บอส</small><span>ปีศาจผู้ถูกผนึกด้วยหินรูน ฟื้นคืนชีพและแข็งแกร่งขึ้นทุกรอบ</span></div></div>`;
@@ -2107,7 +2111,7 @@ setInterval(cards,300);setInterval(drawMini,250);setInterval(save,5000);
 let prev=performance.now();
 let PAUSED=false;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(typeof SLOWT!=='undefined'&&SLOWT>0)SLOWT-=dt;const sd=PAUSED?0:dt*S.speed*((typeof SLOWT!=='undefined'&&SLOWT>0)?.35:1);
- if(CUT)cutStep(dt);else if(!pend&&!dlgOn&&!PAUSED){update(sd);if(typeof ultTick==='function')ultTick(sd);}anim(CUT?dt:sd,now/1000);if(typeof VFX!=='undefined')VFX.tick(CUT?dt:sd,dt);renderer.render(scene,cam);if(!CUT)overlay(dt);}
+ if(CUT)cutStep(dt);else if(!pend&&(!dlgOn||S.auto)&&!PAUSED){update(sd);if(typeof ultTick==='function')ultTick(sd);}anim(CUT?dt:sd,now/1000);if(typeof VFX!=='undefined')VFX.tick(CUT?dt:sd,dt);renderer.render(scene,cam);if(!CUT)overlay(dt);}
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
