@@ -911,7 +911,7 @@ function monSpawn(v,J,k){const e=ease(k);v.g.position.y-=(1-e)*v.h*.9;v.g.scale.
 // s: {time, dt, spd (world units/s), atk (0..1 or -1), skill (0..1 or -1), hit (0..1), dead (seconds or -1), stun}
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=k=>k*k*(3-2*k);
 function reset(v){for(const k in v.J){const j=v.J[k];j.rotation.set(0,0,0);j.position.copy(v.rest[k]);}v.g.position.set(0,0,0);v.g.rotation.set(0,0,0);v.g.scale.set(1,1,1);}
-function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;if(s.spawn==null)s.spawn=-1;tickFX(v,s);
+function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;if(s.spawn==null)s.spawn=-1;tickFX(v,s);const busy=s.sp>=0||s.atk>=0||s.skill>=0;
  if(s.dead>=0){const k=ease(cl(s.dead/.7));                      // DEATH: knees give, fall backwards, arms limp
   J.knA.rotation.x=J.knB.rotation.x=1.2*cl(k*2);J.hpA.rotation.x=J.hpB.rotation.x=-.6*cl(k*2);
   v.g.rotation.x=-1.45*k;v.g.position.y=-.12*k;v.g.position.z=-.35*k;J.shA.rotation.z=-1.1*k;J.shB.rotation.z=1.1*k;J.head.rotation.x=-.4*k;J.neck.rotation.y=.3*k;return;}
@@ -944,6 +944,7 @@ function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;i
  // HIT reaction (additive)
  if(s.hit>0){const h=s.hit;J.torso.rotation.x-=.45*h;J.head.rotation.x-=.35*h;J.shA.rotation.z-=.5*h;J.shB.rotation.z+=.5*h;J.hips.position.z=-.06*h;}
  if(s.stun>0){J.head.rotation.z=Math.sin(t*9)*.25;J.torso.rotation.z=Math.sin(t*9+1)*.08;}
+ if(v.seg&&!busy){for(const k of['hpA','hpB','knA','knB','anA','anB'])J[k].rotation.x*=.55;J.shA.rotation.x*=.6;J.shB.rotation.x*=.6;J.torso.rotation.y*=.5;}
  if(v.fl){if(v.fl.float)v.g.position.y+=.3+Math.sin(t*2)*.12;if(v.fl.wings){const f=Math.sin(t*(5+run*4));J.shA.rotation.z=-.2-f*.45;J.shB.rotation.z=.2+f*.45;J.shA.rotation.x*=.3;J.shB.rotation.x*=.3;}if(v.fl.robe){J.hpA.rotation.x*=.3;J.hpB.rotation.x*=.3;}}
  if(s.spawn>=0&&s.spawn<1)monSpawn(v,J,s.spawn);
  if(J.cape)J.cape.rotation.x=-.12-.35*walk-.25*run+Math.sin(t*3)*.05;
@@ -1676,7 +1677,7 @@ function renderMode(B){$('#shT').textContent='โหมดการเล่น 
  B.innerHTML=`${CH?`<div class="ms live"><div><b>กำลังท้าทาย: ${CH.name}</b><small>ล้มศัตรูทั้งหมดภายใน 4 นาที</small></div><button class="up" data-m="quit">ยอมแพ้</button></div>`:''}
  <h4>โหมดท้าทาย</h4><div class="modes">
  <div class="mc tw"><img src="${ART2.beast.g_sin}" alt=""><div><b>หอคอยทดสอบ</b><small>ชั้นปัจจุบัน ${S.tower} · ทุก 5 ชั้นมีบอส · ทุก 10 ชั้นได้ตั๋วอัญเชิญ</small><button class="up" data-m="tower" ${CH?'disabled':''}>ท้าทายชั้น ${S.tower}</button></div></div>
- <div class="mc dn"><img src="${ART2.beast.golem}" alt=""><div><b>ดันเจี้ยนรายวัน</b><small>ฟาร์มเขาปีศาจ หินรูน คริสตัล · เหลือ ${m.dun}/3 ครั้งวันนี้</small><button class="up" data-m="dun" ${CH||m.dun<=0?'disabled':''}>เข้าดันเจี้ยน</button></div></div>
+ <div class="mc dg"><img src="${ART2.beast.golem}" alt=""><div><b>ดันเจี้ยนรายวัน</b><small>ฟาร์มเขาปีศาจ หินรูน คริสตัล · เหลือ ${m.dun}/3 ครั้งวันนี้</small><button class="up" data-m="dun" ${CH||m.dun<=0?'disabled':''}>เข้าดันเจี้ยน</button></div></div>
  <div class="mc wb"><img src="${ART2.beast.lk_queen}" alt=""><div><b>บอสโลก · แกรนด์ดราก้อน</b><small>HP ×2.5 · ล้มได้วันละครั้ง · รางวัลคริสตัล 15 + ตั๋วอัญเชิญ</small><button class="up" data-m="wb" ${CH||m.wb<=0?'disabled':''}>${m.wb>0?'ท้าบอสโลก':'ล้มแล้ววันนี้'}</button></div></div></div>
  <h4>กิจกรรมจำกัดเวลา · เทศกาลล่าปีศาจ</h4><div class="evb"><img src="${ART2.beast.boss}" alt=""><div><b>เหลือเวลา ${dd} วัน ${hh}:${String(mm).padStart(2,'0')} ชม.</b><small>ล้มมอนสเตอร์สะสมแล้ว ${e.kill} ตัว</small></div></div>
  ${EVM.map(x=>{const ok=e.kill>=x.need,c=e.c[x.id];return`<div class="ms"><img src="${IMG.it_gem[0]}" alt=""><div><b>${x.t} (${Math.min(e.kill,x.need)}/${x.need})</b><small>รางวัล ${x.rt}</small></div><button class="up" data-m="ev" data-id="${x.id}" ${!ok||c?'disabled':''}>${c?'รับแล้ว':'รับ'}</button></div>`;}).join('')}
@@ -1698,7 +1699,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .el{position:absolute;top:2px;right:3px;font-size:12px}.plus{color:#ffd34d}
 .up.tk{background:linear-gradient(90deg,#ff7ae0,#ffd34d);color:#1a1030}.up.gm{background:#2a1450;color:#fff;border:1px solid #9b5cff}
 .modes{display:grid;gap:8px}.mc{display:flex;gap:8px;align-items:center;border-radius:12px;padding:8px;background:linear-gradient(135deg,#2a1450,#120a24);border:2px solid #6a3ad0}.mc img{width:84px;height:84px;object-fit:contain;flex:none}.mc div{display:grid;gap:4px}.mc b{font-size:15px;color:#ffd34d}.mc small{opacity:.8;font-size:11px}
-.mc.dn{border-color:#4ab0ff;background:linear-gradient(135deg,#123050,#0a1224)}.mc.wb{border-color:#ff4a3a;background:linear-gradient(135deg,#501410,#200a0a)}
+.mc.dg{border-color:#4ab0ff;background:linear-gradient(135deg,#123050,#0a1224)}.mc.wb{border-color:#ff4a3a;background:linear-gradient(135deg,#501410,#200a0a)}
 .evb{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;background:linear-gradient(135deg,#6a1a10,#200a10);border:2px solid #ff6a3a}.evb img{width:80px;height:64px;object-fit:contain}.evb div{display:grid}.evb b{color:#ffd34d}
 .login{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}.login div{display:grid;place-items:center;background:#1a1030;border:2px solid #3d2a6e;border-radius:8px;padding:4px 2px;font-size:9px;text-align:center}.login img{width:30px;height:30px;object-fit:contain}.login .got{opacity:.4}.login .now{border-color:#ffd34d;box-shadow:0 0 10px #ffd34d88}
 .up.wide{width:100%}.ms.live{border:2px solid #ff4a3a}

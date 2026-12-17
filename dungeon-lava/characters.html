@@ -44,6 +44,12 @@ function skinRGB(r,g,b,k){if(!k)return[r,g,b];const mx=Math.max(r,g,b),mn=Math.m
 //                       > shA > elA > wrA (main hand: weapon)   A = character's right (x<0 in model space)
 //                       > shB > elB > wrB (off hand: shield / item)
 //             > hpA > knA > anA (foot)      hpB > knB > anB
+// ---------- RIG: fully jointed voxel characters + shared animation system ----------
+// Skeleton (front = +z, y up, units = voxels * RIG.VS):
+// root(t) > hips > torso > neck > head
+//                       > shA > elA > wrA (main hand: weapon)   A = character's right (x<0 in model space)
+//                       > shB > elB > wrB (off hand: shield / item)
+//             > hpA > knA > anA (foot)      hpB > knB > anB
 const RIG=(()=>{
 const VS=.037;
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -258,7 +264,7 @@ function monSpawn(v,J,k){const e=ease(k);v.g.position.y-=(1-e)*v.h*.9;v.g.scale.
 // s: {time, dt, spd (world units/s), atk (0..1 or -1), skill (0..1 or -1), hit (0..1), dead (seconds or -1), stun}
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=k=>k*k*(3-2*k);
 function reset(v){for(const k in v.J){const j=v.J[k];j.rotation.set(0,0,0);j.position.copy(v.rest[k]);}v.g.position.set(0,0,0);v.g.rotation.set(0,0,0);v.g.scale.set(1,1,1);}
-function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;if(s.spawn==null)s.spawn=-1;tickFX(v,s);
+function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;if(s.spawn==null)s.spawn=-1;tickFX(v,s);const busy=s.sp>=0||s.atk>=0||s.skill>=0;
  if(s.dead>=0){const k=ease(cl(s.dead/.7));                      // DEATH: knees give, fall backwards, arms limp
   J.knA.rotation.x=J.knB.rotation.x=1.2*cl(k*2);J.hpA.rotation.x=J.hpB.rotation.x=-.6*cl(k*2);
   v.g.rotation.x=-1.45*k;v.g.position.y=-.12*k;v.g.position.z=-.35*k;J.shA.rotation.z=-1.1*k;J.shB.rotation.z=1.1*k;J.head.rotation.x=-.4*k;J.neck.rotation.y=.3*k;return;}
@@ -291,6 +297,7 @@ function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;i
  // HIT reaction (additive)
  if(s.hit>0){const h=s.hit;J.torso.rotation.x-=.45*h;J.head.rotation.x-=.35*h;J.shA.rotation.z-=.5*h;J.shB.rotation.z+=.5*h;J.hips.position.z=-.06*h;}
  if(s.stun>0){J.head.rotation.z=Math.sin(t*9)*.25;J.torso.rotation.z=Math.sin(t*9+1)*.08;}
+ if(v.seg&&!busy){for(const k of['hpA','hpB','knA','knB','anA','anB'])J[k].rotation.x*=.55;J.shA.rotation.x*=.6;J.shB.rotation.x*=.6;J.torso.rotation.y*=.5;}
  if(v.fl){if(v.fl.float)v.g.position.y+=.3+Math.sin(t*2)*.12;if(v.fl.wings){const f=Math.sin(t*(5+run*4));J.shA.rotation.z=-.2-f*.45;J.shB.rotation.z=.2+f*.45;J.shA.rotation.x*=.3;J.shB.rotation.x*=.3;}if(v.fl.robe){J.hpA.rotation.x*=.3;J.hpB.rotation.x*=.3;}}
  if(s.spawn>=0&&s.spawn<1)monSpawn(v,J,s.spawn);
  if(J.cape)J.cape.rotation.x=-.12-.35*walk-.25*run+Math.sin(t*3)*.05;
