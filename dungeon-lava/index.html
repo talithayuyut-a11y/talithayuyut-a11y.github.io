@@ -2101,6 +2101,12 @@ addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){$('#mapM').classList
 
 // auto mode: story lines advance by themselves so the party keeps hunting
 {let lastTxt='',since=0;setInterval(()=>{const d=$('#dlg');if(!S.auto||CUT||!dlgOn||d.hidden){since=0;return;}const t=$('#dlgT').textContent;if(t!==lastTxt){lastTxt=t;since=0;return;}since+=.5;if(since>=3.5){since=0;lastTxt='';if(!pxFinish())nextLine();}},500);}
+// full-page game on every screen size + true fullscreen toggle
+document.head.insertAdjacentHTML('beforeend',`<style>html,body{height:100%;overflow:hidden!important}#view{position:fixed!important;inset:0!important;height:100dvh!important;width:100vw!important;border:0!important;z-index:1}
+body>header,body>section:not(#view),body>footer,#help{display:none!important}</style>`);
+$('#gear').insertAdjacentHTML('beforeend','<button id="fsB" aria-label="เต็มจอ">⛶</button>');
+$('#fsB').addEventListener('click',()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)r.call(el);else toast('rune','เบราว์เซอร์นี้ไม่รองรับเต็มจอ · บนไอโฟนให้ "เพิ่มไปยังหน้าจอโฮม"');}}catch(e){toast('rune','เปิดเต็มจอไม่ได้ในหน้านี้');}});
+setTimeout(()=>{if(typeof onResize==='function')onResize();dispatchEvent(new Event('resize'));},300);
 
 // ---------- start ----------
 portraits();invUI();hud();cards();drawMini();
