@@ -38,13 +38,19 @@ function skinRGB(r,g,b,k){if(!k)return[r,g,b];const mx=Math.max(r,g,b),mn=Math.m
 //                       > shA > elA > wrA (main hand: weapon)   A = character's right (x<0 in model space)
 //                       > shB > elB > wrB (off hand: shield / item)
 //             > hpA > knA > anA (foot)      hpB > knB > anB
+// ---------- RIG: fully jointed voxel characters + shared animation system ----------
+// Skeleton (front = +z, y up, units = voxels * RIG.VS):
+// root(t) > hips > torso > neck > head
+//                       > shA > elA > wrA (main hand: weapon)   A = character's right (x<0 in model space)
+//                       > shB > elB > wrB (off hand: shield / item)
+//             > hpA > knA > anA (foot)      hpB > knB > anB
 const RIG=(()=>{
 const VS=.037;
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
 // ---- generic voxel part -> BufferGeometry (exposed faces only). part={W,H,D,has(x,y,z),col(x,y,z,face)->[r,g,b] 0..1}, origin = pivot in voxels
 const NS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],US=[[0,1,0],[0,1,0],[0,0,1],[0,0,1],[1,0,0],[1,0,0]];
-function partGeo(p,org,sk){const P=[],N=[],C=[];const sh=[.84,.84,1.06,.7,1,.92];
+function partGeo(p,org,sk){const P=[],N=[],C=[];const sh=[.86,.86,1.04,.7,1.12,.92];
  for(let y=0;y<p.H;y++)for(let x=0;x<p.W;x++)for(let z=0;z<p.D;z++){if(!p.has(x,y,z))continue;let cc=null;
   for(let f=0;f<6;f++){const n=NS[f];if(p.has(x+n[0],y+n[1],z+n[2]))continue;if(!cc)cc=p.col(x,y,z);
    let [r,g,b]=cc;if(typeof skinRGB==='function'&&sk)[r,g,b]=skinRGB(r,g,b,sk);const k=sh[f];
@@ -260,7 +266,7 @@ function pose(v,s){const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp==null)s.sp=-1;i
  st.ph+=(s.dt||0)*(spd>0.05?(7+run*5)*Math.max(.6,Math.min(1.4,spd/3)):0);
  const p=st.ph,sw=Math.sin(p),amp=lerp(.55,1,run)*walk;
  // IDLE breathing + look around
- const br=Math.sin(t*2.2);J.torso.rotation.x=.025*br*(1-walk);J.head.rotation.y=Math.sin(t*.6)*.18*(1-walk);J.head.rotation.x=.04*br-.12;
+ const br=Math.sin(t*2.2);J.torso.rotation.x=.025*br*(1-walk);J.head.rotation.y=Math.sin(t*.6)*.18*(1-walk);J.head.rotation.x=.04*br-.24;
  J.shA.rotation.z=-.08-.03*br;J.shB.rotation.z=.08+.03*br;J.elA.rotation.x=-.25;J.elB.rotation.x=-.5;
  // WALK / RUN
  J.hpA.rotation.x=-sw*amp*.75;J.hpB.rotation.x=sw*amp*.75;
