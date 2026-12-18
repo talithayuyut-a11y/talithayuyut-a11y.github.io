@@ -483,6 +483,14 @@ function save(){S.last=Date.now();S.pos={x:L.x,z:L.z};try{localStorage.setItem(S
   }
  }catch(e){}
 }
+// NOMAD_AUTOSAVE_V18
+var __nomadAutosaveTimer=setInterval(function(){
+ try{if(localStorage.getItem('nomadAuthToken')&&localStorage.getItem('nomadSaveOwner'))save()}catch(e){}
+},15000);
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='hidden')try{save()}catch(e){}
+});
+window.addEventListener('pagehide',function(){try{save()}catch(e){}});
 function heroStats(i){const b=HEROES[i],h=S.heroes[i],m=lvMul(h.lv)*gearMul(h.gear)*(1+[0,.05,.08,.12,.15][h.skin||0])*(1+.12*(h.star||0)),ew=h.ew&&EQ[h.ew]?EQ[h.ew].v*(1+.1*(h.ewl||0)):0,ea=h.ea&&EQ[h.ea]?EQ[h.ea].v*(1+.1*(h.eal||0)):0,o=(S.side&&S.side.off)||[],sp=S.side&&S.side.sinp?1.5:1,q38=blessing38(i);return{hp:Math.round(b.hp*m*q38.hp*(o[4]?1.15:1)*sp*(1+ea)),atk:b.atk*m*q38.atk*(o[0]?1.1:1)*sp*(1+ew)};}
 const avgLv=()=>S.team.reduce((a,i)=>a+S.heroes[i].lv+S.heroes[i].gear*2.3,0)/6;
 
@@ -3682,5 +3690,6 @@ gate.querySelector('[data-register]').onclick=function(){act('register')};
 </script>
 <!-- NOMAD_EXISTING_PLAYER_MIGRATION_V16 -->
 <!-- NOMAD_ACCOUNT_SYNC_V17 -->
+<!-- NOMAD_AUTOSAVE_V18 -->
 </body>
 </html>
