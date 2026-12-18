@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Validate patch syntax
+        run: python3 -m py_compile dungeon-lava/tools/fix_mobile_skill_scroll.py
       - name: Apply guarded patch
         run: python3 dungeon-lava/tools/fix_mobile_skill_scroll.py
       - name: Verify patch and commit
@@ -21,6 +23,12 @@ jobs:
           from pathlib import Path
           s=Path('dungeon-lava/index.html').read_text()
           assert '/* NOMAD BUGFIX 2026-12-18 */' in s
+          assert 'NOMAD_WORLD_MAP_UI_V1' in s
+          assert 'NOMAD_REFERENCE_FUNCTIONAL_PASS_V3' in s
+          assert 'NOMAD_NAV_COMPAT_V4' in s
+          assert s.count('id="nomadMapBtn"') == 1
+          assert s.count('id="nomadMap"') == 1
+          assert '</body>' in s and '</html>' in s
           assert 'overflow-anchor:none' in s
           assert 'requestAnimationFrame(()=>{if(TAB' in s
           print('Static patch checks passed')
