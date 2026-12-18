@@ -117,7 +117,12 @@ html,body{max-width:100%;overflow-x:hidden}
 #sheet button,#tabs button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(max-width:480px){#shB .cg,#shB .hg{min-width:0}#shB button{min-width:0}}
 @media(prefers-reduced-motion:reduce){#sheet *,#tabs *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>\n</head>
+</style>\n<style>/* NOMAD PRODUCTION POLISH 2026-12-18 */
+#sheet .body{contain:layout style}
+#tabs button:active,#sheet button:active{filter:brightness(1.16)}
+@media(max-width:480px){#sheet{max-width:100vw}#tabs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
 <body>
 
 <style>
@@ -1816,9 +1821,11 @@ function anim(dt,time){
      v.weaponLight=glow;
     }
     const tier=Math.max(0,Math.min(20,upgrade));
+    if(v.weaponTier!==tier){v.weaponTier=tier;
     v.weaponLight.color.setHex(tier>=15?0xc66aff:tier>=10?0x55ddff:tier>=5?0xffb84a:0xffdca0);
-    v.weaponLight.intensity=tier>=5?Math.min(1.05,.18+tier*.038):0;
-    v.weaponLight.distance=tier>=10?1.9:1.3;
+    v.weaponLight.intensity=tier>=10?Math.min(.72,.12+tier*.025):0;
+    v.weaponLight.distance=tier>=10?1.6:0;
+    }
    }
    RIG.pose(v,st);v.t.position.y=(u.side==='e'&&!u.alive&&u.deadT>.8)?-(u.deadT-.8)*3:0;continue;}
   if(u.vm){const v=u.vm;let dr=u.face-r.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r.rotation.y+=dr*Math.min(1,dt*12);
