@@ -3764,5 +3764,45 @@ gate.querySelector('[data-register]').onclick=function(){act('register')};
 })();
 </script>
 <!-- NOMAD_SERVER_LOCK_V20 -->
+<style>/* NOMAD_DARK_MMO_UI_V21 */
+:root{--nomad-mmo-gold:#d5b57a;--nomad-mmo-ink:#111925;--nomad-mmo-border:#827153}
+#tabs{background:linear-gradient(180deg,#202c3ceF,#0b111ded)!important;border-top:2px solid #8d7754!important;box-shadow:0 -8px 22px #0008!important}
+#tabs button{border-radius:7px!important;transition:background .12s ease,border-color .12s ease!important}
+#tabs button.on{background:linear-gradient(180deg,#56462f,#29253a)!important;outline:1px solid #c6a56d!important;color:#fff3d6!important}
+#tabs button img{filter:drop-shadow(0 2px 3px #0009)}
+#sheet{background:linear-gradient(180deg,#172337f7,#0b1323f9)!important;border:1px solid var(--nomad-mmo-border)!important;box-shadow:0 0 0 2px #080d19,0 12px 40px #000b!important}
+#sheet button,.modal button{touch-action:manipulation}
+#sheet .row,#shop .row,#side .row{border-color:#6f655755!important}
+#hudL .chip,#hudR .chip{background:linear-gradient(180deg,#1d2b3bea,#0b1422ed)!important;border:1px solid #9c855d!important;box-shadow:0 3px 10px #0008}
+#hudB .btn{background:linear-gradient(180deg,#293950,#111c2e)!important;border:1px solid #827153!important;color:#f4e7c9!important}
+#hudB .btn:active,#tabs button:active{filter:brightness(1.25)}
+#nomadQuickBtn{background:linear-gradient(180deg,#56442d,#1c2232)!important;border:1px solid #d4b377!important;color:#fff3d8!important}
+#nomadQuickMenu{border-color:#a58b5e!important;background:linear-gradient(160deg,#19283bf7,#0c1322f9)!important}
+#nomadQuickMenu button{border-color:#7c6a4f!important;background:#243248!important}
+#nomadChatPanel,#nomadOnlinePanel{border-color:#b49a6b!important;background:#101a2af2!important}
+#nomadMmoStatus{position:absolute;z-index:7;left:10px;top:calc(70px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #907e61;border-radius:7px;background:#101927e8;color:#e5d4b3;font:11px sans-serif;pointer-events:none}
+#nomadMmoStatus i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd9463;box-shadow:0 0 6px #bd9463}
+@media(max-width:699px){
+ #nomadMmoStatus{left:8px;top:calc(62px + env(safe-area-inset-top));font-size:10px;max-width:48vw}
+ #tabs{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ #tabs button{font-size:10px!important;padding:5px 1px!important}
+ #tabs button img{width:25px!important;height:25px!important;object-fit:contain!important}
+ #hudB{bottom:calc(68px + env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){#tabs button{transition:none!important}}
+</style>
+<script>/* NOMAD_DARK_MMO_UI_V21 */
+(function(){
+ function setup(){
+  var view=document.getElementById('view');if(!view||document.getElementById('nomadMmoStatus'))return;
+  var el=document.createElement('div');el.id='nomadMmoStatus';el.innerHTML='<i></i><span>Dungeon Lava · โลกนักผจญภัย</span>';view.appendChild(el);
+  var tabs=document.querySelectorAll('#tabs button[data-t]');
+  var names={world:'โลก',hero:'ตัวละคร',bag:'ไอเทม',gacha:'อัญเชิญ',quest:'เควสต์',codex:'บันทึก',shop:'ตลาด'};
+  tabs.forEach(function(b){var name=names[b.dataset.t];if(!name)return;b.setAttribute('aria-label',name);b.title=name;var nodes=Array.from(b.childNodes);nodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent=name})});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+</script>
+<!-- NOMAD_DARK_MMO_UI_V21 -->
 </body>
 </html>
