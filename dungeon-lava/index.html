@@ -122,6 +122,37 @@ html,body{max-width:100%;overflow-x:hidden}
 #tabs button:active,#sheet button:active{filter:brightness(1.16)}
 @media(max-width:480px){#sheet{max-width:100vw}#tabs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
+<style>/* NOMAD DARK FANTASY REFERENCE UI V1 */
+:root{--bg:#110d14;--panel:#25232f;--panel2:#302b39;--line:#64536a;--ink:#fff5e6;--dim:#c8b9b8;--lava:#ff772b;--gold:#ffcf70;--vio:#b65cff;--red:#ff5546;--grn:#75dc7c;--cyan:#74caff}
+body{background:#0c0b12;color:var(--ink);font-family:"Chakra Petch","Noto Sans Thai",system-ui,sans-serif}
+#view{background:#25151a!important;border-color:#a35a32;box-shadow:inset 0 0 65px #ff58151c}
+#hudL .pw,#hudR .chip,.chip{background:linear-gradient(135deg,#40363d,#1b1b26 68%);border:2px solid #8a6b51;box-shadow:inset 0 1px #e5ba75,0 3px 0 #0b090d,0 5px 14px #0009;color:#ffebcf;border-radius:5px}
+#bossbar{z-index:4;filter:drop-shadow(0 4px 3px #000);color:#ffe6b6}
+#bossbar .b{height:18px;border:3px solid #a77c61;background:#1c161c;clip-path:polygon(3% 0,97% 0,100% 50%,97% 100%,3% 100%,0 50%)}
+#bossbar .b i{background:linear-gradient(90deg,#bd2922,#f25e2d 70%,#ffad43)}
+#mini{width:108px;height:108px;border:3px solid #a1846a;box-shadow:0 0 0 3px #19141a,0 7px 16px #000a;background:#21191f}
+#obj{border:2px solid #a17852;background:linear-gradient(135deg,#2e2326ee,#14131bee);box-shadow:0 4px 10px #0008}
+#obj b{color:#ffd17c}
+#tabs{background:linear-gradient(180deg,#3d3945f5,#1c1c27fa 55%,#12121afc);border-top:3px solid #a17a56;box-shadow:0 -5px 18px #000b}
+#tabs button{border-right:1px solid #75606b;color:#e4d2c6;text-shadow:0 2px #100e14}
+#tabs button.on{background:linear-gradient(180deg,#765039,#34232c);box-shadow:inset 0 3px #ffd38c;color:#fff1cf}
+#tabs button img{filter:drop-shadow(0 2px 2px #000b)}
+#sheet{background:linear-gradient(180deg,#29232ff8,#14121dfa);border-top:3px solid #d1a369;box-shadow:0 -8px 30px #000c}
+#sheet header{background:linear-gradient(90deg,#332a32,#1e1b26);border-bottom:2px solid #94704c}
+#sheet header b,#sheet h4{color:#ffdb91;text-shadow:0 2px 2px #000}
+#sheet .body{background:radial-gradient(ellipse at 50% 0,#56304635,transparent 70%)}
+.hg button,.skins button,.cc,.ms,.card{background:linear-gradient(150deg,#3d333e,#1c1b29 72%);border:2px solid #826b62;box-shadow:inset 0 1px #c9a07055,0 3px 5px #0008;border-radius:5px}
+.hg button.on,.skins button.on{border-color:#ffd174;box-shadow:0 0 0 1px #ffb655,0 0 13px #e9a04566}
+.hd .pv{background:radial-gradient(ellipse at 50% 70%,#70423d,#1b1824 72%);border:3px solid #a77e55;box-shadow:inset 0 0 20px #000}
+.btn,.up,.chip,#obj,.ms,.card,.modal{box-shadow:inset 0 1px #ffffff20,0 3px 0 #0b0910,0 5px 10px #0008}
+.btn,.up{border:2px solid #aa8057;background:linear-gradient(180deg,#5c4040,#30202d);border-radius:5px;color:#ffeed6}
+.btn.on,.up:active{background:linear-gradient(180deg,#9c562c,#5e2a27);border-color:#ffcd80}
+#strip button{border:3px solid #a77a55;background:radial-gradient(#51302f,#18141e);box-shadow:0 3px 6px #000b}
+#strip button.ready{border-color:#e9baff;box-shadow:0 0 14px #c356ff}
+#autoBtn.on{background:linear-gradient(90deg,#174e35,#2b8a49);border-color:#78eb8c}
+#banner{color:#ffe0a1;text-shadow:0 3px #2c100a,0 0 20px #ff722a}
+@media(max-width:480px){#mini{width:88px;height:88px}#sheet header b{font-size:17px}#tabs button{font-size:10px;min-height:57px}#hudR{max-width:43%!important}}
+</style>
 </head>
 <body>
 
