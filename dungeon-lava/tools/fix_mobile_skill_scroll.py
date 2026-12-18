@@ -62,3 +62,28 @@ if weapon_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Equipped weapons now carry upgrade-dependent lighting on their hand joint")
 else: print("Weapon visual pass already applied")
+
+# Production polish: repair escaped newline, prevent per-frame light updates,
+# and reduce GPU cost on low-power mobile devices.
+polish_tag="/* NOMAD PRODUCTION POLISH 2026-12-18 */"
+if polish_tag not in s:
+    s=s.replace("</style>\\\\n</head>","</style>\n</head>")
+    anchor="const tier=Math.max(0,Math.min(20,upgrade));"
+    if s.count(anchor)!=1: raise SystemExit("Weapon upgrade anchor changed; refusing unsafe edit")
+    s=s.replace(anchor,"const tier=Math.max(0,Math.min(20,upgrade));\n    if(v.weaponTier!==tier){v.weaponTier=tier;",1)
+    tail="v.weaponLight.distance=tier>=10?1.9:1.3;"
+    if s.count(tail)!=1: raise SystemExit("Weapon lighting tail changed; refusing unsafe edit")
+    s=s.replace(tail,tail+"\n    }",1)
+    # Dynamic light is expensive; only high-level gear emits actual light.
+    s=s.replace("v.weaponLight.intensity=tier>=5?Math.min(1.05,.18+tier*.038):0;","v.weaponLight.intensity=tier>=10?Math.min(.72,.12+tier*.025):0;",1)
+    s=s.replace("v.weaponLight.distance=tier>=10?1.9:1.3;","v.weaponLight.distance=tier>=10?1.6:0;",1)
+    css="""<style>/* NOMAD PRODUCTION POLISH 2026-12-18 */
+#sheet .body{contain:layout style}
+#tabs button:active,#sheet button:active{filter:brightness(1.16)}
+@media(max-width:480px){#sheet{max-width:100vw}#tabs{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>"""
+    if "</head>" not in s: raise SystemExit("Missing head")
+    s=s.replace("</head>",css+"\n</head>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Applied production polish and fixed malformed HTML head")
+else: print("Production polish already applied")
