@@ -1,0 +1,23 @@
+name: Dungeon Lava smoke checks
+on:
+  pull_request:
+    paths:
+      - 'dungeon-lava/**'
+      - '.github/workflows/dungeon-lava-smoke.yml'
+  push:
+    branches:
+      - 'nomad/dungeon-lava-final-polish-20261219'
+    paths:
+      - 'dungeon-lava/**'
+      - '.github/workflows/dungeon-lava-smoke.yml'
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify Dungeon Lava login, save and PWA files
+        run: python3 dungeon-lava/smoke_test.py
