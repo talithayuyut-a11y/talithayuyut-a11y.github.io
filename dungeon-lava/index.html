@@ -474,7 +474,15 @@ if(![1,2,3].includes(S.speed))S.speed=1;
 if(!Array.isArray(S.team)||S.team.length!==6||S.team.some(i=>!S.heroes[i]||!S.heroes[i].owned))S.team=[0,1,2,3,4,5];if(!S.eq)S.eq={};S.heroes.forEach((h,i)=>{if(i<6)h.owned=true;});
 if(!S.bounty)S.bounty={k:'imp',need:8,n:0};
 S.inv=Object.assign({gem:0,horn:0,rune:0,red:0,blue:0},S.inv||{});if(!Array.isArray(S.chests))S.chests=[];if(!S.q||typeof S.q.ch!=='number')S.q={ch:0,n:0};S.cycle=S.cycle||0;
-function save(){S.last=Date.now();S.pos={x:L.x,z:L.z};try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function save(){S.last=Date.now();S.pos={x:L.x,z:L.z};try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}
+ try{
+  var token=localStorage.getItem('nomadAuthToken'),server=localStorage.getItem('nomadOnlineWss'),owner=localStorage.getItem('nomadSaveOwner');
+  if(token&&server&&owner&&Date.now()-(window.__nomadSaveSyncAt||0)>30000){
+   window.__nomadSaveSyncAt=Date.now();
+   fetch(server.replace(/^wss:/,'https:')+'/account/save',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(S)}).catch(function(){});
+  }
+ }catch(e){}
+}
 function heroStats(i){const b=HEROES[i],h=S.heroes[i],m=lvMul(h.lv)*gearMul(h.gear)*(1+[0,.05,.08,.12,.15][h.skin||0])*(1+.12*(h.star||0)),ew=h.ew&&EQ[h.ew]?EQ[h.ew].v*(1+.1*(h.ewl||0)):0,ea=h.ea&&EQ[h.ea]?EQ[h.ea].v*(1+.1*(h.eal||0)):0,o=(S.side&&S.side.off)||[],sp=S.side&&S.side.sinp?1.5:1,q38=blessing38(i);return{hp:Math.round(b.hp*m*q38.hp*(o[4]?1.15:1)*sp*(1+ea)),atk:b.atk*m*q38.atk*(o[0]?1.1:1)*sp*(1+ew)};}
 const avgLv=()=>S.team.reduce((a,i)=>a+S.heroes[i].lv+S.heroes[i].gear*2.3,0)/6;
 
@@ -3633,21 +3641,46 @@ try{saved=localStorage.getItem('nomadOnlineWss')||''}catch(e){}
 var supplied=query.get('server');
 server.value=(supplied||saved).replace(/^wss:/i,'https:').replace(/^ws:/i,'http:');
 function url(){var v=server.value.trim().replace(/\/+$/,'');if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v))throw Error('กรุณาระบุ HTTPS URL ของเซิร์ฟเวอร์ Render');return v}
+async function migrate(username,token,base){
+ var key='nomadVoxelOW_v4',bound='nomadSaveOwner',raw=localStorage.getItem(key),owner=localStorage.getItem(bound);
+ try{
+  var response=await fetch(base+'/account/save',{headers:{authorization:'Bearer '+token}});
+  if(!response.ok)throw Error('ไม่สามารถอ่านข้อมูลเซฟบนเซิร์ฟเวอร์');
+  var remote=(await response.json()).save;
+  if(remote){
+   if(raw&&!owner){localStorage.setItem('nomadPreMigrationBackup',raw)}
+   if(owner&&owner!==username&&raw)localStorage.setItem('nomadBackup_'+owner,raw);
+   localStorage.setItem(key,JSON.stringify(remote));localStorage.setItem(bound,username);
+   return;
+  }
+  if(raw&&(!owner||owner===username)){
+   var parsed=JSON.parse(raw);
+   var uploaded=await fetch(base+'/account/save',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(parsed)});
+   if(!uploaded.ok)throw Error('ไม่สามารถย้ายเซฟเก่าขึ้นเซิร์ฟเวอร์');
+   localStorage.setItem(bound,username);localStorage.setItem('nomadPreMigrationBackup',raw);
+  }else if(owner&&owner!==username){
+   localStorage.setItem('nomadBackup_'+owner,raw||'');
+   localStorage.removeItem(key);localStorage.setItem(bound,username);
+  }else localStorage.setItem(bound,username);
+ }catch(e){error.textContent='การย้ายเซฟไม่สำเร็จ: '+e.message;throw e}
+}
 function reveal(){gate.remove();var online=document.querySelector('#nomadOnlinePanel [data-url]');if(online)online.value=server.value.replace(/^https:/,'wss:');}
 async function request(endpoint,body){
  var base=url(),response=await fetch(base+endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),data=await response.json();
  if(!response.ok)throw Error(data.error||'ไม่สามารถเข้าสู่ระบบได้');
  localStorage.setItem('nomadAuthToken',data.token);localStorage.setItem('nomadOnlineWss',base.replace(/^https:/,'wss:'));
- reveal();
- var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click();
+ await migrate(data.username,data.token,base);
+ location.reload();return;
 }
 async function act(kind){error.textContent='กำลังตรวจสอบ…';try{await request('/auth/'+kind,{username:user.value.trim(),password:pass.value})}catch(e){error.textContent=e.message}}
 gate.querySelector('[data-login]').onclick=function(){act('login')};
 gate.querySelector('[data-register]').onclick=function(){act('register')};
 (async function(){
- try{var token=localStorage.getItem('nomadAuthToken');if(!token||!server.value)return;var res=await fetch(url()+'/auth/me',{headers:{authorization:'Bearer '+token}});if(res.ok){reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()}}catch(e){}
+ try{var token=localStorage.getItem('nomadAuthToken');if(!token||!server.value)return;var res=await fetch(url()+'/auth/me',{headers:{authorization:'Bearer '+token}});if(res.ok){var identity=await res.json();await migrate(identity.username,token,url());reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()}}catch(e){}
 })();
 })();
 </script>
+<!-- NOMAD_EXISTING_PLAYER_MIGRATION_V16 -->
+<!-- NOMAD_ACCOUNT_SYNC_V17 -->
 </body>
 </html>
