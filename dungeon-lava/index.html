@@ -484,6 +484,60 @@ const renderer=(()=>{try{return new THREE.WebGLRenderer({antialias:true})}catch(
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 view.prepend(renderer.domElement);$('#loading').remove();
 const scene=new THREE.Scene();
+/* NOMAD_MULTIPLAYER_V11 */
+(function(){
+ var socket=null,me=null,peers=new Map(),room='PUBLIC',lastSend=0,ui=null,serverURL='';
+ var group=new THREE.Group();scene.add(group);
+ function makePeer(p){
+  if(peers.has(p.id))return peers.get(p.id);
+  var g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(.65,1.1,.4),new THREE.MeshStandardMaterial({color:0x4e88d5,metalness:.35,roughness:.55})),head=new THREE.Mesh(new THREE.BoxGeometry(.47,.47,.47),new THREE.MeshStandardMaterial({color:0xe6b890}));
+  body.position.y=.85;head.position.y=1.65;g.add(body,head);
+  var halo=new THREE.Mesh(new THREE.TorusGeometry(.52,.035,6,28),new THREE.MeshBasicMaterial({color:0x67d7ff}));halo.rotation.x=Math.PI/2;halo.position.y=.09;g.add(halo);
+  var label=document.createElement('canvas');label.width=256;label.height=64;var c=label.getContext('2d');c.fillStyle='#07101bcc';c.fillRect(0,0,256,64);c.fillStyle='#ffffff';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText(p.name||'Player',128,42);
+  var texture=new THREE.CanvasTexture(label),tag=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));tag.position.y=2.35;tag.scale.set(2.3,.58,1);g.add(tag);
+  g.position.set(Number(p.x)||0,0,Number(p.z)||0);group.add(g);
+  var obj={g:g,x:Number(p.x)||0,z:Number(p.z)||0,rot:Number(p.rot)||0,texture:texture};peers.set(p.id,obj);return obj;
+ }
+ function removePeer(id){var p=peers.get(id);if(!p)return;group.remove(p.g);p.g.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});p.texture.dispose();peers.delete(id)}
+ function status(t){if(ui)ui.querySelector('[data-status]').textContent=t}
+ function connect(){
+  if(socket)socket.close();for(var id of [...peers.keys()])removePeer(id);me=null;
+  var url=ui.querySelector('[data-url]').value.trim();
+  if(!/^wss:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(url)){status('กรอกที่อยู่เซิร์ฟเวอร์ wss:// ก่อน');return}
+  serverURL=url;room=(ui.querySelector('[data-room]').value||'PUBLIC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'PUBLIC';
+  try{socket=new WebSocket(url)}catch(e){status('เชื่อมต่อไม่ได้');return}
+  status('กำลังเชื่อมต่อ…');
+  socket.onopen=function(){socket.send(JSON.stringify({type:'join',room:room,name:(ui.querySelector('[data-name]').value||'Adventurer').slice(0,20)}))};
+  socket.onmessage=function(ev){var m;try{m=JSON.parse(ev.data)}catch(e){return}
+   if(m.type==='welcome'){me=m.id;(m.players||[]).forEach(makePeer);status('ออนไลน์ ห้อง '+m.room+' · '+(peers.size+1)+' คน')}
+   else if(m.type==='joined'){makePeer(m.player);status('ออนไลน์ · '+(peers.size+1)+' คน')}
+   else if(m.type==='left'){removePeer(m.id);status('ออนไลน์ · '+(peers.size+1)+' คน')}
+   else if(m.type==='move'){var p=peers.get(m.id);if(p){p.x=m.x;p.z=m.z;p.rot=m.rot}}
+   else if(m.type==='error')status(m.message||'Server error');
+  };
+  socket.onerror=function(){status('การเชื่อมต่อผิดพลาด')};
+  socket.onclose=function(){me=null;status('ออฟไลน์');for(var id of [...peers.keys()])removePeer(id)};
+ }
+ function init(){
+  if(document.getElementById('nomadOnlineBtn'))return;
+  var btn=document.createElement('button');btn.id='nomadOnlineBtn';btn.textContent='ONLINE';btn.style.cssText='position:absolute;z-index:8;right:8px;top:calc(355px + env(safe-area-inset-top));background:#182b3a;color:#a5f2ff;border:2px solid #6ecbe5;padding:8px;border-radius:6px;font:bold 12px sans-serif;min-height:40px';view.appendChild(btn);
+  ui=document.createElement('section');ui.id='nomadOnlinePanel';ui.style.cssText='display:none;position:absolute;inset:8% 5% auto;z-index:30;background:#161321f5;border:2px solid #6ecbe5;border-radius:10px;padding:15px;color:white;font:14px sans-serif;box-shadow:0 8px 40px #000b';
+  ui.innerHTML='<strong style="font-size:19px">Dungeon Lava · Online Co-op</strong><p data-status>ออฟไลน์ · ต้องมีเซิร์ฟเวอร์ WebSocket</p><label>เซิร์ฟเวอร์ WSS<input data-url placeholder="wss://your-server.example" style="display:block;width:100%;padding:10px;margin:5px 0 9px;color:#fff;background:#262438;border:1px solid #7299b1"></label><label>ห้อง<input data-room value="PUBLIC" maxlength="12" style="display:block;width:100%;padding:9px;margin:5px 0 9px;color:#fff;background:#262438"></label><label>ชื่อตัวละคร<input data-name value="Adventurer" maxlength="20" style="display:block;width:100%;padding:9px;margin:5px 0 12px;color:#fff;background:#262438"></label><button data-connect style="padding:10px;background:#286a70;color:white">เชื่อมต่อ</button> <button data-leave style="padding:10px;background:#62353c;color:white">ออกจากห้อง</button> <button data-close style="padding:10px;background:#383244;color:white">ปิด</button><p style="font-size:12px;color:#bac9dc">ต้นแบบออนไลน์: เห็นผู้เล่นอื่นและตำแหน่งแบบเรียลไทม์ · ยังไม่ซิงค์การต่อสู้หรือไอเทม</p>';
+  view.appendChild(ui);
+  btn.onclick=function(){ui.style.display='block'};
+  ui.querySelector('[data-close]').onclick=function(){ui.style.display='none'};
+  ui.querySelector('[data-connect]').onclick=connect;
+  ui.querySelector('[data-leave]').onclick=function(){if(socket)socket.close();status('ออฟไลน์')};
+ }
+ function loop(t){
+  requestAnimationFrame(loop);
+  if(socket&&socket.readyState===1&&me&&t-lastSend>120&&S&&S.pos){lastSend=t;socket.send(JSON.stringify({type:'move',x:S.pos.x,z:S.pos.z,rot:0}))}
+  for(var p of peers.values()){p.g.position.x+=(p.x-p.g.position.x)*.18;p.g.position.z+=(p.z-p.g.position.z)*.18;p.g.rotation.y+=(p.rot-p.g.rotation.y)*.15}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ requestAnimationFrame(loop);
+})();
+
 const SKY=new THREE.Color(0x87b8e8),HELL=new THREE.Color(0x2a1040),SKYC=[0xcebddf,0x9acacf,0xe4a386,0xb4cae5,0x36182e].map(c=>new THREE.Color(c)),NIGHT=new THREE.Color(),DAY={k:1};
 scene.background=SKY.clone();scene.fog=new THREE.Fog(0x87b8e8,23,63);
 const cam=new THREE.PerspectiveCamera(42,1,.1,200);
