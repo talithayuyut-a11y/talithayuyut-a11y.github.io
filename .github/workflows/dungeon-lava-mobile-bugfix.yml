@@ -30,6 +30,14 @@ jobs:
           assert s.count("panel.id='nomadMap'") == 1
           assert '</body>' in s and '</html>' in s
           assert 'overflow-anchor:none' in s
+          assert 'NOMAD_LAYOUT_CLEANUP_V23' in s
+          assert 'NOMAD_DARK_MMO_UI_V21' in s
+          assert 'NOMAD_UNICODE_KEYBOARD_V22' in s
+          assert "var PRIMARY_SERVER='https://dungeon-lava-online.onrender.com'" in s
+          assert 'NOMAD_ACCOUNT_GATE_V15' in s
+          assert 'NOMAD_ACCOUNT_SYNC_V17' in s
+          assert 'NOMAD_AUTOSAVE_V18' in s
+          assert 'NOMAD_SERVER_LOCK_V20' in s
           assert 'requestAnimationFrame(()=>{if(TAB' in s
           print('Static patch checks passed')
           PY
