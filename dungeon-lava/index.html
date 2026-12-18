@@ -60,9 +60,28 @@ $('realm').onclick=()=>{
 function accepted(){if(!$('agree').checked){note('กรุณาอ่านและยอมรับข้อตกลงก่อน');$('agree').focus();return false}local.lavaTerms='39';return true}
 let busy=false;
 function lock(b){busy=b;document.querySelectorAll('#login button').forEach(el=>el.disabled=b)}
+function attachBackup(frame,session){
+ const doc=frame.contentDocument,grid=doc.querySelector('#nomadQuickMenu .nq-grid');
+ if(!grid)return;
+ const btn=doc.createElement('button');
+ btn.type='button';btn.textContent='สำรองเซฟ';
+ btn.onclick=()=>{
+  try{
+   const saveKey=session.token?'lava39:'+session.username:'lavaGuest39';
+   const data=JSON.parse(local.getItem(saveKey));
+   if(!Array.isArray(data?.heroes))throw Error();
+   const link=doc.createElement('a');
+   link.download='Dungeon-Lava-'+(session.token?'player':'guest')+'-'+Date.now()+'.json';
+   const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+   link.href=url;doc.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000)
+  }catch{btn.textContent='รอเซฟ 5 วินาที';setTimeout(()=>btn.textContent='สำรองเซฟ',5000)}
+ };
+ grid.append(btn)
+}
 function play(session){
  window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
- const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;frame.focus()};document.body.append(frame)
+ const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
 }
 window.lavaExit=()=>{tab.removeItem(key);local.removeItem(key);local.removeItem('lavaName');location.reload()};
 async function resume(token,username){
