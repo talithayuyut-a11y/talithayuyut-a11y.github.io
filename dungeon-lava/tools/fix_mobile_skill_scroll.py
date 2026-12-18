@@ -536,7 +536,7 @@ if autoconnect_tag not in s:
     replacement2="""  ui.querySelector('[data-leave]').onclick=function(){if(socket)socket.close();status('ออฟไลน์')};
   var configured='';
   try{
-   var query=new URLSearchParams(location.search),supplied=query.get('server');
+   var query=new URLSearchParams(location.search),supplied=null;
    if(supplied){configured=supplied.replace(/^https:/i,'wss:').replace(/^http:/i,'ws:');localStorage.setItem('nomadOnlineWss',configured)}
    else configured=localStorage.getItem('nomadOnlineWss')||'';
   }catch(e){}
@@ -608,14 +608,14 @@ if auth_tag not in s:
 (function(){
 'use strict';
 var gate=document.createElement('div');gate.id='nomadAuthGate';
-gate.innerHTML='<div class="auth-card"><h2>Dungeon Lava · บัญชีผู้เล่น</h2><p>เข้าสู่ระบบหรือสมัครบัญชีใหม่ก่อนเข้าเกม</p><input data-server placeholder="https://your-server.onrender.com" aria-label="ที่อยู่เซิร์ฟเวอร์"><input data-user placeholder="ชื่อผู้ใช้ (ภาษาอังกฤษ 3–20 ตัว)" maxlength="20" autocomplete="username"><input data-pass type="password" placeholder="รหัสผ่านอย่างน้อย 8 ตัว" autocomplete="current-password"><p data-error></p><button data-login>เข้าสู่ระบบ</button><button data-register>สร้างบัญชี</button></div>';
+gate.innerHTML='<div class="auth-card"><h2>Dungeon Lava · บัญชีผู้เล่น</h2><p>เข้าสู่ระบบหรือสมัครบัญชีใหม่ก่อนเข้าเกม</p><input data-server placeholder="https://your-server.onrender.com" aria-label="ที่อยู่เซิร์ฟเวอร์"><input data-user placeholder="ชื่อผู้ใช้ ภาษาไทยหรือภาษาอื่น 3–30 ตัว" maxlength="30" autocomplete="username"><input data-pass type="password" placeholder="รหัสผ่านอย่างน้อย 8 ตัว" autocomplete="current-password"><p data-error></p><button data-login>เข้าสู่ระบบ</button><button data-register>สร้างบัญชี</button></div>';
 document.body.appendChild(gate);
 var server=gate.querySelector('[data-server]'),user=gate.querySelector('[data-user]'),pass=gate.querySelector('[data-pass]'),error=gate.querySelector('[data-error]');
 var query=new URLSearchParams(location.search),saved='';
 try{saved=localStorage.getItem('nomadOnlineWss')||''}catch(e){}
-var supplied=query.get('server');
-server.value=(supplied||saved).replace(/^wss:/i,'https:').replace(/^ws:/i,'http:');
-function url(){var v=server.value.trim().replace(/\/+$/,'');if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v))throw Error('กรุณาระบุ HTTPS URL ของเซิร์ฟเวอร์ Render');return v}
+var supplied='https://dungeon-lava-online.onrender.com';
+server.value=supplied;server.readOnly=true;server.hidden=true;
+function url(){var v='https://dungeon-lava-online.onrender.com';if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v))throw Error('กรุณาระบุ HTTPS URL ของเซิร์ฟเวอร์ Render');return v}
 function reveal(){gate.remove();var online=document.querySelector('#nomadOnlinePanel [data-url]');if(online)online.value=server.value.replace(/^https:/,'wss:');}
 async function request(endpoint,body){
  var base=url(),response=await fetch(base+endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),data=await response.json();
@@ -786,7 +786,7 @@ lock_tag="NOMAD_SERVER_LOCK_V20"
 if lock_tag not in s:
     inject=r"""<script>/* NOMAD_SERVER_LOCK_V20 */
 (function(){
- var PRIMARY_SERVER=''; // Set to the verified Render HTTPS origin at deployment.
+ var PRIMARY_SERVER='https://dungeon-lava-online.onrender.com'; // Verified live Render service.
  function lockedServer(){
   var configured=PRIMARY_SERVER;
   if(!configured)try{configured=localStorage.getItem('nomadOnlineWss')||''}catch(e){}
