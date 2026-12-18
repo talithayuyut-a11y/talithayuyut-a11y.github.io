@@ -972,3 +972,41 @@ if layout_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added accessible room-chat entry and cleaned mobile HUD positions")
 else:print("Mobile chat layout already applied")
+
+# V25: premium dark-fantasy visual polish, restrained gold accents, readable mobile UI.
+premium_tag="NOMAD_PREMIUM_UI_V25"
+if premium_tag not in s:
+    premium=r"""<style>/* NOMAD_PREMIUM_UI_V25 */
+:root{--dl-gold:#d8b77a;--dl-gold-soft:#9b8056;--dl-panel:#111827;--dl-text:#f6eedc}
+#nomadQuickBtn,#nomadChatEntry,#nomadQuickMenu,#nomadChatPanel,#nomadOnlinePanel,#sheet,#tabs{font-family:system-ui,-apple-system,'Noto Sans Thai',sans-serif!important}
+#nomadQuickBtn{background:linear-gradient(145deg,#363046f5,#161b2af5)!important;border:1px solid #c6a36c!important;box-shadow:inset 0 1px #ffffff20,0 4px 16px #0009!important;color:#f6e8c8!important;border-radius:10px!important;letter-spacing:.2px!important}
+#nomadQuickMenu{background:linear-gradient(155deg,#20273af9,#0c1321fc)!important;border:1px solid #b49765!important;border-radius:14px!important;box-shadow:0 16px 48px #000c,inset 0 1px #ffffff18!important}
+#nomadQuickMenu button{background:linear-gradient(180deg,#30364a,#192235)!important;border:1px solid #75684f!important;border-radius:9px!important;color:#f6e8d0!important;font-weight:600!important}
+#nomadQuickMenu button:active,#nomadChatEntry:active{filter:brightness(1.2)}
+#nomadChatEntry{background:linear-gradient(135deg,#47364d,#1b2436)!important;border:1px solid #e1bd7b!important;box-shadow:inset 0 1px #ffffff30,0 6px 20px #000b!important;letter-spacing:.2px!important}
+#nomadChatPanel,#nomadOnlinePanel{background:linear-gradient(155deg,#202b3bf8,#0b1220fa)!important;border:1px solid #c5a36b!important;border-radius:13px!important;box-shadow:0 14px 40px #000c!important;color:#f8f0e2!important}
+#nomadChatPanel input{background:#0c1524!important;border:1px solid #8b795e!important;border-radius:7px!important;color:#fff!important}
+#nomadChatPanel form button{background:linear-gradient(180deg,#947345,#59442d)!important;border:1px solid #e1c08a!important;border-radius:7px!important;color:#fff8e8!important;font-weight:700!important}
+#tabs{background:linear-gradient(180deg,#242c3af7 0%,#101725fc 75%)!important;border-top:1px solid #d4b77e!important;box-shadow:0 -4px 22px #000a,inset 0 1px #ffffff12!important}
+#tabs button{background:transparent!important;border:1px solid transparent!important;color:#c9c5bf!important;border-radius:9px!important}
+#tabs button.on{background:linear-gradient(180deg,#51432ff2,#292a3ef2)!important;border:1px solid #c7a36b!important;color:#fff2d2!important;box-shadow:inset 0 1px #ffffff23,0 0 11px #c49b4229!important}
+#sheet{background:linear-gradient(155deg,#253044fa,#101726fc)!important;border:1px solid #b69a6a!important;border-radius:13px!important;box-shadow:0 12px 35px #000b!important}
+#hudL .chip,#hudR .chip{background:linear-gradient(145deg,#242b3cf2,#121a2af2)!important;border:1px solid #8d7856!important;border-radius:9px!important;box-shadow:0 4px 13px #0008!important;color:#f6e8d1!important}
+#hudL #quest{border-radius:10px!important;box-shadow:0 5px 16px #0008!important}
+#hudB .btn{background:linear-gradient(155deg,#293348ee,#141d2eee)!important;border:1px solid #a28b63!important;border-radius:9px!important;box-shadow:0 3px 12px #0008!important}
+#nomadAuthGate .auth-card{background:linear-gradient(145deg,#26273b,#0f1624)!important;border:1px solid #c7a46c!important;border-radius:17px!important;box-shadow:0 20px 75px #000d,inset 0 1px #ffffff23!important}
+#nomadAuthGate button{background:linear-gradient(180deg,#9a794e,#55412d)!important;border:1px solid #d8b77a!important;border-radius:9px!important;color:#fff6e5!important;font-weight:700!important}
+#nomadAuthGate input{background:#0d1524!important;border:1px solid #86785e!important;border-radius:9px!important;color:#fff!important}
+@media(max-width:699px){
+ #nomadChatEntry{font-size:12px!important;min-height:42px!important}
+ #tabs button{font-size:10px!important;letter-spacing:0!important}
+ #nomadQuickMenu{padding:11px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #nomadQuickBtn,#nomadChatEntry,#nomadQuickMenu button,#tabs button{transition:filter .16s ease,background .16s ease!important}
+}
+</style>"""
+    s=s.replace("</body>",premium+"\n<!-- NOMAD_PREMIUM_UI_V25 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Applied premium dark-fantasy gold and slate visual system")
+else:print("Premium UI already applied")
