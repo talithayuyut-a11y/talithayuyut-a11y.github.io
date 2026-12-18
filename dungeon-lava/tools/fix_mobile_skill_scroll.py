@@ -268,3 +268,5 @@ if newline_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Normalized escaped style separators")
 else: print("Markup already normalized")
+
+# CI: validate dynamically created map IDs before committing generated HTML.
