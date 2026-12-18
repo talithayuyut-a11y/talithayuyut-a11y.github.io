@@ -109,7 +109,15 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 </style>
 <style>/* NOMAD BUGFIX 2026-12-18 */
 #sheet .body{overflow-anchor:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#sheet button{touch-action:manipulation}</style>
-</head>
+<style>/* NOMAD MOBILE UI PASS 2026-12-18 */
+html,body{max-width:100%;overflow-x:hidden}
+#sheet,#shB{box-sizing:border-box}
+#shB{min-width:0;overflow-x:hidden;overscroll-behavior-y:contain}
+#shB img{max-width:100%}
+#sheet button,#tabs button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:480px){#shB .cg,#shB .hg{min-width:0}#shB button{min-width:0}}
+@media(prefers-reduced-motion:reduce){#sheet *,#tabs *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>\n</head>
 <body>
 
 <style>
