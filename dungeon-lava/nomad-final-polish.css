@@ -10,3 +10,44 @@
 @media(max-width:380px){#tabs button{font-size:11px}#sheet header{padding:8px 10px}#sheet .body{padding:8px 10px 16px}.hd{grid-template-columns:105px minmax(0,1fr)}.st{gap:2px 6px;font-size:12px}}
 @media(max-height:620px){#sheet{max-height:69dvh}#tabs button{min-height:52px}#hudB{bottom:calc(120px + env(safe-area-inset-bottom))!important}}
 @media(prefers-reduced-motion:reduce){#strip button.ready{animation:none!important}}
+
+/* NOMAD CLEAN HUD V2: gameplay-first, fewer visible boxes, no removal of controls */
+#view #hudL,#view #hudR{gap:4px!important}
+#view #hudL{max-width:46vw}
+#view #hudR{max-width:38vw!important}
+#view #hudL .pw,#view #hudR .chip,#view .chip{
+  padding:3px 7px!important;min-height:30px;max-width:100%;
+  border:1px solid #876b58!important;border-radius:7px!important;
+  background:#17151dc9!important;box-shadow:0 2px 8px #0008!important;
+  font-size:clamp(11px,2.8vw,14px)!important;line-height:1.2
+}
+#view #gold{font-size:clamp(13px,3.3vw,17px)!important}
+#view #gold img,#view #gem img{width:17px;height:17px;object-fit:contain}
+#view #afk{min-height:32px;padding:2px 6px!important;border:1px solid #977451!important;border-radius:7px;background:#17151dd9!important;font-size:11px!important;box-shadow:0 2px 8px #0008}
+#view #afk img{width:28px;height:25px}
+#view #obj{max-width:min(200px,48vw)!important;padding:4px 6px!important;gap:4px;border:1px solid #977451!important;border-radius:7px;background:#17151de0!important;box-shadow:0 2px 8px #0008!important}
+#view #obj b{font-size:12px!important}#view #obj small{font-size:10px!important}
+#view #obj button{min-height:30px;padding:3px 6px;font-size:11px}
+#view #mini{width:70px!important;height:70px!important;top:calc(152px + env(safe-area-inset-top))!important;opacity:.78}
+#view #hudB{gap:5px!important;right:6px!important}
+#view #hudB .btn{min-height:38px!important;padding:5px 7px!important;font-size:12px!important;border-radius:8px}
+#view #strip{bottom:calc(59px + env(safe-area-inset-bottom));gap:5px}
+#view #strip button{width:min(14.5vw,59px);border-width:2px!important}
+#view #bossbar{max-width:calc(100vw - 130px)}
+#view #toasts{top:calc(88px + env(safe-area-inset-top));max-width:80vw}
+#view .toast{max-width:80vw;white-space:normal;font-size:12px}
+#sheet{max-height:70dvh!important}
+#sheet header{padding:8px 12px}
+#sheet .body{padding:8px 10px 12px}
+#sheet .ms{padding:6px;gap:7px}
+#sheet .ms b{font-size:13px}#sheet .ms small{font-size:11px}
+@media(max-width:480px){
+ #view #hudL{left:6px}
+ #view #hudR{right:6px}
+ #view #mini{width:60px!important;height:60px!important;top:calc(140px + env(safe-area-inset-top))!important}
+ #view #obj{max-width:44vw!important}
+ #view #hudB{bottom:calc(135px + env(safe-area-inset-bottom))!important}
+ #view #joy{bottom:calc(137px + env(safe-area-inset-bottom))!important}
+ #tabs button{min-height:54px!important}
+}
+@media(max-height:620px){#view #mini{display:none!important}#view #hudL .pw,#view #hudR .chip{min-height:26px}}
