@@ -90,7 +90,7 @@ function attachBackup(frame,session){
    const saveKey=session.token?'lava39:'+session.username:'lavaGuest39';
    if(!confirm('นำเข้าเซฟนี้แทนเซฟปัจจุบัน? กรุณาสำรองเซฟก่อนดำเนินการ'))return;
    const previous=local.getItem(saveKey);if(previous)local.setItem(saveKey+':backup:'+Date.now(),previous);
-   local.setItem(saveKey,JSON.stringify(data));alert('นำเข้าเซฟแล้ว เกมจะโหลดใหม่');location.reload();
+   local.setItem(saveKey,JSON.stringify(data));alert('นำเข้าเซฟแล้ว กำลังโหลดเกมใหม่');frame.contentWindow.location.reload();
   }catch(e){alert('นำเข้าเซฟไม่สำเร็จ: '+e.message)}finally{picker.remove()}};
   picker.click();
  };
