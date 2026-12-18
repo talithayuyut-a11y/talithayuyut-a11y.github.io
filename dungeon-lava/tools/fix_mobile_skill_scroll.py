@@ -398,3 +398,39 @@ document.addEventListener('click',function(e){
     p.write_text(s,encoding="utf-8")
     print("Added reactive summoning surge and reduced-motion support")
 else: print("Summoning surge already applied")
+
+# Performance V9: stop offscreen rendering and avoid document-wide mutation scans.
+perf_tag="NOMAD_RITUAL_PERFORMANCE_V9"
+if perf_tag not in s:
+    perf=r"""<script>/* NOMAD_RITUAL_PERFORMANCE_V9 */
+(function(){
+'use strict';
+var visible=true,root=null,observer=null,frame=0,last=0;
+function sync(){
+ var next=document.querySelector('#summon37 .promise');
+ if(next===root)return;
+ if(observer){observer.disconnect();observer=null}
+ root=next;
+ if(root&&'IntersectionObserver' in window){
+  observer=new IntersectionObserver(function(entries){visible=!!(entries[0]&&entries[0].isIntersecting)},{threshold:0});
+  observer.observe(root);
+ }else visible=!!root;
+}
+function tick(t){
+ frame=requestAnimationFrame(tick);
+ if(t-last<400)return;
+ last=t;
+ sync();
+ var canvas=document.querySelector('#summon37 .nomad-ritual-canvas');
+ if(canvas)canvas.style.visibility=(visible&&!document.hidden)?'visible':'hidden';
+}
+function init(){sync();if(!frame)frame=requestAnimationFrame(tick)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+document.addEventListener('pagehide',function(){if(frame)cancelAnimationFrame(frame);frame=0;if(observer)observer.disconnect()});
+document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimationFrame(tick)});
+})();
+</script>"""
+    s=s.replace("</body>",perf+"\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added offscreen ritual visibility controller")
+else: print("Ritual performance already applied")
