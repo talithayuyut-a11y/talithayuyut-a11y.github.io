@@ -107,6 +107,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .cx b{display:block;font-size:14px}.cx small{display:block;font-size:12px;color:var(--dim);line-height:1.35}
 .cx i{width:14px;height:52px;flex:none;border:2px solid #000}
 </style>
+<style>/* NOMAD BUGFIX 2026-12-18 */
+#sheet .body{overflow-anchor:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#sheet button{touch-action:manipulation}</style>
 </head>
 <body>
 
@@ -2988,11 +2990,11 @@ const v29Codex=renderCodex;renderCodex=function(B){
  const ids=MASTER_IDS.map(id=>HIDS.indexOf(id)),legacy=HEROES.map((h,i)=>i).filter(i=>!ids.includes(i));
  B.innerHTML=seg+['N','R','SR','SSR'].map(r=>section(RARN[r],r,ids.filter(i=>HEROES[i].rar===r))).join('')+'<details><summary class="legacy-title">คอลเลกชันเดิม · '+legacy.length+' ตัว</summary>'+['R','SR','SSR'].map(r=>section(RARN[r],r,legacy.filter(i=>HEROES[i].rar===r))).join('')+'</details>';
 };
-const v29Render=render;render=function(){const B=$('#shB'),top=B.scrollTop;v29Render();if(TAB==='hero'){
+const v29Render=render;render=function(){const B=$('#shB'),top=B.scrollTop,oldX=window.scrollX,oldY=window.scrollY;v29Render();if(TAB==='hero'){
  const hd=B.querySelector('.hd');if(hd){const h=HEROES[SEL],img=hd.querySelector('img.pv');if(img&&!(S.heroes[SEL].skin||0))img.src=artOf(h.id);if(V29_SIG[h.id])hd.insertAdjacentHTML('afterend','<div class="sigdetail"><img src="'+artOf(h.id)+'" alt=""><div><b>อัลติ: '+ULT[h.id][0]+'</b><small>'+SIG_DESC[h.id]+'</small></div></div>');}
  const roster=B.querySelector('.hg');if(roster){const buttons=[...roster.querySelectorAll('button')];const ordered=MASTER_IDS.map(id=>buttons.find(b=>HEROES[+b.dataset.sel]?.id===id)).filter(Boolean);buttons.filter(b=>!ordered.includes(b)).forEach(b=>ordered.push(b));roster.replaceChildren(...ordered);}
  }
- if(TAB==='hero'||TAB==='bag')B.scrollTop=top;
+ if(TAB==='hero'||TAB==='bag'){B.scrollTop=top;requestAnimationFrame(()=>{if(TAB==='hero'||TAB==='bag')B.scrollTop=top;if(window.scrollX!==oldX||window.scrollY!==oldY)window.scrollTo(oldX,oldY);});}
 };
 // Real turnaround controls on the game model, not additional art pasted over gameplay.
 $('#v3c').insertAdjacentHTML('afterend','<div id="v29views"><button data-view="front">หน้า</button><button data-view="side">ข้าง</button><button data-view="back">หลัง</button><button data-view="three">3/4</button></div>');
