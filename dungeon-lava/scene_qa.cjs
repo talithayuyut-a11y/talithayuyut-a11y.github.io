@@ -12,7 +12,7 @@ const c={ImageData:class{constructor(w,h){this.data=new Uint8ClampedArray(w*h*4)
 c.window=c;c.parent=c;vm.createContext(c);
 const game=fs.readFileSync('game39.html','utf8').split('<script>\n{\nconst $=')[1].split('</script>')[0];
 vm.runInContext(fs.readFileSync('visual-quality-v30.js','utf8'),c);
-vm.runInContext('{\nconst $='+game.replace('let clock=0;\nreturn (t,dt)=>{','window.previewTest={animateSpirit40,spiritCache,set:p=>preview40=p};let clock=0;return (t,dt)=>{').replace("if('serviceWorker'", "window.test={VILS,manualStrike,ritualTarget,vilTick,seal40,S,heroes,loop,endCut,openTab,recruit,cam,camLook,voxHero,HEROES,dress38,EQ,RIG,TOWNS,L,scene,weatherBatch,NPCS,FOES,camPos,hurt,bossPack,JOY,update,foes,ultTick,warpTo,gainXp,pull,gachaCost,canCraft,swap38};if('serviceWorker'"),c,{timeout:120000});
+vm.runInContext('{\nconst $='+game.replace('let clock=0;\nreturn (t,dt)=>{','window.previewTest={animateSpirit40,spiritCache,set:p=>preview40=p};let clock=0;return (t,dt)=>{').replace("if('serviceWorker'", "window.test={follow41,districts41,VILS,manualStrike,ritualTarget,vilTick,seal40,S,heroes,loop,endCut,openTab,recruit,cam,camLook,voxHero,HEROES,dress38,EQ,RIG,TOWNS,L,scene,weatherBatch,NPCS,FOES,camPos,hurt,bossPack,JOY,update,foes,ultTick,warpTo,gainXp,pull,gachaCost,canCraft,swap38};if('serviceWorker'"),c,{timeout:120000});
 cache.modal.onclick({target:{closest:()=>({dataset:{class:4}})}});
 c.test.loop(2000);c.test.endCut();c.test.loop(3000);
 c.test.S.heroes[4].lv=10;c.test.loop(4000);c.test.openTab('hero');
@@ -94,3 +94,25 @@ for(const h of HEROES){
  assert.equal(v.t.parent,null);
 }
 console.log('PASS 30 summon previews animate, detach and share the existing renderer');
+
+assert.equal(q.districts41.length,5);
+for(const d of q.districts41){
+ const batches=d.children.filter(m=>m.isInstancedMesh);
+ assert.equal(batches.length,2);
+ for(const m of batches)assert.ok(m.count>0&&m.instanceMatrix.array.every(Number.isFinite));
+ console.log('PASS city',d.position.toArray(),batches.map(m=>m.count));
+}
+
+q.warpTo(-30,-30);q.follow41(.016);
+const first=q.heroes[0];first.alive=true;first.hide=false;
+first.pos.x+=3;
+const start=q.camLook.x;
+q.follow41(1/60);
+assert.ok(q.camLook.x>start&&q.camLook.x<first.pos.x);
+for(let i=0;i<60;i++)q.follow41(1/60);
+assert.ok(Math.abs(q.camLook.x-first.pos.x)<.001);
+first.alive=false;q.heroes[1].alive=true;q.heroes[1].hide=false;
+q.warpTo(15,10);q.follow41(.016);
+assert.equal(q.camLook.z,q.heroes[1].pos.z);
+assert.ok(q.camPos.toArray().every(Number.isFinite));
+console.log('PASS camera smooth tracking, leader fallback and warp');

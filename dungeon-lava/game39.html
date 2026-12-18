@@ -479,7 +479,7 @@ function merge(d){if(!d||!Array.isArray(d.heroes))return;const hs=S.heroes;Objec
 const slotLevels=[1,10,20,30,40,50];
 let choosing=false, saveBlocked=false;
 try{
- const raw=localStorage.getItem(SAVE);
+ const raw=localStorage.getItem(SAVE)??localStorage.getItem(SAVE+':previous41')??localStorage.getItem(SAVE+':before41');
  if(raw===null){choosing=true; S.journey=1; S.team=[0]; S.heroes.forEach((h,i)=>h.owned=i===0);}
  else{
   const data=JSON.parse(raw);
@@ -511,23 +511,54 @@ if(saveBlocked){
 }
 if(!S.bounty)S.bounty={k:'imp',need:8,n:0};
 S.inv=Object.assign({gem:0,horn:0,rune:0,red:0,blue:0},S.inv||{});if(!Array.isArray(S.chests))S.chests=[];if(!S.q||typeof S.q.ch!=='number')S.q={ch:0,n:0};S.cycle=S.cycle||0;
-function save(){if(choosing||saveBlocked)return;S.last=Date.now();S.pos={x:L.x,z:L.z};try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}
+function save(){if(choosing||saveBlocked||save.restoring)return;
+ const now=Date.now();
+ S.last=now;S.pos={x:L.x,z:L.z};
+ const body=JSON.stringify(S);
  try{
-  var token=auth39.token,server='wss://dungeon-lava-online.onrender.com',owner=auth39.username;
-  if(token&&server&&owner&&Date.now()-(window.__nomadSaveSyncAt||0)>30000){
-   window.__nomadSaveSyncAt=Date.now();
-   fetch(server.replace(/^wss:/,'https:')+'/account/save',{method:'PUT',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(S)}).then(r=>{if(!r.ok)throw Error()}).catch(()=>{if(!window.warn39){window.warn39=true;toast('chest','บันทึกในเครื่องแล้ว · ซิงก์ออนไลน์ไม่สำเร็จ')}});
+  const previous=localStorage.getItem(SAVE);
+  if(previous&&previous!==body){
+   try{
+    if(!localStorage.getItem(SAVE+':before41'))localStorage.setItem(SAVE+':before41',previous);
+    else if(now-(save.snapshotAt||0)>60000){localStorage.setItem(SAVE+':previous41',previous);save.snapshotAt=now}
+   }catch(e){/* The primary write still takes priority when storage is full. */}
   }
- }catch(e){}
+  localStorage.setItem(SAVE,body);
+  save.localFailed=false;
+ }catch(e){
+  if(!save.localFailed)toast('chest','บันทึกในเครื่องไม่สำเร็จ · สำรองเซฟจากเมนู');
+  save.localFailed=true;
+ }
+ const token=auth39.token;
+ if(!token||!auth39.username)return;
+ if(save.sending){save.queued=body;return}
+ if(now-(window.__nomadSaveSyncAt||0)>=15000)send41(body);
+}
+async function send41(body){
+ save.sending=true;window.__nomadSaveSyncAt=Date.now();
+ try{
+  const r=await fetch('https://dungeon-lava-online.onrender.com/account/save',{
+   method:'PUT',keepalive:body.length<20000,headers:{'content-type':'application/json',authorization:'Bearer '+auth39.token},
+   signal:AbortSignal.timeout(20000),body
+  });
+  if(!r.ok)throw Error(String(r.status));
+  if(save.warned)toast('chest','ซิงก์เซฟกับเซิร์ฟเวอร์แล้ว');
+  save.warned=false;
+ }catch(e){
+  window.__nomadSaveSyncAt=0;
+  if(!save.warned)toast('chest',e.message==='401'?'เซสชันหมดอายุ · เข้าบัญชีเดิมอีกครั้ง':save.localFailed?'ยังบันทึกไม่ได้ · สำรองเซฟทันที':'บันทึกในเครื่องแล้ว · รอซิงก์');
+  save.warned=true;
+ }finally{
+  save.sending=false;
+  const next=save.queued;save.queued=null;
+  if(next&&!save.warned)send41(next);
+ }
 }
 // NOMAD_AUTOSAVE_V18
-var __nomadAutosaveTimer=setInterval(function(){
- try{if(auth39.token&&auth39.username)save()}catch(e){}
-},15000);
-document.addEventListener('visibilitychange',function(){
- if(document.visibilityState==='hidden')try{window.__nomadSaveSyncAt=0;save()}catch(e){}
-});
-window.addEventListener('pagehide',function(){try{save()}catch(e){}});
+window.addEventListener('online',()=>{window.__nomadSaveSyncAt=0;save()});
+window.stopForRestore41=()=>{save.restoring=true;save.queued=null};
+function flush41(){window.__nomadSaveSyncAt=0;save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush41()});
 function heroStats(i){const b=HEROES[i],h=S.heroes[i],m=lvMul(h.lv)*gearMul(h.gear)*(1+[0,.05,.08,.12,.15][h.skin||0])*(1+.12*(h.star||0)),ew=h.ew&&EQ[h.ew]?EQ[h.ew].v*(1+.1*(h.ewl||0)):0,ea=h.ea&&EQ[h.ea]?EQ[h.ea].v*(1+.1*(h.eal||0)):0,o=(S.side&&S.side.off)||[],sp=S.side&&S.side.sinp?1.5:1,q38=blessing38(i);return{hp:Math.round(b.hp*m*q38.hp*(o[4]?1.15:1)*sp*(1+ea)),atk:b.atk*m*q38.atk*(o[0]?1.1:1)*sp*(1+ew)};}
 const avgLv=()=>S.team.reduce((a,i)=>a+S.heroes[i].lv+S.heroes[i].gear*2.3,0)/S.team.length;
 
@@ -1883,7 +1914,7 @@ function mkUnit(side,kind,x,z){const root=new THREE.Group();scene.add(root);
  const u={side,kind,sp,mat,vm,view:'front',flip:1,root,pos:new THREE.Vector3(x,gY(x,z),z),face:0,alive:true,t:Math.random(),en:0,stun:0,shield:0,swing:0,lunge:0,hitT:0,deadT:0,spin:0,ph:Math.random()*6,hits:0,walk:0};
  root.position.copy(u.pos);mkBar(u);return u;}
 const L=new THREE.Vector3(VIL.x+2,2,VIL.z+2);let Lface=0;
-if(S.pos&&isFinite(S.pos.x)){L.x=S.pos.x;L.z=S.pos.z;}
+if(S.pos&&Number.isFinite(S.pos.x)&&Number.isFinite(S.pos.z)){L.x=S.pos.x;L.z=S.pos.z;}
 function mkHero(i,slot){const b=HEROES[i],u=mkUnit('h',b.id,L.x+rnd(-1,1),L.z+rnd(-1,1));Object.assign(u,{i,slot,el:b.el,cls:b.cls,name:b.name,melee:b.melee,int:b.int,crit:b.crit,top:u.vm.h+.2});const st=heroStats(i);u.max=u.hp=st.hp;u.atk=st.atk;return u;}
 const heroes=S.team.map((i,slot)=>mkHero(i,slot));
 function recruit(){
@@ -2067,7 +2098,7 @@ function update(dt){
  if(!party.length&&!later.length)wipe();
 }
 function wipe(){banner('ปาร์ตี้ล้ม! ฟื้นที่เมืองใกล้สุด');warpHome();}
-function warpHome(){const fr=TOWNS.filter(t=>t.id<=Math.min(3,S.q.ch));let T=fr[0];for(const t of fr)if(Math.hypot(L.x-t.x,L.z-t.z)<Math.hypot(L.x-T.x,L.z-T.z))T=t;L.set(T.x+2,2,T.z+2);tapT=null;huntT=null;marker.visible=false;
+function warpHome(){const fr=TOWNS.filter(t=>t.id<=Math.min(3,S.q.ch));let T=fr[0];for(const t of fr)if(Math.hypot(L.x-t.x,L.z-t.z)<Math.hypot(L.x-T.x,L.z-T.z))T=t;L.set(T.x+2,2,T.z+2);camPos.set(0,0,0);tapT=null;huntT=null;marker.visible=false;
  heroes.forEach((h,i)=>{revive(h,1);h.hp=h.max;h.en=0;h.pos.set(L.x+SLOT[i][0],2,L.z+SLOT[i][1]);});
  foes().forEach(f=>{f.aggro=false;f.hp=f.max;});save();}
 
@@ -2082,7 +2113,35 @@ function banner(t,small){const b=$('#banner');pxSet(b,t,{size:small?13:19,scale:
 const V=new THREE.Vector3();
 function scr(p){V.copy(p).project(cam);return[(V.x+1)/2*W,(1-V.y)/2*H,V.z<1&&V.z>-1];}
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();const birdYaw=Math.PI/5;let CAMYAW=birdYaw,CAMDRAG=false;
+const focus41=new THREE.Vector3(),eye41=new THREE.Vector3();
+function follow41(dt){
+ const lead=heroes.find(u=>u.alive&&!u.hide);
+ const anchor=lead?lead.pos:L;
+ const snap=camPos.lengthSq()<.01||dist2(camLook,anchor)>12;
+ focus41.set(anchor.x,(lead?anchor.y:gY(anchor.x,anchor.z))+1.16,anchor.z);
+ if(!snap)camPos.sub(camLook);
+ if(snap)camLook.copy(focus41);
+ else camLook.lerp(focus41,1-Math.exp(-11*dt));
+ const dx=Math.sin(CAMYAW)*10*zoom,dz=Math.cos(CAMYAW)*10*zoom;
+ let rise=(W<H?19:17)*zoom;
+ for(let i=2;i<=10;i++){
+  const f=i/10;
+  rise=Math.max(rise,(gY(camLook.x+dx*f,camLook.z+dz*f)+2.2-camLook.y)/f);
+ }
+ eye41.set(dx,rise,dz);
+ if(snap)camPos.copy(camLook).add(eye41);
+ else{
+  camPos.lerp(eye41,1-Math.exp(-(CAMDRAG?18:9)*dt)).add(camLook);
+ }
+}
 function anim(dt,time){
+ for(const district of districts41){
+  const eye=CUT?cam.position:L;
+  district.visible=dist2(eye,district.position)<38;
+  if(!district.visible)continue;
+  if(district.userData.mill)district.userData.mill.rotation.z=time*.33;
+  district.children[district.children.length-1].material.color.setScalar(.9+.08*Math.sin(time*4+district.position.x));
+ }
  for(const u of heroes.concat(foes())){
   const r=u.root;if(r.userData.aura)r.userData.aura.rotation.y+=dt*1.5;u.pos.y+=(gY(u.pos.x,u.pos.z)-u.pos.y)*Math.min(1,dt*12);
   const far=dist2(u.pos,L)>48;r.visible=!far&&!u.hide&&!(u.side==='e'&&!u.alive&&u.deadT>1.6);if(far)continue;
@@ -2160,8 +2219,7 @@ function anim(dt,time){
  sun.position.set(L.x-20,40,L.z+25);sun.target.position.set(L.x,0,L.z);
  // camera
  if(CUT)return;
- const gy=gY(L.x,L.z);camLook.set(L.x,gy+1.2,L.z);const want=new THREE.Vector3(L.x+Math.sin(CAMYAW)*10*zoom,gy+1.2+(W<H?19:17)*zoom,L.z+Math.cos(CAMYAW)*10*zoom);for(let f=.2;f<=1;f+=.1){const x=L.x+(want.x-L.x)*f,z=L.z+(want.z-L.z)*f;want.y=Math.max(want.y,gy+1.2+(gY(x,z)+3-(gy+1.2))/f);}
- if(camPos.lengthSq()<.01||camPos.distanceTo(want)>32)camPos.copy(want);else camPos.lerp(want,Math.min(1,dt*(CAMDRAG?14:5)));
+ follow41(dt);
  cam.position.copy(camPos);if(shake>0){shake-=dt;cam.position.x+=Math.sin(time*60)*shake*.6;}cam.lookAt(camLook);
 }
 function overlay(dt){
@@ -2185,6 +2243,132 @@ function drawMini(){mc.drawImage(base,0,0);for(const p of packs){if(!p.mobs.some
  mc.fillStyle='#fff';mc.beginPath();mc.arc(L.x+HALF,L.z+HALF,3,0,7);mc.fill();mc.strokeStyle='#000';mc.stroke();}
 
 buildProps();
+// Five local batches of stonework and emissive inlays. Keep the central paths open.
+const districts41=[];
+function district41(site,id){
+ const root=new THREE.Group(),solid=[],lit=[],obj=new THREE.Object3D();
+ const stone=[0x342736,0x40352c,0x362628,0x37475c,0x2d212e][id];
+ const trim=[0xa12a40,0x977042,0x963325,0x95b3c9,0x8f2034][id];
+ const light=[0xf46aab,0xffb548,0xff601b,0x61e3ff,0xff3014][id];
+ const base=id===4?3:2;
+ root.position.set(site.x,base,site.z);scene.add(root);
+ function box(x,y,z,w,h,d,col=stone,glow=false,angle=0,yaw=0){
+  obj.position.set(x,y,z);obj.rotation.set(0,yaw,angle);obj.scale.set(w,h,d);obj.updateMatrix();
+  (glow?lit:solid).push([obj.matrix.clone(),new THREE.Color(col)]);
+ }
+ function crystal(x,z,h,c){
+  for(let i=-1;i<=1;i++){
+   const a=i*.36,k=h*(i?.55:1);
+   box(x+i*.38,k*.48,z,.26,k,.26,c,true,-a,.75);
+   box(x+i*.38+Math.sin(a)*k*.5,k*.96,z,.2,.2,.2,0xffdcff,true,.785);
+  }
+ }
+ function lantern(x,z){
+  box(x,.62,z,.13,1.24,.13);box(x,1.36,z,.29,.43,.29,light,true);
+  box(x,1.61,z,.48,.10,.48,trim);box(x,1.72,z,.19,.13,.19);
+ }
+ function bellTower(x,z,h){
+  for(let i=0;i<6;i++)box(x,h*(i+.5)/6,z,1.17-i*.06,h/6+.02,1.17-i*.06,i%2?stone:0x504451);
+  for(let i=0;i<5;i++)box(x,h+.22*i,z,1.26-i*.245,.26,1.26-i*.245);
+  box(x,h+1.34,z,.09,.87,.09,trim);box(x,h+1.46,z,.47,.09,.09,trim);
+  box(x,h*.68,z+.51,.12,h*.34,.06,light,true);
+ }
+ const rand=(i)=>Math.abs(Math.sin(i*123.45+id*57.2));
+ for(let k=-7;k<=7;k++)for(let j=-1;j<=1;j++){
+  const col=stone+0x080808*((k*k+j*j)%3);
+  for(const axis of [0,1]){
+   if(axis&&Math.abs(k)<=1)continue;
+   const x=axis?j*.83:k,z=axis?k:j*.83;
+   if(gY(site.x+x,site.z+z)===base)box(x,.017,z,.95,.044,.8,col);
+  }
+ }
+ for(const sign of [-1,1]){
+  for(const z of [-5,-2,2,5])lantern(sign*1.58,z);
+  for(const z of [-6,3]){
+   for(let j=0;j<5;j++)box(6.9*sign,.43,z+j*.63,.14,.86,.14);
+   for(const y of [.29,.68])box(6.9*sign,y,z+1.26,.09,.09,2.64,trim);
+  }
+  for(let n=0;n<4;n++)box(sign*(3.55+n*.42),.11,-2.9,.25,.19,.21,trim,false,0,n);
+ }
+ if(id===0){
+  for(const s of [-1,1]){
+   box(s*2,2,-6.6,.37,4,.37,0x8c182a);box(s*2,.34,-6.6,.65,.68,.65);
+   box(s*1.42,2.6,-6.6,.3,.72,.3,0xff455f,true);
+   for(let j=0;j<3;j++)box(s*(2.8+j*.24),4+j*.12,-6.6,.37,.24,.87,stone);
+  }
+  box(0,3.1,-6.6,5.5,.23,.32,trim);box(0,3.77,-6.6,6,.44,.51,trim);box(0,4,-6.6,5.85,.23,.86);
+  crystal(0,-7.4,2.32,0xc173ff);
+  for(let j=0;j<6;j++)box(-6.6+j*.14,.41+j*.74,-.7,.78-j*.08,.93,.65,0x251823,false,-.19);
+  for(let j=0;j<65;j++){
+   const a=j*2.4,r=3*rand(j);
+   box(-6.1+Math.cos(a)*r,4.8-r*.36+rand(j+7),-.7+Math.sin(a)*r*.79,1,.59,.83,[0x5e1637,0x981d4c,0xd54878][j%3]);
+   box(-6+rand(j)*9,.063,Math.sin(j*6.1)*3,.085,.022,.06,0xd67b96,false,0,a);
+  }
+ }else if(id===1||id===2){
+  for(let j=0;j<12;j++){
+   let a=j*Math.PI/6;box(3+.88*Math.sin(a),.38,.88*Math.cos(a),.48,.76,.32,j%2?stone:0x685342,false,0,a);
+  }
+  for(const s of [-1,1]){
+   box(3+s*.83,1.25,0,.12,2.5,.12,0x351e14);
+   box(3+s*.54,2.51,0,1.38,.19,2.28,stone,false,-s*.5);
+   for(let k=0;k<10;k++){
+    const x=s*(3.1+(k%3)*.64),z=(k<5?-1:1)*(1.65+(k%5)*.29);
+    if(id===1){
+     const h=1.12+rand(k+s)*.87;box(x,h/2,z,.065,h,.065,0x514827);
+     for(let j=0;j<8;j++)box(x+.19*Math.sin(j*.785),h+.19*Math.cos(j*.785),z,.14,.15,.1,0xcd8025,false,j*.785);
+     box(x,h,z+.08,.28,.28,.14,0x301b12);
+    }else{
+     box(x,.27,z,.56,.52,.54,0xa6370c);box(x,.59,z,.09,.17,.09);
+     for(let dx of [-.12,.12])box(x+dx,.32,z+.28,.09,.08,.03,0xffad17,true,dx*3);
+     box(x,.17,z+.28,.23,.045,.03,light,true);
+    }
+   }
+  }
+  if(id===1){
+   for(let k=0;k<8;k++)box(-3, .31+k*.57,-7,2-k*.12,.6,2-k*.12);
+   const mill=new THREE.Group();root.add(mill);mill.position.set(-3,3.74,-6.22);root.userData.mill=mill;
+   const mat=new THREE.MeshLambertMaterial({color:0xb48450});
+   for(let j=0;j<4;j++){const blade=new THREE.Mesh(BOX,mat),a=j*Math.PI/2;blade.scale.set(.38,2,.12);blade.position.set(-Math.sin(a)*1.19,Math.cos(a)*1.19,0);blade.rotation.z=a;mill.add(blade)}
+  }else{
+   box(0,2.3,-7,.33,4.6,.33);box(0,3.7,-7,5,.21,.27,0x502926,false,-.08);
+   box(0,3.1,-7,1.39,1.94,.83,0x34191c);box(0,4.63,-7,1.23,1.06,1.14,0x983408);
+   box(0,5.26,-7,2.08,.17,1.82);box(0,5.62,-7,1.06,.67,1.03);
+   for(let s of [-1,1]){box(.28*s,4.76,-6.42,.31,.12,.07,light,true,s*.4);
+    for(let k=0;k<5;k++)box(s*(.62+k*.27),3.37-k*.08,-7,.22,.58+rand(k),.16,0x49212a)}
+   box(0,4.37,-6.42,.65,.09,.06,light,true);
+  }
+ }else{
+  const ice=id===3,back=ice?-7.4:-6.85;
+  for(const s of [-1,1]){
+   bellTower(s*2.55,back,ice?5.4:7.2);bellTower(s*3.8,back+.5,4.5);
+   crystal(s*3.4,-2.35,2.2,ice?0x57d7ff:0xc128ff);
+   box(s*2.54,2.2,back+.65,.76,1.94,.06,trim);
+   for(let k=0;k<7;k++)box(s*(.94-k*.12),2.14+k*.21,back+.66,.27,.29,.25,light,true);
+   for(let k=0;k<9;k++)box(s*(2.9+k*.54),4.1+Math.pow((k-4)/4,2),back+.65,.57,.095,.1,0x211a24,false,s*(k-4)*.19);
+   if(!ice)for(let k=0;k<6;k++){
+    box(s*2.71,.21,1.3+k,1.2,.1,.84,0xff400a,true);
+    box(s*3.53,.47,1.3+k,.35,.94,.44);
+    if(k%2===0)lantern(s*3.53,1.3+k);
+   }
+  }
+  for(let k=0;k<11;k++){
+   const x=(k-5)*.4;box(x,2.13,back,.41,4.26,1);
+   box(x,4.23+(5-Math.abs(k-5))*.16,back,.5,.49,1.28);
+   if(Math.abs(x)<1)box(x,1,back+.52,.09,2,.1,light,true);
+  }
+  for(let k=0;k<16;k++){
+   const a=k*Math.PI/8;box(Math.sin(a)*.73,4.02+Math.cos(a)*.73,back+.72,.13,.74,.12,ice?0xd795ff:0xff3218,true,-a);
+  }
+ }
+ for(const list of [solid,lit]){
+  const m=list===lit?new THREE.MeshBasicMaterial():new THREE.MeshLambertMaterial({map:V29_TERRAIN});
+  const mesh=new THREE.InstancedMesh(BOX,m,list.length);
+  list.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)});
+  mesh.receiveShadow=list===solid;mesh.frustumCulled=false;root.add(mesh);
+ }
+ districts41.push(root);
+}
+[...TOWNS,CAS].forEach(district41);
 // ---------- story, items, chests, dialogue, cutscene ----------
 const NM={hy_lancer:'หอกล่า',hy_berserker:'นักรบเถื่อน',hy_gunner:'นักยิงปืน',hy_alchemist:'นักเล่นแร่',hy_engineer:'ช่างกล',hy_healer:'นักบวชแห่งแสง',hy_dragonknight:'อัศวินมังกร',hy_icemage:'จอมเวทน้ำแข็ง',hy_shadow:'นักฆ่าเงา',hy_holypriest:'นักบวชศักดิ์สิทธิ์',hy_dragonlord:'จ้าวมังกรเพลิง',hy_archangel:'เทพธิดาแห่งแสง',hx_spear:'ทหารถือโล่',hx_brawler:'นักมวยหมัดเหล็ก',hx_thief:'โจรน้อย',hx_hunter:'นายพรานป่า',hx_apprentice:'เด็กฝึกเวท',hx_nun:'แม่ชีฝึกหัด',hx_samurai:'ซามูไรพเนจร',hx_paladin:'พาลาดินทอง',hx_gunner:'มือปืนโจรสลัด',hx_druid:'ดรูอิดป่า',hx_valkyrie:'วัลคีรีปีกเงิน',hx_archmage:'ปราชญ์ดวงดาว',g_sakura:'ซากุระพิทักษ์',g_sun:'ยักษ์ทานตะวัน',g_pumpkin:'ราชาหุ่นไล่กาฟักทอง',g_yeti:'ราชันเยติน้ำแข็ง',knight:'อาเรีย',berserker:'บอร์ก',rogue:'ไคน์',archer:'รอบิน',mage:'ไลร่า',cleric:'เซร่า',boss:'มัลกราธ',elder:'ผู้เฒ่าทอร์น',narr:''};
 const TITLE={hy_lancer:'นักล่าหอกฟ้าแห่งทุ่งราบ',hy_berserker:'นักรบเถื่อนจากเผ่าภูเขา',hy_gunner:'มือปืนพเนจรแว่นนักบิน',hy_alchemist:'นักปรุงยาที่ชอบระเบิดของ',hy_engineer:'ช่างกลกับหุ่นยนต์คู่ใจ',hy_healer:'นักบวชผู้ถือคทาแสงจันทร์',hy_dragonknight:'อัศวินผู้ทำสัญญากับมังกรแดง',hy_icemage:'ราชินีเวทแห่งหิมะนิรันดร์',hy_shadow:'นักฆ่าที่เดินในเงามืด',hy_holypriest:'นักบวชผู้ได้รับปีกจากสวรรค์',hy_dragonlord:'จ้าวแห่งมังกรเพลิงทั้งปวง',hy_archangel:'เทพธิดาผู้นำแสงรุ่งอรุณ',hx_spear:'ทหารเมืองซากุระผู้ไม่เคยถอย',hx_brawler:'นักมวยตลาดล่างหมัดหนัก',hx_thief:'โจรขโมยขนมที่กลับใจ',hx_hunter:'นายพรานแห่งป่าลึก',hx_apprentice:'เด็กฝึกเวทผู้ทะเยอทะยาน',hx_nun:'แม่ชีจากโบสถ์หิมะ',hx_samurai:'นักดาบไร้นายจากแดนตะวันออก',hx_paladin:'อัศวินศักดิ์สิทธิ์ชุดทอง',hx_gunner:'กัปตันโจรสลัดตาเดียว',hx_druid:'ผู้พิทักษ์ป่าที่คุยกับต้นไม้ได้',hx_valkyrie:'นักรบสวรรค์ผู้เลือกวีรชน',hx_archmage:'ปราชญ์ผู้อ่านอนาคตจากดวงดาว',knight:'อัศวินโล่แดง ผู้สาบานจะปกป้องหมู่บ้าน',berserker:'นักดาบเพลิงจากภูเขาเหนือ',rogue:'นักฆ่าเงา อดีตมือสังหารของปีศาจ',archer:'ผู้พิทักษ์ป่าที่ยิงไม่เคยพลาด',mage:'จอมเวทแห่งความตาย ผู้มีหัวใจอ่อนโยน',cleric:'นักบวชแห่งแสง ผู้ถือคทาตะวัน'};
@@ -2366,7 +2550,9 @@ function playEnding(){const V=VIL,z=V.z+6.5;warpTo(V.x+2,V.z+2);heroes.forEach((
   {d:6,f:[V.x+14,7,V.z+14],t:[V.x+10,9,V.z+10],lf:[V.x,3,V.z],lt:[V.x,3,V.z],s:'คืนนั้น เมืองซากุระลุกเป็นไฟ เสียงสวดถวายเทพสูงสุดดังก้องไปทั่วแดนบล็อกนอร์',on:()=>{burnVillage();flash('#ff3a00');shake=.8;}},
   {d:6,f:[V.x+2,6,V.z+12],t:[V.x+2,22,V.z+22],lf:[V.x+2,3,V.z+4],lt:[V.x,2,V.z],s:'วีรชนผู้เคยปกป้องโลก กลายเป็นผู้รับใช้แห่งบาปชั่วนิรันดร์'}];
  playCut(list,'ending');}
-function warpTo(x,z){L.set(x,2,z);tapT=null;huntT=null;marker.visible=false;foes().forEach(f=>{f.aggro=false;});}
+function warpTo(x,z){L.set(x,gY(x,z),z);camPos.set(0,0,0);
+ heroes.forEach((h,i)=>{const px=x+SLOT[i][0]*.5,pz=z+SLOT[i][1]*.5;h.pos.set(px,gY(px,pz),pz);h.tgt=null});
+ tapT=null;huntT=null;marker.visible=false;foes().forEach(f=>{f.aggro=false;});}
 if(S.side.fin>=2)burnVillage();
 
 // ---------- villagers (voxel style matching the heroes) ----------
@@ -2447,8 +2633,7 @@ function offline(sec){if(sec<60)return;const cap=Math.min(sec,8*3600),lv=Math.ma
  $('#offG').textContent='💰 '+fmt(g);$('#offX').textContent='EXP '+fmt(x);$('#offline').classList.add('show');$('#offBtn').focus();}
 $('#offBtn').addEventListener('click',()=>{if(pend){S.gold+=pend.g;heroes.forEach(u=>{gainXp(u,pend.x);sparks(u,0xffd34d,10);});pend=null;}$('#offline').classList.remove('show');cards();save();banner('รับรางวัลแล้ว!');});
 $('#offTest').addEventListener('click',()=>{S.afk-=7200000;toast('chest','เพิ่มเวลาในหีบ AFK 2 ชม.');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-addEventListener('pagehide',save);
+addEventListener('pagehide',flush41);
 function portraits(){PORT.boss=IMG.boss[0];try{const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(112,112);
  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x553366,1.1));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(4,5,5);sc.add(dl);
  const c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(3.6,2.4,2.6);c.lookAt(0,1.25,0);
@@ -3701,7 +3886,10 @@ const places=['เมืองซากุระ','ป่าเถ้าถ่�
 function mapView(){
  const m=md(),desc=['กลับเมืองแรก · โรงหลอมและแท่นพิธี','ล่าปีศาจในป่าใกล้เมือง','ดันเจี้ยนรายวัน · เหลือ '+m.dun+'/3 ครั้ง','หอคอยทดสอบ · ชั้น '+S.tower,'บอสโลก · เหลือ '+m.wb+'/1 ครั้ง'];
  let locked=CH||(node===2&&!m.dun)||(node===4&&!m.wb);
- return `<div class="lands">${places.map((t,j)=>button('n'+j,t,'point pt'+j+(node===j?' active':''))).join('')}</div>
+ return `<details class="atlas41"><summary>ภาพเมืองทั้งห้า · ดูภาพต้นแบบ</summary>
+ <img loading="lazy" src="realms41.webp" alt="ซากุระ ทานตะวัน ฟักทองแดง หิมะคริสตัล และแดนลาวา">
+ <img loading="lazy" src="citadel41.webp" alt="มหาวิหารเหนือสะพานลาวา"></details>
+ <div class="lands">${places.map((t,j)=>button('n'+j,t,'point pt'+j+(node===j?' active':''))).join('')}</div>
  <div class="plate"><b>${places[node]}</b><small>${desc[node]}</small>
  ${button('go',CH?'กำลังท้าทาย':node<2?'เดินทาง':'ลุยดันเจี้ยน','red wide',locked)}</div>
  <div class="flex af"><img src="${IMG.it_chest[0]}" alt=""><div>รางวัล AFK<small id="af39"></small></div>${button('af','รับรางวัล','green')}</div>

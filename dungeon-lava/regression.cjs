@@ -65,3 +65,25 @@ for(const dodge of [true,false])for(const attack of ['boss','imp']){
  assert.equal(x.hits.length,dodge?0:1);
 }
 console.log('PASS boss quake and fourth melee strike hit inside and miss outside the marked area');
+
+// No live players, tokens or network in the synchronization tests.
+(async()=>{
+ const writes=[],local=new Map([['u','{"gold":9}'],['guest','{"gold":8}']]);
+ const env={window:{},choosing:false,saveBlocked:false,S:{gold:11},SAVE:'u',L:{x:4,z:7},
+  auth39:{token:'fake',username:'u'},AbortSignal,toast:noop,
+  localStorage:{getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v)},
+  fetch:(url,o)=>new Promise(resolve=>writes.push({resolve,body:JSON.parse(o.body)}))};
+ vm.runInNewContext(part('function save(){if(choosing','// NOMAD_AUTOSAVE'),env);
+ const drain=()=>new Promise(resolve=>setImmediate(resolve));
+ env.save();env.S.gold=15;env.save();env.S.gold=16;env.save();
+ assert.equal(writes.length,1);assert.equal(local.get('u:before41'),'{"gold":9}');
+ assert.equal(local.get('guest'),'{"gold":8}');
+ writes[0].resolve({ok:true});await drain();
+ assert.equal(writes[1].body.gold,16);
+ writes[1].resolve({ok:false,status:503});await drain();
+ env.S.gold=21;env.save();assert.equal(writes[2].body.gold,21);
+ writes[2].resolve({ok:true});await drain();
+ env.save.restoring=true;env.S.gold=24;env.save();
+ assert.equal(JSON.parse(local.get('u')).gold,21);
+ console.log('PASS isolated backup, queued sync, retry, import protection');
+})().catch(err=>{console.error(err);process.exitCode=1});
