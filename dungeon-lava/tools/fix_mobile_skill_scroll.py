@@ -234,3 +234,25 @@ if final_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added full-size summon chamber and consistent hero/battle UI")
 else: print("Functional reference pass already applied")
+
+# Final compatibility pass: the existing game uses a seven-tab layout and
+# some tab IDs vary; resolve navigation through visible button labels as well.
+compat_tag="NOMAD_NAV_COMPAT_V4"
+if compat_tag not in s:
+    old='const target=document.querySelector(\'#tabs button[data-t="'+tab+'"]\');if(target)target.click()'
+    new='const aliases={world:["world","map"],hero:["hero","heroes"],bag:["bag","inventory"],gacha:["gacha","summon"],quest:["quest","quests"]};const target=(aliases[tab]||[tab]).map(k=>document.querySelector(\'#tabs button[data-t="'+k+'"]\')).find(Boolean);if(target)target.click();else{const names={world:"ผจญภัย",hero:"ฮีโร่",bag:"กระเป๋า",gacha:"กาชา",quest:"ภารกิจ"};const fallback=[...document.querySelectorAll("#tabs button")].find(x=>x.textContent.includes(names[tab]||"___"));if(fallback)fallback.click();}'
+    if old not in s: raise SystemExit("World map navigation changed; aborting compatibility patch")
+    s=s.replace(old,new,1)
+    # Only show map button in gameplay, not during cinematics.
+    css="""<style>/* NOMAD_NAV_COMPAT_V4 */
+#view.cine #nomadMapBtn,#view.cine #nomadMap{display:none!important}
+#nomadMap button:focus-visible,#nomadMapBtn:focus-visible{outline:3px solid #ffe18c;outline-offset:3px}
+#nomadMap .nm-node:active{transform:translate(-50%,-50%) scale(.96)}
+#nomadMap .nm-head{padding-top:calc(12px + env(safe-area-inset-top))}
+#nomadMap .nm-actions{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(max-height:540px) and (orientation:landscape){#nomadMap .nm-world{min-height:260px}#nomadMapBtn{top:calc(130px + env(safe-area-inset-top))!important}}
+</style>"""
+    s=s.replace("</body>",css+"\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Verified reference UI integration: compatible tab navigation and cinematic visibility")
+else: print("Compatibility pass already applied")
