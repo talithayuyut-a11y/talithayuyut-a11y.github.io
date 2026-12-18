@@ -11,6 +11,9 @@ manifest=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
 css=(root/"nomad-final-polish.css").read_text(encoding="utf-8")
 visual=(root/"visual-quality-v30.js").read_text(encoding="utf-8")
 checks={
+ "City models and atlas": "districts41.push(root)" in game and all((root/f).is_file() for f in ["realms41.webp","citadel41.webp"]),
+ "Save backups and retry": ":beforeCloud41" in index and ":before41" in game and "addEventListener('online'" in game,
+ "Background save": "addEventListener('pagehide',flush41)" in game and "document.hidden)flush41()" in game,
  "Login loads current game": "frame.src='./game39.html'" in index,
  "Login offers guest": "id=\"guest\"" in index,
  "Account login": "'/auth/'+kind" in index,
@@ -19,7 +22,7 @@ checks={
  "Backup before restore": "':backup:'" in index,
  "Restore keeps guest session": "frame.contentWindow.location.reload()" in index,
  "Remember accounts by default": "lavaRememberPreference" in index,
- "Guest periodic autosave": "frame.contentWindow.save?.(),15000" in index,
+ "Guest periodic autosave": "setInterval(save,5000)" in game and "localStorage.setItem(SAVE,body)" in game,
  "Session expiry preserves save": "เซสชันหมดอายุ" in index,
  "Mobile CSS linked": "nomad-final-polish.css" in index,
  "Mobile CSS safe area": "safe-area-inset-bottom" in css,
