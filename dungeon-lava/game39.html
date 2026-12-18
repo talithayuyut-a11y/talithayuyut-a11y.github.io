@@ -464,7 +464,7 @@ const FOES={
 const lvMul=l=>Math.pow(1.1,l-1), gearMul=g=>1+.25*g;
 const xpNeed=l=>Math.floor(20*Math.pow(1.28,l-1));
 const gearCost=g=>Math.floor(25*Math.pow(1.55,g));
-const foeMul=l=>Math.pow(1.16,l-1);
+const foeMul=l=>Math.pow(1.185,l-1)*1.12;
 const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n).toLocaleString();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -1804,7 +1804,7 @@ const packs=[];
 })();
 function killMesh(u){scene.remove(u.root);u.bar.remove();}
 function spawnPack(p){p.mobs.forEach(killMesh);p.mobs=p.kinds.map((k,n)=>{const a=n/p.kinds.length*6.283,r=BIG(k)?0:(p.boss||p.guard?3.5:1.8),x=p.home.x+Math.cos(a)*r,z=p.home.z+Math.sin(a)*r;
-  const F=FOES[k],f=foeMul(p.lvl),u=mkUnit('e',k,x,z);Object.assign(u,{el:ELOF[k],name:F.name,max:Math.round(F.hp*f),atk:F.atk*f,int:F.int,melee:F.melee,crit:0,top:SIZE[k]+.2,gold:F.gold,lvl:p.lvl,pack:p,aggro:false,home:new THREE.Vector3(x,0,z),wt:rnd(1,4),wto:null});
+  const F=FOES[k],f=foeMul(p.lvl),u=mkUnit('e',k,x,z);Object.assign(u,{el:ELOF[k],name:F.name,max:Math.round(F.hp*f*(p.boss?1.4:p.guard?1.2:1)),atk:F.atk*f*(p.boss?1.28:p.guard?1.14:1.08),int:F.int,melee:F.melee,crit:0,top:SIZE[k]+.2,gold:F.gold,lvl:p.lvl,pack:p,aggro:false,home:new THREE.Vector3(x,0,z),wt:rnd(1,4),wto:null});
   u.hp=u.max;u.spawnT=1;u.barL.textContent='Lv'+p.lvl;u.face=rnd(0,6.28);return u;});p.respawn=0;p.cleared=0;if(p.camp){const a=p.mobs[0],b=p.mobs[1];a.partner=b;b.partner=a;}}
 const bossPack=packs.find(p=>p.boss);function bossLvl(){bossPack.lvl=bossPack.base+5*S.cycle;}bossLvl();
 packs.forEach(spawnPack);
@@ -1816,7 +1816,7 @@ const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function nearest(list,p){let best=null,bd=1e9;for(const u of list){const d=dist2(u.pos,p);if(d<bd){bd=d;best=u;}}return best;}
 let later=[],chunkT=0,chunkG=0,chunkX=0,combat=false,shake=0;
 function after(t,fn){const a=ATK;later.push({t,fn:()=>{const p=ATK;ATK=a;try{fn();}finally{ATK=p;}}});}
-function hurt(u,d,kind){if(!u.alive)return;if(ATK&&ATK!==u&&ATK.side!==u.side){const m=elm(ATK.el,u.el);d*=m;if(m>1&&u.side==='e'&&Math.random()<.25)num(u,'แพ้ทาง!','c');}if(u.side==='e'&&u.curse>0)d*=1.25;if(u.side==='h'&&u.shield>0)d*=.5;
+function hurt(u,d,kind){if(!u.alive)return;if(ATK&&ATK!==u&&ATK.side!==u.side){const m=elm(ATK.el,u.el);d*=m;if(m>1&&u.side==='e'&&Math.random()<.25)num(u,'แพ้ทาง!','c');}if(u.side==='e'&&u.curse>0)d*=1.25;if(u.side==='h'&&u.shield>0)d*=.5;if(u.side==='h'&&ATK&&ATK.side==='e'){d*=ATK.phase2?1.18:1;if(ATK.pack?.boss&&Math.random()<.12)d*=1.35;}
  u.hp-=d;u.hitT=.18;if(u.side==='e'&&BIG(u.kind)&&!u.phase2&&u.hp>0&&u.hp<u.max*.5){u.phase2=1;u.skT=1;banner(u.name+' เข้าสู่เฟส 2 · คลั่ง!',0);shake=.5;if(u.vm)u.vm.phase=2;}num(u,Math.round(d),kind||(u.side==='h'?'e':''));sparks(u,u.side==='h'?0xff5a5a:0xffd34d,5);
  if(u.side==='e'&&!u.aggro)u.pack.mobs.forEach(m=>m.aggro=true);
  if(u.hp<=0){u.hp=0;u.alive=false;u.deadT=0;if(u.side==='e'){reward(u);const p=u.partner;if(p){if(p.alive){p.atk*=1.6;p.enr=1;num(p,'เดือดดาล!','c');banner(p.name+' เดือดดาล!',1);}else sideEvent('lovers');}}}}
