@@ -863,3 +863,25 @@ if mmorpg_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Applied dark MMORPG interface styling and clearer navigation labels")
 else:print("MMORPG UI already applied")
+
+# Unicode input V22: native multilingual keyboard support in login and chat.
+unicode_tag="NOMAD_UNICODE_KEYBOARD_V22"
+if unicode_tag not in s:
+    html=r"""<script>/* NOMAD_UNICODE_KEYBOARD_V22 */
+(function(){
+ function apply(){
+  var username=document.querySelector('#nomadAuthGate [data-user]');
+  if(username){username.placeholder='ชื่อผู้ใช้ ภาษาไทย / English / ภาษาอื่น';username.maxLength=30;username.setAttribute('inputmode','text');username.setAttribute('autocapitalize','none');username.setAttribute('spellcheck','false')}
+  var password=document.querySelector('#nomadAuthGate [data-pass]');
+  if(password){password.setAttribute('autocomplete','current-password');password.setAttribute('inputmode','text')}
+  var chat=document.querySelector('#nomadChatPanel input');
+  if(chat){chat.setAttribute('inputmode','text');chat.setAttribute('lang','th')}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+ new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>"""
+    s=s.replace("</body>",html+"\n<!-- NOMAD_UNICODE_KEYBOARD_V22 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Enabled multilingual account and chat input")
+else:print("Unicode keyboard already applied")
