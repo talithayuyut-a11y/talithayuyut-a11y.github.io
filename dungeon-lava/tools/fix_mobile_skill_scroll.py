@@ -256,3 +256,15 @@ if compat_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Verified reference UI integration: compatible tab navigation and cinematic visibility")
 else: print("Compatibility pass already applied")
+
+# Normalize accidentally escaped newlines in markup from earlier patch generations.
+newline_tag="NOMAD_MARKUP_NORMALIZE_V5"
+if newline_tag not in s:
+    s=s.replace("</style>"+chr(92)+"n<style>","</style>"+chr(10)+"<style>")
+    s=s.replace("</style>"+chr(92)+"n</head>","</style>"+chr(10)+"</head>")
+    s=s.replace("</style>"+chr(92)+chr(92)+"n<style>","</style>"+chr(10)+"<style>")
+    s=s.replace("</style>"+chr(92)+chr(92)+"n</head>","</style>"+chr(10)+"</head>")
+    s=s.replace("</head>","<!-- NOMAD_MARKUP_NORMALIZE_V5 -->"+chr(10)+"</head>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Normalized escaped style separators")
+else: print("Markup already normalized")
