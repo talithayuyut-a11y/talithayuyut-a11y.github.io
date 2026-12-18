@@ -53,13 +53,13 @@ wss.on('connection',ws=>{
    const code=String(msg.room||'PUBLIC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'PUBLIC';
    const name=username;
    room=rooms.get(code);if(!room){room=new Map();rooms.set(code,room)}
-   if(room.size>=MAX_PLAYERS){send(ws,{type:'error',message:'Room full'});room=null;return}
+   if(room.size>=MAX_PLAYERS){send(ws,{type:'error',message:'Room full'});if(!room.size)rooms.delete(code);room=null;return}
    player={id:id(),name,x:0,z:0,rot:0,ws,code};room.set(player.id,player);
    send(ws,{type:'welcome',id:player.id,room:code,players:[...room.values()].filter(p=>p!==player).map(({id,name,x,z,rot})=>({id,name,x,z,rot}))});
    broadcast(room,{type:'joined',player:{id:player.id,name,x:0,z:0,rot:0}},ws);
   }else if(msg.type==='chat'&&player){
    if(Date.now()-lastChat<900)return;lastChat=Date.now();
-   const message=String(msg.message||'').replace(/[<>\\x00-\\x1f]/g,'').trim().slice(0,180);
+   const message=String(msg.message||'').replace(/[<>\x00-\x1f\x7f]/g,'').trim().slice(0,180);
    if(!message)return;
    broadcast(room,{type:'chat',id:player.id,name:player.name,message,at:Date.now()});
   }else if(msg.type==='move'&&player){
