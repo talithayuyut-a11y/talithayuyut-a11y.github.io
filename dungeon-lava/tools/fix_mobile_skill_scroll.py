@@ -590,3 +590,49 @@ if chat_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added text-only room chat UI")
 else:print("Online chat already applied")
+
+# Auth V15: full-screen account gate for new and returning players.
+auth_tag="NOMAD_ACCOUNT_GATE_V15"
+if auth_tag not in s:
+    anchor="socket.send(JSON.stringify({type:'join',room:room,name:(ui.querySelector('[data-name]').value||'Adventurer').slice(0,20)}))"
+    if s.count(anchor)!=1:raise SystemExit("Auth socket join anchor missing")
+    s=s.replace(anchor,"socket.send(JSON.stringify({type:'join',room:room,token:localStorage.getItem('nomadAuthToken')||''}))",1)
+    auth_js=r"""<style>/* NOMAD_ACCOUNT_GATE_V15 */
+#nomadAuthGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#33204d,#070610 85%);color:white;font:15px sans-serif;padding:20px}
+#nomadAuthGate .auth-card{width:min(400px,100%);border:2px solid #b88bfa;border-radius:12px;background:#171225;padding:22px;box-shadow:0 0 65px #6e38b955}
+#nomadAuthGate input{display:block;width:100%;padding:12px;margin:9px 0;background:#29213d;color:white;border:1px solid #756296;border-radius:5px}
+#nomadAuthGate button{padding:12px 15px;background:#6c40aa;color:white;border-radius:5px;margin:4px}
+#nomadAuthGate [data-error]{min-height:24px;color:#ffb2b2}
+</style>
+<script>/* NOMAD_ACCOUNT_GATE_V15 */
+(function(){
+'use strict';
+var gate=document.createElement('div');gate.id='nomadAuthGate';
+gate.innerHTML='<div class="auth-card"><h2>Dungeon Lava · บัญชีผู้เล่น</h2><p>เข้าสู่ระบบหรือสมัครบัญชีใหม่ก่อนเข้าเกม</p><input data-server placeholder="https://your-server.onrender.com" aria-label="ที่อยู่เซิร์ฟเวอร์"><input data-user placeholder="ชื่อผู้ใช้ (ภาษาอังกฤษ 3–20 ตัว)" maxlength="20" autocomplete="username"><input data-pass type="password" placeholder="รหัสผ่านอย่างน้อย 8 ตัว" autocomplete="current-password"><p data-error></p><button data-login>เข้าสู่ระบบ</button><button data-register>สร้างบัญชี</button></div>';
+document.body.appendChild(gate);
+var server=gate.querySelector('[data-server]'),user=gate.querySelector('[data-user]'),pass=gate.querySelector('[data-pass]'),error=gate.querySelector('[data-error]');
+var query=new URLSearchParams(location.search),saved='';
+try{saved=localStorage.getItem('nomadOnlineWss')||''}catch(e){}
+var supplied=query.get('server');
+server.value=(supplied||saved).replace(/^wss:/i,'https:').replace(/^ws:/i,'http:');
+function url(){var v=server.value.trim().replace(/\/+$/,'');if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v))throw Error('กรุณาระบุ HTTPS URL ของเซิร์ฟเวอร์ Render');return v}
+function reveal(){gate.remove();var online=document.querySelector('#nomadOnlinePanel [data-url]');if(online)online.value=server.value.replace(/^https:/,'wss:');}
+async function request(endpoint,body){
+ var base=url(),response=await fetch(base+endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),data=await response.json();
+ if(!response.ok)throw Error(data.error||'ไม่สามารถเข้าสู่ระบบได้');
+ localStorage.setItem('nomadAuthToken',data.token);localStorage.setItem('nomadOnlineWss',base.replace(/^https:/,'wss:'));
+ reveal();
+ var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click();
+}
+async function act(kind){error.textContent='กำลังตรวจสอบ…';try{await request('/auth/'+kind,{username:user.value.trim(),password:pass.value})}catch(e){error.textContent=e.message}}
+gate.querySelector('[data-login]').onclick=function(){act('login')};
+gate.querySelector('[data-register]').onclick=function(){act('register')};
+(async function(){
+ try{var token=localStorage.getItem('nomadAuthToken');if(!token||!server.value)return;var res=await fetch(url()+'/auth/me',{headers:{authorization:'Bearer '+token}});if(res.ok){reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()}}catch(e){}
+})();
+})();
+</script>"""
+    s=s.replace("</body>",auth_js+"\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added mandatory login and registration screen")
+else:print("Account gate already applied")
