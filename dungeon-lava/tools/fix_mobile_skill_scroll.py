@@ -927,3 +927,48 @@ if tidy_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Applied mobile UI cleanup and removed duplicate status ornament")
 else:print("Layout cleanup already applied")
+
+# V24: screenshot-driven mobile layout and one-tap room chat.
+layout_tag="NOMAD_MOBILE_CHAT_LAYOUT_V24"
+if layout_tag not in s:
+    layout=r"""<style>/* NOMAD_MOBILE_CHAT_LAYOUT_V24 */
+@media(max-width:699px){
+ #hudL{top:calc(8px + env(safe-area-inset-top))!important;left:8px!important;width:min(48vw,250px)!important;max-width:48vw!important}
+ #hudL #quest{max-width:100%!important;box-sizing:border-box!important}
+ #hudR{top:calc(58px + env(safe-area-inset-top))!important;right:8px!important;width:auto!important;max-width:34vw!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:5px!important}
+ #hudR .chip{font-size:11px!important;padding:5px 7px!important;min-height:0!important}
+ #nomadQuickBtn{top:calc(8px + env(safe-area-inset-top))!important;right:8px!important;padding:8px 10px!important;min-height:38px!important}
+ #nomadQuickMenu{top:calc(54px + env(safe-area-inset-top))!important;right:8px!important}
+ #nomadChatEntry{position:absolute!important;z-index:47!important;left:50%!important;bottom:calc(148px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;min-height:42px!important;padding:7px 13px!important;border:1px solid #c9a46b!important;border-radius:24px!important;background:#1c2039ed!important;color:#fff3dc!important;font:bold 12px sans-serif!important;white-space:nowrap!important;box-shadow:0 3px 12px #0009!important}
+ #nomadChatPanel{position:absolute!important;z-index:70!important;left:8px!important;right:8px!important;bottom:calc(145px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;max-height:min(48dvh,340px)!important;box-sizing:border-box!important}
+ #nomadChatPanel input{font-size:16px!important}
+ #nomadChatPanel form button{min-width:52px!important}
+ #nomadOnlinePanel{z-index:72!important;max-height:60dvh!important}
+ #nomadMapBtn{max-width:120px!important}
+ #tabs{z-index:30!important}
+ #nomadQuickMenu{z-index:75!important}
+}
+</style>
+<script>/* NOMAD_MOBILE_CHAT_LAYOUT_V24 */
+(function(){
+ function init(){
+  var view=document.getElementById('view'),chat=document.getElementById('nomadChatPanel');
+  if(!view||!chat||document.getElementById('nomadChatEntry'))return;
+  var entry=document.createElement('button');entry.type='button';entry.id='nomadChatEntry';
+  entry.textContent='💬 ห้องแชท';entry.setAttribute('aria-label','เปิดห้องแชทผู้เล่น');entry.setAttribute('aria-expanded','false');
+  view.appendChild(entry);
+  function show(open){chat.style.display=open?'block':'none';entry.setAttribute('aria-expanded',String(open));if(open){var log=document.getElementById('nomadChatLog');if(log)log.scrollTop=log.scrollHeight}}
+  entry.addEventListener('click',function(){show(chat.style.display==='none')});
+  var original=document.getElementById('nomadChatBtn');if(original)original.addEventListener('click',function(){entry.setAttribute('aria-expanded',String(chat.style.display!=='none'))});
+  var close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','ปิดห้องแชท');close.style.cssText='float:right;background:#30364b;color:#fff;border:1px solid #84765e;border-radius:6px;padding:5px 10px;min-height:30px';
+  close.onclick=function(){show(false)};
+  chat.insertBefore(close,chat.firstChild);
+  var log=document.getElementById('nomadChatLog');if(log)log.setAttribute('role','log');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>"""
+    s=s.replace("</body>",layout+"\n<!-- NOMAD_MOBILE_CHAT_LAYOUT_V24 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added accessible room-chat entry and cleaned mobile HUD positions")
+else:print("Mobile chat layout already applied")
