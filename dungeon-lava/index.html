@@ -1806,6 +1806,20 @@ function anim(dt,time){
     if(u.hitT>0){u.hitT-=dt;st.hit=Math.max(0,u.hitT/.18);}if(u.spin>0)u.spin=Math.max(0,u.spin-dt/.6);u.walk*=.92;
     const sn=u.side==='h'&&S.side&&S.side.sinp?.16+Math.sin(time*3)*.05:0,p2=u.phase2?.18+Math.sin(time*6)*.08:0;v.mat.emissive.setRGB(st.hit*.7+(u.shield>0?.05:0)+sn+p2,u.shield>0?.18:0,(u.shield>0?.22:0)+sn*.5);}
    else{u.deadT+=dt;st.dead=u.deadT;v.mat.emissive.setRGB(0,0,0);}
+   /* NOMAD EQUIPPED WEAPON VISUAL 2026-12-18 */
+   if(u.side==='h'&&v.J&&v.J.weapon){
+    const upgrade=(S.heroes&&S.heroes[u.i]&&S.heroes[u.i].gear)||0;
+    if(!v.weaponLight){
+     const glow=new THREE.PointLight(0xffca64,0,1.65,2);
+     glow.position.set(0,0.06,0.13);
+     v.J.weapon.add(glow);
+     v.weaponLight=glow;
+    }
+    const tier=Math.max(0,Math.min(20,upgrade));
+    v.weaponLight.color.setHex(tier>=15?0xc66aff:tier>=10?0x55ddff:tier>=5?0xffb84a:0xffdca0);
+    v.weaponLight.intensity=tier>=5?Math.min(1.05,.18+tier*.038):0;
+    v.weaponLight.distance=tier>=10?1.9:1.3;
+   }
    RIG.pose(v,st);v.t.position.y=(u.side==='e'&&!u.alive&&u.deadT>.8)?-(u.deadT-.8)*3:0;continue;}
   if(u.vm){const v=u.vm;let dr=u.face-r.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r.rotation.y+=dr*Math.min(1,dt*12);
    if(u.alive){const wk=Math.sin(u.walk*1.3);v.legL.rotation.x=wk*.7;v.legR.rotation.x=-wk*.7;v.t.position.y=Math.abs(wk)*.07+Math.sin(time*3+u.ph)*.01+(u.kind==='wraith'?.35+Math.sin(time*2+u.ph)*.15:0);if(u.side==='e'&&!HIDS.includes(u.kind)){v.g.scale.y=1+Math.sin(time*4+u.ph)*.025;}
