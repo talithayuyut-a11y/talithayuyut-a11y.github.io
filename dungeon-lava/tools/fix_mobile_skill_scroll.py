@@ -550,3 +550,43 @@ if autoconnect_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added persistent server configuration and auto-connect")
 else:print("Online auto-connect already applied")
+
+# Room chat V14: safe text-only chat with mobile-friendly overlay.
+chat_tag="NOMAD_ONLINE_CHAT_V14"
+if chat_tag not in s:
+    anchor="   else if(m.type==='move'){var p=peers.get(m.id);if(p){p.x=m.x;p.z=m.z;p.rot=m.rot}}"
+    replacement="""   else if(m.type==='chat'){appendChat(m.name,m.message)}
+   else if(m.type==='move'){var p=peers.get(m.id);if(p){p.x=m.x;p.z=m.z;p.rot=m.rot}}"""
+    if s.count(anchor)!=1:raise SystemExit("Chat message anchor not found")
+    s=s.replace(anchor,replacement,1)
+    anchor2=" function init(){\n  if(document.getElementById('nomadOnlineBtn'))return;"
+    replacement2=""" function appendChat(name,message){
+  var log=document.getElementById('nomadChatLog');if(!log)return;
+  var line=document.createElement('div');line.style.cssText='padding:4px 2px;border-bottom:1px solid #ffffff19;overflow-wrap:anywhere';
+  var who=document.createElement('b');who.textContent=(name||'Player')+': ';who.style.color='#7de5ff';
+  var msg=document.createElement('span');msg.textContent=String(message||'').slice(0,180);
+  line.append(who,msg);log.appendChild(line);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
+ }
+ function init(){
+  if(document.getElementById('nomadOnlineBtn'))return;"""
+    if s.count(anchor2)!=1:raise SystemExit("Chat init anchor not found")
+    s=s.replace(anchor2,replacement2,1)
+    anchor3="  view.appendChild(ui);\n  btn.onclick=function(){ui.style.display='block'};"
+    replacement3="""  view.appendChild(ui);
+  var chat=document.createElement('section');chat.id='nomadChatPanel';
+  chat.style.cssText='display:none;position:absolute;z-index:29;left:8px;bottom:calc(88px + env(safe-area-inset-bottom));width:min(330px,calc(100% - 16px));background:#111b2bea;border:1px solid #6ecbe5;border-radius:9px;padding:9px;color:#fff;font:13px sans-serif';
+  var log=document.createElement('div');log.id='nomadChatLog';log.style.cssText='height:150px;overflow-y:auto;margin-bottom:7px';
+  var form=document.createElement('form');form.style.cssText='display:flex;gap:5px';
+  var input=document.createElement('input');input.placeholder='พิมพ์ข้อความถึงผู้เล่นในห้อง';input.maxLength=180;input.style.cssText='flex:1;min-width:0;background:#252d40;color:white;padding:9px;border:1px solid #678';
+  var send=document.createElement('button');send.type='submit';send.textContent='ส่ง';send.style.cssText='background:#246c79;color:white;padding:8px 12px';
+  form.append(input,send);chat.append(log,form);view.appendChild(chat);
+  var chatBtn=document.createElement('button');chatBtn.textContent='CHAT';chatBtn.id='nomadChatBtn';chatBtn.style.cssText='position:absolute;z-index:8;right:8px;top:calc(400px + env(safe-area-inset-top));background:#182b3a;color:#a5f2ff;border:2px solid #6ecbe5;padding:8px;border-radius:6px;font:bold 12px sans-serif;min-height:40px';view.appendChild(chatBtn);
+  chatBtn.onclick=function(){chat.style.display=chat.style.display==='none'?'block':'none'};
+  form.onsubmit=function(e){e.preventDefault();var message=input.value.trim();if(!message)return;if(!socket||socket.readyState!==1||!me){appendChat('ระบบ','ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์');return}socket.send(JSON.stringify({type:'chat',message:message.slice(0,180)}));appendChat('ฉัน',message);input.value=''};
+  btn.onclick=function(){ui.style.display='block'};"""
+    if s.count(anchor3)!=1:raise SystemExit("Chat panel anchor not found")
+    s=s.replace(anchor3,replacement3,1)
+    s=s.replace("</body>","<!-- NOMAD_ONLINE_CHAT_V14 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added text-only room chat UI")
+else:print("Online chat already applied")
