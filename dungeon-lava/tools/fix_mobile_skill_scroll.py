@@ -512,3 +512,15 @@ if multiplayer_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Installed optional online lobby and real-time 3D presence client")
 else:print("Multiplayer already applied")
+
+# Trial V12: preselect the single test room, without hardcoding an unverified server address.
+trial_tag="NOMAD_ONLINE_TRIAL_V12"
+if trial_tag not in s:
+    old='data-room value="PUBLIC"'
+    new='data-room value="TEST01"'
+    if old not in s:raise SystemExit("Online room input not found")
+    s=s.replace(old,new,1)
+    s=s.replace("</body>","<!-- NOMAD_ONLINE_TRIAL_V12 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Configured default trial room TEST01")
+else:print("Trial room already configured")
