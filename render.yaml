@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: dungeon-lava-online
+    runtime: node
+    plan: free
+    rootDir: dungeon-lava/multiplayer
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
