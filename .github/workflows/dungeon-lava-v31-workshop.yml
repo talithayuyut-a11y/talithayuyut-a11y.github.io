@@ -1,0 +1,26 @@
+name: V31 Character Workshop Syntax
+on:
+  push:
+    branches: [feature/dungeon-lava-v31-character-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check HTML and embedded JS syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('dungeon-lava/character-workshop-v31.html').read_text()
+          assert s.count('<script>')==1 and s.count('</script>')==2
+          assert 'const data=[' in s and 'build(0)' in s
+          Path('/tmp/v31-inline.js').write_text(s.split('<script>')[1].split('</script>')[0])
+          print('HTML and JS extraction passed')
+          PY
+          node --check /tmp/v31-inline.js

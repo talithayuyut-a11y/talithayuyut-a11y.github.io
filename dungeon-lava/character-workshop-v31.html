@@ -1,0 +1,61 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dungeon Lava V31 | Character Workshop</title><style>*{box-sizing:border-box}body{margin:0;background:#0c0914;color:#fff;font:14px system-ui}header{padding:12px 16px;background:#1a1023;border-bottom:1px solid #5e3542}h1{font-size:20px;margin:0;color:#ffb34d}p{margin:4px 0;color:#b9adc5}.wrap{display:grid;grid-template-columns:220px 1fr;height:calc(100dvh - 72px)}aside{overflow:auto;background:#16101f;padding:8px}button{background:#281b37;color:white;border:1px solid #514064;border-radius:7px;padding:10px;text-align:left;cursor:pointer}button.active{border-color:#ffb34d;background:#4a2833}aside button{display:block;width:100%;margin:3px 0}main{position:relative;min-width:0}canvas{display:block}#hud{position:absolute;left:12px;top:12px;background:#150e1bcc;padding:10px;border-radius:8px;pointer-events:none}#views{position:absolute;bottom:12px;left:12px;display:flex;gap:5px}#views button{padding:8px}#note{position:absolute;bottom:12px;right:12px;color:#ddd;font-size:11px;background:#111a;padding:8px;max-width:230px}@media(max-width:650px){.wrap{grid-template-columns:115px 1fr}aside button{font-size:11px;padding:8px}#note{display:none}h1{font-size:17px}}</style></head><body><header><h1>DUNGEON LAVA · V31 CHARACTER WORKSHOP</h1><p>ต้นแบบโมเดล 3D แยกเอกลักษณ์ 18 อาชีพ · หมุนตรวจหน้า/ข้าง/หลัง · ยังไม่ใช่โมเดล Final</p></header><div class="wrap"><aside id="roster"></aside><main id="stage"><div id="hud"></div><div id="views"><button data-a="0">หน้า</button><button data-a="1.5708">ข้าง</button><button data-a="3.14159">หลัง</button><button id="spin">หมุน</button></div><div id="note">โมเดล Procedural Prototype สำหรับตรวจรูปทรงก่อนปั้นรายละเอียดให้ตรงภาพ Master Reference</div></main></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const data=[
+['Knight','นักดาบ','N',0x9b392f,0xa6a8b9,'sword','cape'],
+['Paladin','อัศวิน','N',0xf3c443,0xddd9ed,'shield','crown'],
+['Archer','นักธนู','N',0x438b42,0x326d3a,'bow','hood'],
+['Mage','นักเวท','N',0x7b3bc0,0x56318e,'staff','hat'],
+['Priest','นักบวช','N',0xffd884,0xf6f1e2,'staff','hood'],
+['Rogue','โจร','N',0xd9dce8,0x2a2438,'daggers','scarf'],
+['Lancer','หอกล้า','R',0x268ae9,0x2244a0,'spear','plume'],
+['Berserker','นักรบเถื่อน','R',0xe83b2f,0x6b2b22,'axe','spikes'],
+['Gunner','นักยิงปืน','R',0xa36b31,0x5a4634,'gun','goggles'],
+['Alchemist','นักเล่นแร่','R',0xef80b9,0x7d337f,'potion','flower'],
+['Engineer','ช่างกล','R',0xdba23a,0x5e4d37,'hammer','goggles'],
+['Light Priest','นักบวชแห่งแสง','R',0x59b9ef,0xe6e8f6,'staff','halo'],
+['Dragon Knight','อัศวินมังกร','SR',0xd22d20,0x792012,'sword','horns'],
+['Ice Mage','จอมเวทน้ำแข็ง','SR',0x9ce8ff,0x3874c8,'staff','crystal'],
+['Shadow Assassin','นักฆ่าเงา','SR',0xe5e3f1,0x262033,'daggers','scarf'],
+['Archbishop','นักบวชศักดิ์สิทธิ์','SR',0xf8dc86,0xf4f0df,'staff','wings'],
+['Flame Lord','จ้าวมังกรเพลิง','SSR',0xf14916,0x6a1715,'sword','horns'],
+['Light Blade','เทพธิดาแห่งแสง','SSR',0xffe5a0,0xfaf3e2,'sword','wings']];
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x120d1b);scene.fog=new THREE.Fog(0x120d1b,10,22);
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(5,3.7,8);camera.lookAt(0,1.8,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;document.getElementById('stage').prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbac8ff,0x452116,1.5));const light=new THREE.DirectionalLight(0xffd3a1,2.2);light.position.set(4,9,5);light.castShadow=true;light.shadow.mapSize.set(1024,1024);scene.add(light);const rim=new THREE.PointLight(0xa040ff,3,12);rim.position.set(-4,4,-3);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.7,.25,64),new THREE.MeshStandardMaterial({color:0x2a2037,metalness:.5,roughness:.4}));floor.position.y=-.18;floor.receiveShadow=true;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.045,8,80),new THREE.MeshBasicMaterial({color:0xff8b30}));ring.rotation.x=Math.PI/2;ring.position.y=-.03;scene.add(ring);
+let actor=null,rot=0,auto=true,index=0;
+function mat(c,metal=0){return new THREE.MeshStandardMaterial({color:c,roughness:metal?.32:.75,metalness:metal?.7:.05})}
+function box(parent,w,h,d,x,y,z,c,metal=0){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,metal));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function cyl(parent,r1,r2,h,x,y,z,c){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,8),mat(c));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function build(i){if(actor)scene.remove(actor);const [name,thai,rar,hair,armor,weapon,access]=data[i];actor=new THREE.Group();scene.add(actor);let heavy=['Paladin','Berserker','Dragon Knight','Flame Lord'].includes(name),slim=['Archer','Rogue','Shadow Assassin','Mage'].includes(name),height=heavy?1.1:slim?.97:1,shoulder=heavy?.9:.68;
+box(actor,.62,.75,.38,0,.64,0,0x302b37);box(actor,.3,.7,.38,-.22,.65,0,0x37313d);box(actor,.3,.7,.38,.22,.65,0,0x37313d);
+box(actor,.77*height,.9,.43,0,1.52,0,armor,1);box(actor,shoulder,.25,.55,0,1.95,0,0x393443,1);
+for(let s of [-1,1]){box(actor,.28,.82,.32,s*(shoulder/2+.14),1.42,0,armor,1);box(actor,.3,.28,.36,s*(shoulder/2+.14),1.02,0,0x6b5551,1);box(actor,.35,.25,.48,s*.21,.38,0,0x211c29);}
+box(actor,.84,.79,.73,0,2.43,0,0xf0b990);box(actor,.87,.27,.77,0,2.85,0,hair);for(let s of [-1,1])box(actor,.12,.16,.04,s*.22,2.48,.39,0x211c2a);
+box(actor,.2,.13,.07,0,2.17,.39,0x684a48);
+if(access==='hood'){box(actor,1.04,.22,.96,0,2.91,0,armor);box(actor,.17,.72,.8,-.48,2.5,0,armor);box(actor,.17,.72,.8,.48,2.5,0,armor)}
+if(access==='hat'){cyl(actor,.83,.3,.4,0,3.05,0,armor);cyl(actor,.46,.62,.55,0,3.42,0,armor)}
+if(access==='goggles'){box(actor,.8,.2,.18,0,2.8,.44,0x9ccce4,1);box(actor,.14,.24,.2,0,2.8,.5,0x392a2a)}
+if(access==='scarf'){box(actor,.95,.24,.65,0,2.07,0,0xb11f38);box(actor,.26,.85,.13,.45,1.72,-.29,0xb11f38)}
+if(access==='crown'||access==='horns'){for(let s of [-1,1]){let h=box(actor,.2,.48,.23,s*.35,3.08,0,access==='horns'?0xe86b22:0xffcc42,1);h.rotation.z=s*.35}}
+if(access==='plume'){box(actor,.22,.52,.45,0,3.14,-.15,hair)}
+if(access==='spikes'){for(let s of [-1,1]){let h=box(actor,.28,.4,.27,s*.7,2.17,0,0x9e9eaa,1);h.rotation.z=s*.55}}
+if(access==='flower'){for(let a=0;a<5;a++){let x=Math.cos(a*6.28/5)*.18;let y=Math.sin(a*6.28/5)*.18;box(actor,.18,.18,.12,.4+x,2.9+y,.15,0xffa0cb)}}
+if(access==='crystal'){for(let s of [-1,1]){let h=box(actor,.23,.62,.26,s*.36,3.18,0,0x80e8ff);h.rotation.z=s*.35}}
+if(access==='halo'){let h=new THREE.Mesh(new THREE.TorusGeometry(.57,.045,8,36),new THREE.MeshBasicMaterial({color:0xffd54d}));h.position.y=3.32;h.rotation.x=.35;actor.add(h)}
+if(access==='wings'){for(let s of [-1,1]){let wing=box(actor,.85,1.25,.16,s*.95,1.85,-.34,0xffe3a3);wing.rotation.z=-s*.43;}}
+if(access==='cape'||access==='scarf'||access==='horns'){let cape=box(actor,1.08,1.55,.12,0,1.28,-.38,name==='Knight'?0xb51c28:0x6d2033);cape.rotation.x=-.14}
+const hand=weapon==='bow'?-1:1;
+if(weapon==='sword'||weapon==='daggers'||weapon==='spear'||weapon==='axe'){let w=weapon==='spear'?.12:.22;let h=weapon==='spear'?2.1:weapon==='axe'?1.35:weapon==='daggers'?.85:1.65;box(actor,.12,.65,.12,hand*.82,1.5,.24,0x684729);box(actor,w,h,.13,hand*.82,2.15,.24,weapon==='sword'?0xcddde7:weapon==='daggers'?0xb25cff:weapon==='axe'?0xaaa4ac:0x85b7ef,1);if(weapon==='axe')box(actor,.75,.5,.18,hand*.82,2.65,.24,0xb4b8bf,1);if(weapon==='sword')box(actor,.6,.12,.23,hand*.82,1.84,.24,0xffc64c,1);if(weapon==='daggers')box(actor,.2,.8,.12,-.82,1.85,.24,0xbb65ff,1)}
+if(weapon==='staff'){cyl(actor,.07,.07,2.5,.85,1.5,.25,0x75502e);let orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,1),new THREE.MeshStandardMaterial({color:rar==='SSR'?0xffd342:0x9a50ef,emissive:rar==='SSR'?0xffb500:0x6e17d4,emissiveIntensity:1.5}));orb.position.set(.85,2.88,.25);actor.add(orb)}
+if(weapon==='shield'){box(actor,.95,1.25,.18,-.86,1.45,.45,0x2366bd,1);box(actor,.19,.83,.22,-.86,1.45,.56,0xf9d54e,1);box(actor,.68,.2,.22,-.86,1.45,.56,0xf9d54e,1);box(actor,.18,1.25,.15,.88,1.6,.25,0xbac2c9,1)}
+if(weapon==='bow'){let bow=new THREE.Mesh(new THREE.TorusGeometry(.77,.065,8,32,Math.PI),mat(0x8a5b32));bow.position.set(-.85,1.6,.4);bow.rotation.z=Math.PI/2;actor.add(bow);box(actor,.025,1.55,.025,-.85,1.6,.4,0xddd8c0)}
+if(weapon==='gun'){box(actor,.78,.3,.32,.86,1.5,.35,0x858d99,1);box(actor,.4,.18,.25,1.3,1.5,.35,0x242631,1)}
+if(weapon==='hammer'){box(actor,.15,1.25,.15,.85,1.62,.3,0x71512b);box(actor,.85,.4,.45,.85,2.35,.3,0x8c969e,1)}
+if(weapon==='potion'){let p=cyl(actor,.23,.18,.43,.85,1.45,.45,0xd35cff);box(actor,.22,.14,.23,.85,1.73,.45,0xe4bf7d)}
+document.getElementById('hud').innerHTML='<b>'+String(i+1).padStart(2,'0')+' · '+thai+'</b><br>'+name+' · '+rar+'<br><small>3D Procedural / distinct silhouette</small>';document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',j===i));rot=0;actor.rotation.y=0}
+data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{auto=false;rot=+b.dataset.a});document.getElementById('spin').onclick=()=>auto=!auto;
+function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
+</script></body></html>
