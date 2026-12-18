@@ -24,6 +24,17 @@ async function register(username){const response=await fetch('http://127.0.0.1:'
  const chat=wait(a,'chat');b.send(JSON.stringify({type:'chat',message:'สวัสดี'}));assert.equal((await chat).message,'สวัสดี');
  const saved=await fetch('http://127.0.0.1:'+port+'/account/save',{method:'PUT',headers:{authorization:'Bearer '+tokenA,'content-type':'application/json'},body:JSON.stringify({level:3})});assert.equal(saved.status,200);
  const loaded=await fetch('http://127.0.0.1:'+port+'/account/save',{headers:{authorization:'Bearer '+tokenA}});assert.deepEqual((await loaded.json()).save,{level:3});
+ const endpoint='http://127.0.0.1:'+port;
+ const opts=await fetch(endpoint+'/account/save',{method:'OPTIONS'});
+ assert.match(opts.headers.get('access-control-allow-methods'),/PUT/);
+ const post=(path,body)=>fetch(endpoint+'/auth/'+path,{method:'POST',body:JSON.stringify(body)});
+ const {code}=await (await post('code',{username:'Mage',password:'test-pass-12345'})).json();
+ const input={username:'Mage',code,password:'test-new-password'};
+ assert.equal((await post('reset',input)).status,200);
+ assert.equal((await post('reset',input)).status,400);
+ assert.equal((await post('login',input)).status,200);
+ assert.equal((await fetch(endpoint+'/auth/me',{headers:{authorization:'Bearer '+tokenB}})).status,401);
  const left=wait(a,'left');b.close();await left;
  console.log('PASS: Unicode registration, token auth, join, movement, Thai chat, save/load, disconnect');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{for(const ws of pending)ws.terminate();server.kill();rmSync(dir,{recursive:true,force:true})});
+
