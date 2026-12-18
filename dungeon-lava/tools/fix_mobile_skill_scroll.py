@@ -15,3 +15,5 @@ if tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Patched mobile upgrade panel")
 else: print("Already patched")
+
+# Trigger automated guarded repair after workflow installation.
