@@ -270,3 +270,31 @@ if newline_tag not in s:
 else: print("Markup already normalized")
 
 # CI: validate dynamically created map IDs before committing generated HTML.
+
+# Mobile interaction and map usability: all seven tabs fit without wrapping,
+# map focus stays usable on iPhone and overlays don't obscure the HUD.
+mobile_tag="NOMAD_MOBILE_SEVEN_TAB_V6"
+if mobile_tag not in s:
+    css=r"""<style>/* NOMAD_MOBILE_SEVEN_TAB_V6 */
+@media(max-width:699px){
+ #tabs{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important;overflow:visible!important;padding-bottom:env(safe-area-inset-bottom)!important}
+ #tabs button{min-width:0!important;max-width:100%!important;padding:5px 1px!important;min-height:55px!important;font-size:clamp(8px,2.35vw,11px)!important;letter-spacing:-.25px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #tabs button img{width:clamp(19px,6vw,27px)!important;height:clamp(19px,6vw,27px)!important}
+ #strip{bottom:calc(67px + env(safe-area-inset-bottom))!important}
+ #hudB{bottom:calc(146px + env(safe-area-inset-bottom))!important}
+ #joy{bottom:calc(153px + env(safe-area-inset-bottom))!important}
+ #nomadMap{position:fixed!important;inset:0!important;z-index:100!important;overscroll-behavior:contain}
+ #nomadMap .nm-head{padding-top:calc(10px + env(safe-area-inset-top))!important}
+ #nomadMap .nm-world{margin:8px!important;min-height:min(370px,48vh)!important}
+ #nomadMap .nm-node{min-height:52px!important;width:clamp(80px,25vw,116px)!important;padding:5px 2px!important}
+ #nomadMap .nm-node b{font-size:20px!important}
+ #nomadMap .nm-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #nomadMapBtn{min-height:40px!important;touch-action:manipulation}
+}
+@media(max-width:350px){#tabs button{font-size:8px!important}#tabs button img{width:19px!important;height:19px!important}#nomadMap .nm-node{width:78px!important}}
+@media(max-height:460px) and (orientation:landscape){#tabs button{min-height:40px!important}#strip{bottom:calc(44px + env(safe-area-inset-bottom))!important}#nomadMap .nm-world{min-height:220px!important}}
+</style>"""
+    s=s.replace("</body>",css+"\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Improved 7-tab iPhone navigation and world map accessibility")
+else: print("Seven-tab mobile UI already applied")
