@@ -780,3 +780,39 @@ if ui_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added streamlined mobile HUD and functional quick menu")
 else:print("Clean game UI already applied")
+
+# Server lock V20: hide server configuration after initial setup, and prevent routine changes.
+lock_tag="NOMAD_SERVER_LOCK_V20"
+if lock_tag not in s:
+    inject=r"""<script>/* NOMAD_SERVER_LOCK_V20 */
+(function(){
+ var PRIMARY_SERVER=''; // Set to the verified Render HTTPS origin at deployment.
+ function lockedServer(){
+  var configured=PRIMARY_SERVER;
+  if(!configured)try{configured=localStorage.getItem('nomadOnlineWss')||''}catch(e){}
+  return configured.replace(/^wss:/i,'https:').replace(/^ws:/i,'http:').replace(/\/+$/,'');
+ }
+ function apply(){
+  var gate=document.getElementById('nomadAuthGate');
+  if(gate){
+   var field=gate.querySelector('[data-server]'),v=lockedServer();
+   if(field&&v&&/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v)){
+    field.value=v;field.readOnly=true;field.hidden=true;
+    var note=document.getElementById('nomadServerLockedNote');
+    if(!note){note=document.createElement('p');note.id='nomadServerLockedNote';note.textContent='เซิร์ฟเวอร์หลัก: เชื่อมต่ออัตโนมัติ';field.after(note)}
+   }else if(field){field.placeholder='ตั้งค่า URL เซิร์ฟเวอร์ครั้งแรก';}
+  }
+  var online=document.getElementById('nomadOnlinePanel');
+  if(online){
+   var input=online.querySelector('[data-url]'),v=lockedServer();
+   if(input&&v){input.value=v.replace(/^https:/,'wss:');input.readOnly=true;input.hidden=true}
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+ var observer=new MutationObserver(apply);observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>"""
+    s=s.replace("</body>",inject+"\n<!-- NOMAD_SERVER_LOCK_V20 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Locked configured server fields and retained one-time setup fallback")
+else:print("Server lock already applied")
