@@ -159,6 +159,90 @@ build=function(i){
  document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',j===i));
  rot=0;actor.rotation.y=0;
 };
+
+/* V32 identity locks: explicit per-character visual details based on master reference sheets.
+   These procedural parts improve recognizability; they are not scanned production meshes. */
+const identityLocks={
+'Knight':{hair:0x6b3927,accent:0xf2c95c,detail:'spikyHair',cape:0xb5212e,blade:0xd8e3ed},
+'Paladin':{hair:0xf3c648,accent:0xffd450,detail:'goldTrim',shieldCross:true},
+'Archer':{hair:0xe8b849,accent:0x487f36,detail:'hoodTail',cape:0x427539},
+'Mage':{hair:0x7844a7,accent:0xffc84c,detail:'mageHat',orb:0xaa47ff},
+'Priest':{hair:0x765338,accent:0xffd765,detail:'crossStaff',robe:0xf9f5e8},
+'Rogue':{hair:0xe7e8f1,accent:0xd43b42,detail:'whiteSpikes',mask:0x9b1f36},
+'Lancer':{hair:0x259ff2,accent:0xe9edf9,detail:'bluePlume',cape:0x245ac2},
+'Berserker':{hair:0xe63e2d,accent:0xb76d35,detail:'redSpikes',cape:0xb52222},
+'Gunner':{hair:0x805128,accent:0xd8a85b,detail:'bronzeGoggles'},
+'Alchemist':{hair:0xe984bc,accent:0xf9ca67,detail:'pinkCurls',orb:0xd93edb},
+'Engineer':{hair:0x8c5629,accent:0xf39c2e,detail:'engineerGoggles'},
+'Light Priest':{hair:0x5fc9ed,accent:0xf9d87a,detail:'longBlueHair',orb:0x58dfff},
+'Dragon Knight':{hair:0x8b211a,accent:0xffc13d,detail:'dragonArmor',cape:0xa82c1a},
+'Ice Mage':{hair:0xa3eaff,accent:0x9feeff,detail:'iceCrown',orb:0x8eeaff},
+'Shadow Assassin':{hair:0xe9e8f2,accent:0x9c56ef,detail:'shadowMask',mask:0x241b31},
+'Flame Lord':{hair:0x571514,accent:0xff9c25,detail:'flameArmor',cape:0x7c1916},
+'Light Blade':{hair:0xffd66e,accent:0xffd86d,detail:'angelHalo',wings:0xfbf6e9},
+'Archbishop':{hair:0xf4cf7b,accent:0xffd05a,detail:'bishopCrown',wings:0xfff7e5},
+'King Aldrin':{hair:0xf4f0e7,accent:0xffc44d,detail:'kingBeard',cape:0xa32130},
+'Princess Elia':{hair:0xee83b4,accent:0xffd4b1,detail:'longPinkHair'},
+'Commander Garan':{hair:0x48342b,accent:0xb62c26,detail:'commander'},
+'Archmage Elmor':{hair:0xe9e6e6,accent:0x994dd7,detail:'wizardBeard'},
+'High Priestess Seraphine':{hair:0xffd778,accent:0xf8e5a3,detail:'longGoldHair'},
+'Guildmaster Rex':{hair:0x674633,accent:0xa0a3a6,detail:'brownBeard'},
+'Merchant Thomas':{hair:0x775335,accent:0xcda46b,detail:'merchantBag'},
+'Blacksmith Bruno':{hair:0xb65a2e,accent:0x9da3a7,detail:'smithBeard'},
+'Alchemist Lily':{hair:0xe78fbc,accent:0x78dfff,detail:'pinkCurls'},
+'Enchanter Veron':{hair:0x232332,accent:0x9adfff,detail:'enchanterCrystal'},
+'Gacha Mia':{hair:0xa15cda,accent:0xffc6e9,detail:'rabbitHat'},
+'Storage Billy':{hair:0x805635,accent:0xc8a36b,detail:'merchantBag'},
+'Quest Master':{hair:0xe3c66e,accent:0x72bb43,detail:'hoodTail'},
+'Arena Master':{hair:0xc7442b,accent:0xc68b47,detail:'redSpikes'},
+'Dungeon Guide':{hair:0x27163d,accent:0xff9a2c,detail:'facelessGuide'},
+'Raid Officer':{hair:0x565562,accent:0xadb1b8,detail:'ironHorns'},
+'Event Manager':{hair:0xe68cb9,accent:0xe2b7f7,detail:'mageHat'},
+'Teleporter':{hair:0xe8f3ff,accent:0x9bdcff,detail:'enchanterCrystal'}
+};
+const identityBuild=build;
+build=function(i){
+ identityBuild(i);
+ const name=data[i][0],cfg=identityLocks[name];
+ if(!cfg||!actor)return;
+ const gold=cfg.accent||0xf5d270;
+ const part=(w,h,d,x,y,z,c,metal)=>box(actor,w,h,d,x,y,z,c,metal?1:0);
+ const horn=(x,y,z,dir,c)=>{let p=part(.2,.58,.22,x,y,z,c,true);p.rotation.z=dir*.35};
+ const wing=(side,color)=>{for(let k=0;k<3;k++){let p=part(.44,1.15-k*.2,.13,side*(.72+k*.38),1.85+k*.16,-.45,color);p.rotation.z=-side*(.32+k*.14)}};
+ const hairSpike=(x,y,z,c,lean)=>{let p=part(.24,.36,.31,x,y,z,c);p.rotation.z=lean};
+ // Layered silhouette-specific hair, crowns, armor, and back pieces.
+ if(['spikyHair','whiteSpikes','redSpikes','shadowMask','bluePlume','flameArmor'].includes(cfg.detail))
+   for(let k=0;k<5;k++)hairSpike((k-2)*.18,3.02+(k%2)*.11,-.05,cfg.hair,(k-2)*-.13);
+ if(['pinkCurls','longPinkHair','longGoldHair','longBlueHair','angelHalo','bishopCrown'].includes(cfg.detail)){
+   for(let side of [-1,1]){part(.23,.86,.33,side*.47,2.38,-.15,cfg.hair);if(cfg.detail==='pinkCurls')for(let k=0;k<3;k++)part(.25,.22,.3,side*(.4+k*.04),2.67-k*.23,.02,cfg.hair)}
+ }
+ if(cfg.detail==='iceCrown')for(let k=-2;k<=2;k++){let p=part(.16,.4+(2-Math.abs(k))*.12,.17,k*.19,3.1,.03,0xa4f1ff,true);p.rotation.z=k*.15}
+ if(cfg.detail==='dragonArmor'||cfg.detail==='flameArmor'){for(let side of [-1,1]){horn(side*.35,3.13,0,side,gold);wing(side,cfg.detail==='flameArmor'?0x9b2c1b:0xc03426);part(.37,.36,.46,side*.55,2.01,.03,gold,true)}}
+ if(cfg.detail==='bishopCrown'){for(let k=-2;k<=2;k++)part(.15,.3+(2-Math.abs(k))*.12,.16,k*.18,3.18,.05,gold,true)}
+ if(cfg.detail==='angelHalo'){let h=new THREE.Mesh(new THREE.TorusGeometry(.51,.06,8,32),new THREE.MeshBasicMaterial({color:gold}));h.position.set(0,3.4,0);h.rotation.x=.18;actor.add(h)}
+ if(cfg.wings)for(let side of [-1,1])wing(side,cfg.wings);
+ if(['kingBeard','wizardBeard','brownBeard','smithBeard'].includes(cfg.detail)){
+   part(.54,.35,.26,0,2.09,.36,cfg.detail==='smithBeard'?0xb96d37:cfg.hair);
+   for(let side of [-1,1])part(.15,.24,.17,side*.28,2.18,.4,cfg.hair);
+ }
+ if(cfg.detail==='facelessGuide'){part(.72,.64,.11,0,2.43,.43,0x140e1a);for(let side of [-1,1])part(.12,.11,.06,side*.2,2.45,.5,0xffa132)}
+ if(cfg.detail==='rabbitHat')for(let side of [-1,1]){let p=part(.22,.72,.22,side*.34,3.25,-.08,0xc387e8);p.rotation.z=side*.16;part(.1,.45,.08,side*.34,3.3,.06,0xf7b3d8)}
+ if(cfg.detail==='merchantBag'){part(.55,.65,.36,-.65,1.05,-.28,0x8a5732);part(.15,.82,.18,-.4,1.65,.25,0xd4ac70)}
+ if(cfg.detail==='enchanterCrystal'){let p=new THREE.Mesh(new THREE.OctahedronGeometry(.32),new THREE.MeshStandardMaterial({color:gold,emissive:gold,emissiveIntensity:.7}));p.position.set(-.85,1.55,.45);actor.add(p)}
+ if(cfg.detail==='ironHorns')for(let side of [-1,1])horn(side*.43,3.1,0,side,0xa3a8b3);
+ if(cfg.detail==='commander')for(let side of [-1,1])part(.48,.28,.5,side*.53,2.04,0,0xb5302b,true);
+ if(cfg.detail==='goldTrim'||cfg.detail==='commander'||cfg.detail==='dragonArmor'||cfg.detail==='flameArmor'){
+   part(.66,.12,.48,0,1.83,.08,gold,true);part(.16,.55,.09,0,1.54,.27,gold,true);
+ }
+ if(cfg.detail==='engineerGoggles'||cfg.detail==='bronzeGoggles')for(let side of [-1,1])part(.3,.23,.13,side*.22,2.82,.47,0x7dd9ef,true);
+ if(cfg.detail==='crossStaff'){part(.55,.13,.15,.85,2.73,.3,gold,true);part(.13,.7,.15,.85,2.73,.3,gold,true)}
+ if(cfg.shieldCross){part(.17,.92,.08,-.86,1.45,.59,gold,true);part(.75,.17,.08,-.86,1.45,.59,gold,true)}
+ if(cfg.mask)part(.8,.28,.15,0,2.27,.44,cfg.mask);
+ if(cfg.cape){part(.98,1.15,.1,0,1.28,-.52,cfg.cape)}
+ if(cfg.blade)part(.24,1.35,.13,.82,2.22,.25,cfg.blade,true);
+ if(cfg.orb){let o=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),new THREE.MeshStandardMaterial({color:cfg.orb,emissive:cfg.orb,emissiveIntensity:1}));o.position.set(.85,2.91,.25);actor.add(o)}
+};
+
 data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{auto=false;rot=+b.dataset.a});document.getElementById('spin').onclick=()=>auto=!auto;
 function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
