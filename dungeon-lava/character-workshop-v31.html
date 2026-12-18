@@ -243,6 +243,75 @@ build=function(i){
  if(cfg.orb){let o=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),new THREE.MeshStandardMaterial({color:cfg.orb,emissive:cfg.orb,emissiveIntensity:1}));o.position.set(.85,2.91,.25);actor.add(o)}
 };
 
+
+/* V33 hero reference geometry pass: sculpt recognizable layered voxel silhouettes. */
+const refRarity=['SR','SR','N','N','N','N','R','R','R','R','R','R','SR','SR','SR','SSR','SSR','SSR'];
+for(let i=0;i<18;i++)data[i][2]=refRarity[i];
+const buildV32=build;
+build=function(i){
+ buildV32(i);
+ if(i>=18||!actor)return;
+ const name=data[i][0];
+ const c=(w,h,d,x,y,z,color,metal=false)=>box(actor,w,h,d,x,y,z,color,metal?1:0);
+ const rotated=(w,h,d,x,y,z,color,angle)=>{const p=c(w,h,d,x,y,z,color);p.rotation.z=angle;return p};
+ const eye=(x,color=0x171322)=>{c(.15,.25,.07,x,2.49,.45,color);c(.065,.07,.035,x-.035,2.57,.5,0xffffff)};
+ const metal=0xd9dce8,gold=0xf7bd40,skin=0xf5c29d;
+ // Distinct pixel eye language from the reference, rather than the previous horizontal bars.
+ c(.5,.32,.055,0,2.48,.435,skin);eye(-.22);eye(.22);
+ // Hair is a stacked jagged voxel mass, with front fringe locks and asymmetrical spikes.
+ const hair=identityLocks[name]?.hair||data[i][3];
+ if(!['Paladin','Priest','Mage','Archer','Dragon Knight','Flame Lord','Archbishop'].includes(name)){
+  for(let j=0;j<6;j++){
+   let x=(j-2.5)*.16,step=[.18,.27,.1,.31,.18,.12][j];
+   rotated(.19,.3+step,.33,x,2.85-step*.45,.33,hair,(j-2.5)*-.09);
+  }
+ }
+ // Raised boots, layered cuffs, waist buckles and fitted armor panels.
+ for(let side of [-1,1]){
+  c(.35,.29,.5,side*.23,.3,.08,name==='Light Blade'||name==='Archbishop'?0xfaf5e8:0x322636);
+  c(.28,.2,.46,side*.23,.68,.04,0x85838a,true);
+  c(.33,.28,.44,side*.54,1.92,.03,name==='Flame Lord'?0x9f2617:name==='Ice Mage'?0x8ad9ff:0x717586,true);
+  c(.3,.14,.38,side*.58,1.1,.08,gold,true);
+ }
+ c(.84,.17,.5,0,1.13,.04,0x35242d);c(.22,.23,.1,0,1.13,.32,gold,true);
+ // Tailored armor, weapons and headgear matching each individual hero silhouette.
+ if(name==='Knight'){
+  c(.78,.32,.48,0,1.88,.1,0xc2c5d0,true);
+  for(let side of [-1,1])rotated(.22,.34,.25,side*.4,2.96,.08,hair,-side*.45);
+  c(.31,.4,.2,.83,2.25,.34,0xe4e5ed,true);
+ }
+ if(name==='Paladin'){
+  for(let side of [-1,1]){c(.38,.38,.46,side*.5,2.04,0,0xd4d6df,true);c(.11,.38,.12,side*.5,2.04,.29,gold,true)}
+  c(.88,.23,.18,-.88,1.65,.57,0x2166d8,true);
+  c(.16,.8,.1,-.88,1.52,.6,gold,true);c(.62,.15,.1,-.88,1.52,.6,gold,true);
+ }
+ if(name==='Archer'){c(.9,.24,.84,0,2.9,0,0x358839);for(let side of [-1,1])rotated(.38,.24,.25,side*.43,2.83,.24,0x2c7134,side*.35);c(.34,.65,.2,-.44,1.56,-.36,0x6e4525)}
+ if(name==='Mage'){for(let side of [-1,1])rotated(.55,.18,.4,side*.54,3.07,0,0x7432bd,-side*.2);c(.5,.22,.5,0,3.29,0,0x9c48e0);c(.13,.12,.55,0,3.1,.2,gold)}
+ if(name==='Priest'){c(.9,.25,.75,0,2.91,0,0xf8f6ed);c(.15,.5,.12,0,1.56,.32,gold,true);c(.48,.14,.1,.83,2.65,.38,gold,true)}
+ if(name==='Rogue'){c(.88,.31,.13,0,2.28,.47,0xb52032);for(let side of [-1,1]){rotated(.24,.48,.2,side*.53,1.78,.35,0x332937,side*.4);rotated(.12,.65,.13,side*.85,2.2,.33,0xd9d9e2,side*.18)}}
+ if(name==='Lancer'){for(let side of [-1,1])rotated(.27,.38,.26,side*.38,3.05,.05,0x259eea,-side*.3);c(.15,1.8,.15,.83,2.08,.29,0x8aacc9,true);rotated(.4,.7,.16,.83,3.12,.29,0xdce9fa,.1)}
+ if(name==='Berserker'){for(let side of [-1,1])rotated(.34,.43,.25,side*.45,3.04,.02,0xe53827,-side*.45);c(.82,.3,.15,.85,2.63,.35,0x959ca6,true);c(.9,.2,.16,0,1.7,.3,0x9c3a22)}
+ if(name==='Gunner'){for(let side of [-1,1]){c(.31,.24,.17,side*.23,2.86,.44,0x6dd1fa,true);c(.39,.3,.13,side*.23,2.86,.33,0x9b612b,true)}c(.5,.2,.36,1.18,1.54,.4,0x92949e,true);c(.2,.42,.19,.74,1.27,.39,0x49392e)}
+ if(name==='Alchemist'){for(let j=0;j<8;j++){let t=j*Math.PI/4; c(.22,.22,.26,Math.cos(t)*.45,2.86+Math.sin(t)*.2,.1,0xe98ac3)}c(.28,.3,.24,.83,1.66,.45,0xec66d5);c(.14,.12,.17,.83,1.85,.45,0xf2c9f0)}
+ if(name==='Engineer'){for(let side of [-1,1]){c(.3,.22,.17,side*.22,2.86,.45,0x62cafa,true);c(.4,.32,.1,side*.22,2.86,.32,0xc37a30,true)}c(.8,.18,.18,.85,2.43,.35,0xb5b8c0,true);c(.15,.45,.2,.85,2.18,.35,0x999a9d,true)}
+ if(name==='Light Priest'){for(let side of [-1,1])c(.23,.95,.25,side*.43,2.3,-.12,0x4bbcf4);c(.68,.18,.3,0,2.97,.07,gold,true);c(.36,.38,.15,.83,2.86,.33,0x67dbff,true)}
+ if(name==='Dragon Knight'||name==='Flame Lord'){
+  for(let side of [-1,1]){rotated(.35,.5,.35,side*.44,3.14,.07,gold,-side*.35);c(.44,.43,.47,side*.59,2.02,.02,0xb62b20,true);c(.18,.2,.45,side*.59,2.04,.28,gold,true)}
+  c(.72,.3,.14,0,2.86,.41,0xb5281c,true);
+  if(name==='Flame Lord'){c(.78,.2,.19,.85,2.3,.36,0xffb32b,true);for(let j=0;j<4;j++)rotated(.3,.7,.12,.85+j*.08,2.8+j*.17,.2,0xff6b12,.3)}
+ }
+ if(name==='Ice Mage'){for(let j=-2;j<=2;j++){rotated(.22,.48+(.2-Math.abs(j)*.06),.2,j*.2,3.12,.03,0x8ee9ff,j*.16)}for(let side of [-1,1])c(.25,.72,.3,side*.44,2.45,-.08,0xa7eaff)}
+ if(name==='Shadow Assassin'){c(.87,.34,.12,0,2.3,.46,0x1c1724);for(let side of [-1,1])rotated(.18,.95,.13,side*.83,2.3,.3,0xb64aff,side*.3)}
+ if(name==='Light Blade'||name==='Archbishop'){
+  for(let side of [-1,1])for(let j=0;j<4;j++)rotated(.4,.85-j*.11,.12,side*(.65+j*.4),2.05+j*.1,-.48,0xf9f5e8,-side*(.25+j*.15));
+  c(.65,.25,.42,0,1.85,.18,gold,true);
+  if(name==='Light Blade'){for(let side of [-1,1])c(.24,.8,.25,side*.42,2.47,-.12,0xffd35f)}
+  else{for(let j=-2;j<=2;j++)c(.18,.38+(.3-Math.abs(j)*.09),.17,j*.19,3.23,.05,gold,true);c(.3,.34,.2,.83,2.84,.35,0xffd75a,true)}
+ }
+ // Per-hero visible label documents the exact reference class and rarity.
+ document.getElementById('hud').innerHTML='<b>'+String(i+1).padStart(2,'0')+' · '+data[i][1]+'</b><br>'+name+' · '+data[i][2]+'<br><small>V33 / master-sheet identity pass</small>';
+};
+
 data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{auto=false;rot=+b.dataset.a});document.getElementById('spin').onclick=()=>auto=!auto;
 function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
