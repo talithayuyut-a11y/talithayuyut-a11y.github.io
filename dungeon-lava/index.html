@@ -3819,5 +3819,40 @@ gate.querySelector('[data-register]').onclick=function(){act('register')};
 })();
 </script>
 <!-- NOMAD_UNICODE_KEYBOARD_V22 -->
+<style>/* NOMAD_LAYOUT_CLEANUP_V23 */
+#nomadMmoStatus{display:none!important}
+#nomadServerLockedNote{font-size:12px;opacity:.8;margin:5px 0}
+#nomadAuthGate .auth-card{max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box}
+#nomadAuthGate [data-server]{display:none!important}
+#nomadAuthGate input{box-sizing:border-box;font-size:16px;min-height:44px}
+#nomadAuthGate button{min-height:44px;cursor:pointer}
+#nomadQuickMenu{max-height:60dvh;overflow-y:auto;overscroll-behavior:contain}
+#nomadQuickMenu button{min-height:40px}
+#nomadChatPanel{max-height:65dvh;overflow:auto}
+@media(max-width:699px){
+ #tabs{display:flex!important;align-items:stretch!important;justify-content:space-around!important;gap:2px!important;overflow-x:auto!important;scrollbar-width:none!important;padding-inline:3px!important}
+ #tabs::-webkit-scrollbar{display:none}
+ #tabs button{flex:1 0 0!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.1!important}
+ #tabs button img{max-width:23px!important;max-height:23px!important}
+ #sheet{max-height:min(72dvh,640px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+ #nomadQuickMenu{max-width:min(92vw,340px)!important}
+ #hudL,#hudR{max-width:45vw!important}
+ #hudB{max-width:100vw!important;box-sizing:border-box!important}
+}
+</style>
+<script>/* NOMAD_LAYOUT_CLEANUP_V23 */
+(function(){
+ function tidy(){
+  var gate=document.getElementById('nomadAuthGate');
+  if(gate){
+   var field=gate.querySelector('[data-server]');if(field){field.value='https://dungeon-lava-online.onrender.com';field.hidden=true;field.readOnly=true}
+   var note=document.getElementById('nomadServerLockedNote');if(note)note.textContent='เซิร์ฟเวอร์ออนไลน์ · เชื่อมต่ออัตโนมัติ';
+  }
+  var status=document.getElementById('nomadMmoStatus');if(status)status.remove();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tidy);else tidy();
+})();
+</script>
+<!-- NOMAD_LAYOUT_CLEANUP_V23 -->
 </body>
 </html>
