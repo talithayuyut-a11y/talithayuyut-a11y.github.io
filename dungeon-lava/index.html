@@ -3354,7 +3354,7 @@ function init(){
  view.appendChild(panel);
  const close=()=>{panel.classList.remove('open');trigger.focus()};
  trigger.addEventListener('click',()=>{panel.classList.add('open');panel.querySelector('[data-close]').focus()});
- panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close){close();return}const tab=b.dataset.tab;if(tab){close();const target=document.querySelector('#tabs button[data-t="'+tab+'"]');if(target)target.click()}});
+ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close){close();return}const tab=b.dataset.tab;if(tab){close();const aliases={world:["world","map"],hero:["hero","heroes"],bag:["bag","inventory"],gacha:["gacha","summon"],quest:["quest","quests"]};const target=(aliases[tab]||[tab]).map(k=>document.querySelector('#tabs button[data-t="'+k+'"]')).find(Boolean);if(target)target.click();else{const names={world:"ผจญภัย",hero:"ฮีโร่",bag:"กระเป๋า",gacha:"กาชา",quest:"ภารกิจ"};const fallback=[...document.querySelectorAll("#tabs button")].find(x=>x.textContent.includes(names[tab]||"___"));if(fallback)fallback.click();}}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -3385,6 +3385,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 @keyframes nomadRuneSpin{from{transform:translate(-50%,-36%) rotate(0deg)}to{transform:translate(-50%,-36%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#summon37 .promise:before{animation:none}}
 @media(max-width:390px){#summon37 .promise{min-height:195px!important}#summon37 .promise:before{width:150px;height:150px}#summon37 .choices{gap:6px!important}#summon37 button[data-pull]{font-size:14px!important}#nomadMapBtn{top:calc(235px + env(safe-area-inset-top))!important}}
+</style>
+<style>/* NOMAD_NAV_COMPAT_V4 */
+#view.cine #nomadMapBtn,#view.cine #nomadMap{display:none!important}
+#nomadMap button:focus-visible,#nomadMapBtn:focus-visible{outline:3px solid #ffe18c;outline-offset:3px}
+#nomadMap .nm-node:active{transform:translate(-50%,-50%) scale(.96)}
+#nomadMap .nm-head{padding-top:calc(12px + env(safe-area-inset-top))}
+#nomadMap .nm-actions{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(max-height:540px) and (orientation:landscape){#nomadMap .nm-world{min-height:260px}#nomadMapBtn{top:calc(130px + env(safe-area-inset-top))!important}}
 </style>
 </body>
 </html>
