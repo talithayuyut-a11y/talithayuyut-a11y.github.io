@@ -3544,7 +3544,7 @@ function chooseClass(){
  const dialog=document.createElement('dialog');
  dialog.id='chooseClass';
  dialog.setAttribute('aria-labelledby','classTitle');
- dialog.innerHTML=`<h2 id="classTitle">เลือกฮีโร่คนแรก</h2><p>เริ่มผจญภัยคนเดียว · เพื่อนคนที่สองเข้าทีมที่ Lv.10</p>
+ dialog.innerHTML=`<h2 id="classTitle">เลือกฮีโร่คนแรก</h2><p>อาณาจักรลาวารออยู่ มาเริ่มผจญภัยกัน!</p>
  <section>${HEROES.slice(0,6).map((h,i)=>`<button data-class="${i}" style="--accent:${h.col}"><img alt="" src="${PORT[h.id]}"><b>${h.name}</b><small>${h.role}</small></button>`).join('')}</section>`;
  dialog.oncancel=e=>e.preventDefault();
  dialog.onclick=e=>{
