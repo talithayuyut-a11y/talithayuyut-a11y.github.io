@@ -81,7 +81,7 @@ function attachBackup(frame,session){
 }
 function play(session){
  window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
- const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
+ const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
 }
 window.lavaExit=()=>{tab.removeItem(key);local.removeItem(key);local.removeItem('lavaName');location.reload()};
 async function resume(token,username){
