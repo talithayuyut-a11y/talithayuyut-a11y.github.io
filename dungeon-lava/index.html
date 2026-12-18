@@ -1,4 +1,5 @@
 <!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dungeon Lava"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <title>Dungeon Lava · อาณาจักรลาวา</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-180.png"><meta name="theme-color" content="#191623">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100f16;color:#fff1da;font:14px/1.45 "Noto Sans Thai",system-ui,sans-serif;color-scheme:dark}main{width:min(100%,530px);min-height:100dvh;margin:auto;background:#14131b url(login39.jpg) center top/100% auto no-repeat;container-type:inline-size;padding-bottom:env(safe-area-inset-bottom)}h1{height:100cqw;margin:0;clip-path:inset(100%);overflow:hidden}
@@ -97,7 +98,7 @@ function attachBackup(frame,session){
 }
 function play(session){
  window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
- const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
+ const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
 }
 window.lavaExit=()=>{tab.removeItem(key);local.removeItem(key);local.removeItem('lavaName');location.reload()};
 async function resume(token,username){
