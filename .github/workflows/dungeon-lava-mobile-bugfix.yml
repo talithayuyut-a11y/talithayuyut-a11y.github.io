@@ -1,0 +1,35 @@
+name: Dungeon Lava mobile skill bugfix
+on:
+  push:
+    paths:
+      - dungeon-lava/tools/fix_mobile_skill_scroll.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Apply guarded patch
+        run: python3 dungeon-lava/tools/fix_mobile_skill_scroll.py
+      - name: Verify patch and commit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('dungeon-lava/index.html').read_text()
+          assert '/* NOMAD BUGFIX 2026-12-18 */' in s
+          assert 'overflow-anchor:none' in s
+          assert 'requestAnimationFrame(()=>{if(TAB' in s
+          print('Static patch checks passed')
+          PY
+          git diff --check
+          if ! git diff --quiet -- dungeon-lava/index.html; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dungeon-lava/index.html
+            git commit -m "fix(dungeon-lava): prevent skill upgrade panel jumping on iOS"
+            git push
+          fi
