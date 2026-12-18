@@ -1,6 +1,10 @@
 // Dungeon Lava multiplayer relay. Deploy as a persistent Node.js WebSocket service.
 const http=require('node:http');
 const auth=require('./auth');
+const fs=require('node:fs');
+const path=require('node:path');
+const SAVE_DIR=process.env.SAVE_DIR||path.join(__dirname,'player-saves');
+fs.mkdirSync(SAVE_DIR,{recursive:true});
 const WebSocket=require('ws');
 const PORT=Number(process.env.PORT||8080);
 const rooms=new Map();
@@ -14,6 +18,22 @@ const server=http.createServer((req,res)=>{
  if(req.method==='POST'&&['/auth/register','/auth/login'].includes(req.url)){
   let data='';req.on('data',chunk=>{data+=chunk;if(data.length>4096)req.destroy()});
   req.on('end',()=>{try{const body=JSON.parse(data);const result=req.url.endsWith('register')?auth.register(body.username,body.password):auth.login(body.username,body.password);reply(200,result)}catch(e){reply(400,{error:e.message})}});return;
+ }
+ if(req.url==='/account/save'&&['GET','PUT'].includes(req.method)){
+  const username=auth.verify((req.headers.authorization||'').replace(/^Bearer /,''));
+  if(!username)return reply(401,{error:'Unauthorized'});
+  const file=path.join(SAVE_DIR,username+'.json');
+  if(req.method==='GET'){
+   try{return reply(200,{save:JSON.parse(fs.readFileSync(file,'utf8'))})}catch(e){return reply(200,{save:null})}
+  }
+  let body='';req.on('data',c=>{body+=c;if(body.length>1000000)req.destroy()});
+  req.on('end',()=>{try{
+   if(body.length>1000000)throw Error('Save too large');
+   const data=JSON.parse(body);
+   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid save');
+   const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(data),{mode:0o600});fs.renameSync(tmp,file);
+   reply(200,{ok:true});
+  }catch(e){reply(400,{error:e.message})}});return;
  }
  if(req.method==='GET'&&req.url==='/auth/me'){const username=auth.verify((req.headers.authorization||'').replace(/^Bearer /,''));return username?reply(200,{username}):reply(401,{error:'Unauthorized'})}
  reply(404,{error:'Not found'});
