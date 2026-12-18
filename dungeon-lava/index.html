@@ -153,6 +153,27 @@ body{background:#0c0b12;color:var(--ink);font-family:"Chakra Petch","Noto Sans T
 #banner{color:#ffe0a1;text-shadow:0 3px #2c100a,0 0 20px #ff722a}
 @media(max-width:480px){#mini{width:88px;height:88px}#sheet header b{font-size:17px}#tabs button{font-size:10px;min-height:57px}#hudR{max-width:43%!important}}
 </style>
+<style>/* NOMAD HUD REFERENCE PASS V2 */
+#view{isolation:isolate}
+#hudL,#hudR,#hudB{z-index:3}
+#strip{z-index:4;pointer-events:auto}
+#strip button{transition:border-color .15s,box-shadow .15s;outline:1px solid #1b1114;outline-offset:2px}
+#strip button .hp{height:5px;border:1px solid #09070b;border-radius:3px;overflow:hidden}
+#strip button .hp i{background:linear-gradient(90deg,#a72425,#ff6255)}
+#strip button .hname{color:#ffe7b6;text-shadow:0 2px #000,0 0 4px #000}
+#mini{border-radius:3px;filter:saturate(.85) contrast(1.12)}
+#bossbar{max-width:calc(100vw - 150px);font-family:"Chakra Petch",sans-serif}
+#sheet .body{scrollbar-color:#a77750 #1d1922;scrollbar-width:thin}
+#sheet .body .seg{position:sticky;top:0;z-index:2;background:#231d29f5;padding:5px 0}
+#sheet .body .seg button{background:linear-gradient(#4a3942,#241f2b);border:1px solid #886b5b;border-radius:4px}
+#sheet .body .seg button.on{background:linear-gradient(#ad713f,#5b3330);border-color:#ffd38c}
+#shB .st{background:#16141dcc;border:1px solid #69525a;padding:6px;border-radius:4px}
+#shB .st b{color:#ffd17d}
+#shB .acts button{min-height:42px}
+#shB .skins button{overflow:hidden}
+#shB .skins button img{image-rendering:auto}
+@media(max-width:480px){#bossbar{max-width:calc(100vw - 125px)}#strip{gap:4px;padding-inline:5px}#strip button{width:min(15.5vw,58px)}#shB .hd{gap:8px}#shB .st{font-size:12px}#hudB .btn{padding:6px 8px}}
+</style>
 </head>
 <body>
 
