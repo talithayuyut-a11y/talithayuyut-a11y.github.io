@@ -1,0 +1,12 @@
+/* NOMAD Dungeon Lava V39 mobile final polish */
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#tabs button{min-width:0;min-height:60px;line-height:1.15;overflow-wrap:anywhere}
+#tabs button img{width:clamp(23px,7vw,30px);height:clamp(23px,7vw,30px)}
+#sheet{max-height:min(76dvh,760px);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#sheet .body{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+#sheet button,#sheet select,#sheet input{touch-action:manipulation}
+#sheet button:focus-visible,#tabs button:focus-visible{outline:3px solid #ffe0a0;outline-offset:-3px}
+#sheet img{max-width:100%}
+@media(max-width:380px){#tabs button{font-size:11px}#sheet header{padding:8px 10px}#sheet .body{padding:8px 10px 16px}.hd{grid-template-columns:105px minmax(0,1fr)}.st{gap:2px 6px;font-size:12px}}
+@media(max-height:620px){#sheet{max-height:69dvh}#tabs button{min-height:52px}#hudB{bottom:calc(120px + env(safe-area-inset-bottom))!important}}
+@media(prefers-reduced-motion:reduce){#strip button.ready{animation:none!important}}

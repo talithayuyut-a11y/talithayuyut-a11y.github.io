@@ -1,21 +1,27 @@
 {
- "name": "ดันเจี้ยนลาวา",
- "short_name": "ดันเจี้ยนลาวา",
- "start_url": "./",
- "display": "fullscreen",
- "orientation": "any",
- "background_color": "#120a24",
- "theme_color": "#120a24",
- "icons": [
-  {
-   "src": "icon.png",
-   "sizes": "512x512",
-   "type": "image/png"
-  },
-  {
-   "src": "icon-180.png",
-   "sizes": "180x180",
-   "type": "image/png"
-  }
- ]
+  "name": "ดันเจี้ยนลาวา",
+  "short_name": "ดันเจี้ยนลาวา",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#100f16",
+  "theme_color": "#191623",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "description": "Dungeon Lava — dark fantasy voxel RPG",
+  "id": "./",
+  "scope": "./",
+  "lang": "th"
 }
