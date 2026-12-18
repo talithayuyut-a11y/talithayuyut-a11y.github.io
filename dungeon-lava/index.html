@@ -3328,5 +3328,37 @@ requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<style>/* NOMAD_WORLD_MAP_UI_V1 */
+#nomadMapBtn{position:absolute;right:10px;top:calc(310px + env(safe-area-inset-top));z-index:5;background:linear-gradient(#66432f,#30212a);border:2px solid #e5ad6b;border-radius:6px;color:#ffe8b5;padding:6px 10px;font:700 12px "Chakra Petch",sans-serif;box-shadow:0 3px 8px #0009}
+#nomadMap{position:absolute;inset:0;z-index:12;background:linear-gradient(#19151deF,#120f18f9);display:none;overflow:auto;color:#fff1d4;font-family:"Chakra Petch",sans-serif}
+#nomadMap.open{display:block}
+#nomadMap .nm-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(#42303a,#1e1a24);border-bottom:3px solid #c48b4f}
+#nomadMap .nm-head strong{color:#ffd384;font-size:18px}
+#nomadMap button{color:#ffe7bb;border:2px solid #ad7c51;border-radius:5px;background:linear-gradient(#674137,#30232b);padding:9px 12px;font:700 13px "Chakra Petch",sans-serif;min-height:42px}
+#nomadMap .nm-world{position:relative;min-height:390px;margin:12px;border:3px solid #79583f;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,#c35c2e80,transparent 45%),radial-gradient(ellipse at 20% 85%,#3c816c77,transparent 48%),repeating-linear-gradient(130deg,#30222a,#30222a 20px,#382a30 21px,#382a30 42px);box-shadow:inset 0 0 55px #000b}
+#nomadMap .nm-river{position:absolute;inset:0;background:linear-gradient(145deg,transparent 20%,#f15b18 23%,#ffab35 24%,#d83c0e 26%,transparent 29%,transparent 53%,#ff8127 55%,#e34213 57%,transparent 60%);opacity:.65;pointer-events:none}
+#nomadMap .nm-node{position:absolute;transform:translate(-50%,-50%);width:126px;max-width:34%;padding:8px 5px;text-align:center;box-shadow:0 4px 0 #120b0b,0 0 20px #f65d2a55}
+#nomadMap .nm-node b{display:block;font-size:25px;line-height:1.3}#nomadMap .nm-node small{display:block;font-size:11px}
+#nomadMap .nm-node:nth-of-type(2){left:20%;top:75%}#nomadMap .nm-node:nth-of-type(3){left:40%;top:47%}#nomadMap .nm-node:nth-of-type(4){left:73%;top:24%}#nomadMap .nm-node:nth-of-type(5){left:77%;top:76%}
+#nomadMap .nm-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 18px}#nomadMap .nm-actions button{padding:8px 3px;font-size:12px}
+#nomadMap .nm-note{font-size:12px;color:#d8b9a2;padding:0 14px 12px}
+@media(max-width:480px){#nomadMapBtn{top:calc(300px + env(safe-area-inset-top));right:7px}#nomadMap .nm-world{min-height:350px}#nomadMap .nm-node{font-size:11px}}
+</style>
+<script>
+(function(){
+function init(){
+ const view=document.getElementById('view');if(!view||document.getElementById('nomadMapBtn'))return;
+ const trigger=document.createElement('button');trigger.id='nomadMapBtn';trigger.textContent='🗺 แผนที่โลก';trigger.setAttribute('aria-label','เปิดแผนที่โลก');view.appendChild(trigger);
+ const panel=document.createElement('section');panel.id='nomadMap';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','แผนที่โลกและดันเจี้ยน');
+ panel.innerHTML='<div class="nm-head"><strong>แผนที่โลก & ดันเจี้ยน</strong><button data-close="1">✕ ปิด</button></div><div class="nm-world"><div class="nm-river"></div><button class="nm-node" data-tab="world" style="left:20%;top:75%"><b>🌲</b>ป่าคำสาป<small>สำรวจโลก</small></button><button class="nm-node" data-tab="quest" style="left:40%;top:47%"><b>⛏</b>ถ้ำลาวา<small>ภารกิจ</small></button><button class="nm-node" data-tab="world" style="left:73%;top:24%"><b>🏰</b>ปราสาทปีศาจ<small>สำรวจและต่อสู้</small></button><button class="nm-node" data-tab="gacha" style="left:77%;top:76%"><b>✦</b>หออัญเชิญ<small>วิญญาณและรูน</small></button></div><div class="nm-actions"><button data-tab="hero">⚔ จัดทีม</button><button data-tab="gacha">✦ อัญเชิญ</button><button data-tab="bag">▣ อุปกรณ์</button></div><p class="nm-note">เลือกสถานที่เพื่อเปิดระบบที่เกี่ยวข้อง · การเดินทางในโลกใช้ระบบสำรวจเดิม</p>';
+ view.appendChild(panel);
+ const close=()=>{panel.classList.remove('open');trigger.focus()};
+ trigger.addEventListener('click',()=>{panel.classList.add('open');panel.querySelector('[data-close]').focus()});
+ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close){close();return}const tab=b.dataset.tab;if(tab){close();const target=document.querySelector('#tabs button[data-t="'+tab+'"]');if(target)target.click()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
