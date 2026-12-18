@@ -1,4 +1,29 @@
-const C='lava-v28';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']).catch(()=>{})));});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return r;}).catch(()=>caches.match(e.request)));});
+const C='lava-v29';
+const HOME='./index.html';
+self.addEventListener('install',e=>{
+  self.skipWaiting();
+  e.waitUntil(caches.open(C).then(c=>c.addAll(['./',HOME,'icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']).catch(()=>{})));
+});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith('lava-')&&k!==C).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const url=new URL(e.request.url);
+  if(url.origin!==self.location.origin&&url.href!=='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')return;
+  e.respondWith((async()=>{
+    const c=await caches.open(C);
+    try{
+      const r=await fetch(e.request);
+      if(r.ok||r.type==='opaque')await c.put(e.request,r.clone());
+      return r;
+    }catch(err){
+      const cached=await c.match(e.request);
+      if(cached)return cached;
+      if(e.request.mode==='navigate')return (await c.match(HOME))||(await c.match('./'))||Response.error();
+      return Response.error();
+    }
+  })());
+});
