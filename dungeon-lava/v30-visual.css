@@ -1,21 +1,29 @@
-/* Dungeon Lava V30 — non-destructive premium UI surface pass.
+﻿/* Dungeon Lava V30 — Dark Fantasy UI surface pass (Nomad Master Black Label)
    Keeps game mechanics, touch targets and existing sprite/voxel rendering intact. */
-:root{--panel:#171128;--panel2:#211936;--line:#594176;--ink:#fff8ef;--dim:#c7bbda;--gold:#ffd77c;--lava:#ff9a42}
+:root{
+  --panel:#0d0b10;
+  --panel2:#16121c;
+  --line:#5c1a24;
+  --ink:#ece6e1;
+  --dim:#9e92a6;
+  --gold:#c91d2f;
+  --lava:#e05a1a;
+}
 #view{isolation:isolate}
-#sheet{background:linear-gradient(155deg,rgba(36,25,55,.98),rgba(12,9,23,.98))!important;border-top:1px solid #e6a65b!important;box-shadow:0 -12px 44px #000a,0 -1px 0 #ffd88b44;backdrop-filter:blur(12px)}
-#sheet header{background:linear-gradient(90deg,#3a2545,#21162f);border-bottom:1px solid #9b765b66}
-#tabs{background:linear-gradient(180deg,#21172ff5,#0e0b19fa)!important;border-top:1px solid #bd8b60!important;box-shadow:0 -8px 28px #0008}
-#tabs button{transition:background .15s,color .15s;touch-action:manipulation}
-#tabs button.on{background:linear-gradient(180deg,#54334a,#291b35)!important;color:#fff7dc!important;box-shadow:inset 0 2px 0 #ffcf77}
-#tabs button img{filter:drop-shadow(0 2px 3px #0008)}
-#strip button{background:radial-gradient(circle at 50% 20%,#3e3051,#100d1d 75%)!important;border-color:#796187!important;box-shadow:0 3px 12px #0009,inset 0 0 0 1px #ffffff1c}
-#strip button.ready{border-color:#f7d987!important;box-shadow:0 0 12px #ffb54899,0 3px 12px #0009}
-.hg button,.skins button,.ms,.cx div{background:linear-gradient(150deg,#32253e,#181324)!important;border-color:#6c557c!important;box-shadow:inset 0 1px 0 #ffffff16,0 3px 9px #0005}
-.hg button.on,.skins button.on{border-color:#ffcf75!important;box-shadow:0 0 0 1px #ffd77866,0 0 15px #ffad4b33!important}
-#obj,#afk{background:linear-gradient(135deg,#291c36ed,#100c1ff2)!important;border-color:#8a6386!important;box-shadow:0 4px 16px #0008}
-#bossbar{filter:drop-shadow(0 3px 9px #000)}
-#mini{box-shadow:0 5px 18px #0009;border-color:#826188!important}
-.hd .pv{background:radial-gradient(ellipse at 50% 35%,#4d375d,#191123 72%)!important;border-color:#aa7d8a!important}
-button:focus-visible{outline:2px solid #ffe2a2!important;outline-offset:2px}
+#sheet{background:linear-gradient(155deg,rgba(24,18,30,.96),rgba(9,7,12,.98))!important;border-top:1px solid #8f1d2c!important;box-shadow:0 -12px 44px #000c,0 -1px 0 #a8152366;backdrop-filter:blur(12px)}
+#sheet header{background:linear-gradient(90deg,#231524,#120d16);border-bottom:1px solid #6e182588}
+#tabs{background:linear-gradient(180deg,#16111df5,#08070bfa)!important;border-top:1px solid #7d1b29!important;box-shadow:0 -8px 28px #000a}
+#tabs button{transition:background .15s,color .15s;touch-action:manipulation;color:#b8aebc}
+#tabs button.on{background:linear-gradient(180deg,#3d1724,#1e0d15)!important;color:#fff0e6!important;box-shadow:inset 0 2px 0 #c91d2f}
+#tabs button img{filter:drop-shadow(0 2px 3px #000a)}
+#strip button{background:radial-gradient(circle at 50% 20%,#2a1829,#0b090e 75%)!important;border-color:#692434!important;box-shadow:0 3px 12px #000b,inset 0 0 0 1px #ffffff14}
+#strip button.ready{border-color:#e05a1a!important;box-shadow:0 0 12px #e05a1a99,0 3px 12px #000b}
+.hg button,.skins button,.ms,.cx div{background:linear-gradient(150deg,#201726,#100d14)!important;border-color:#542131!important;box-shadow:inset 0 1px 0 #ffffff12,0 3px 9px #0007}
+.hg button.on,.skins button.on{border-color:#c91d2f!important;box-shadow:0 0 0 1px #a8152388,0 0 15px #a8152344!important}
+#obj,#afk{background:linear-gradient(135deg,#1d1221ed,#09070cf2)!important;border-color:#6e1d2f!important;box-shadow:0 4px 16px #000a}
+#bossbar{filter:drop-shadow(0 3px 10px #000)}
+#mini{box-shadow:0 5px 18px #000b;border-color:#6e1d2f!important}
+.hd .pv{background:radial-gradient(ellipse at 50% 35%,#36192c,#0e0a12 72%)!important;border-color:#8a2436!important}
+button:focus-visible{outline:2px solid #e05a1a!important;outline-offset:2px}
 @media(max-width:480px){#tabs button{font-size:11px!important;min-height:56px}#tabs button img{width:26px;height:26px}#sheet .body{padding:10px 10px 16px}#obj{max-width:min(250px,58vw)}}
 @media(prefers-reduced-motion:reduce){#tabs button{transition:none!important}}
