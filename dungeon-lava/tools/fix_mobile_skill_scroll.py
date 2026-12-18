@@ -524,3 +524,29 @@ if trial_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Configured default trial room TEST01")
 else:print("Trial room already configured")
+
+# Trial V13: accept the deployed server URL once, persist it, and reconnect automatically.
+autoconnect_tag="NOMAD_ONLINE_AUTOCONNECT_V13"
+if autoconnect_tag not in s:
+    anchor="  serverURL=url;room=(ui.querySelector('[data-room]').value||'PUBLIC')"
+    replacement="  try{localStorage.setItem('nomadOnlineWss',url)}catch(e){}\n  serverURL=url;room=(ui.querySelector('[data-room]').value||'PUBLIC')"
+    if s.count(anchor)!=1:raise SystemExit("Online connect anchor not found")
+    s=s.replace(anchor,replacement,1)
+    anchor2="  ui.querySelector('[data-leave]').onclick=function(){if(socket)socket.close();status('ออฟไลน์')};"
+    replacement2="""  ui.querySelector('[data-leave]').onclick=function(){if(socket)socket.close();status('ออฟไลน์')};
+  var configured='';
+  try{
+   var query=new URLSearchParams(location.search),supplied=query.get('server');
+   if(supplied){configured=supplied.replace(/^https:/i,'wss:').replace(/^http:/i,'ws:');localStorage.setItem('nomadOnlineWss',configured)}
+   else configured=localStorage.getItem('nomadOnlineWss')||'';
+  }catch(e){}
+  if(configured&&/^wss:\\/\\//i.test(configured)){
+   ui.querySelector('[data-url]').value=configured;
+   connect();
+  }"""
+    if s.count(anchor2)!=1:raise SystemExit("Online UI anchor not found")
+    s=s.replace(anchor2,replacement2,1)
+    s=s.replace("</body>","<!-- NOMAD_ONLINE_AUTOCONNECT_V13 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added persistent server configuration and auto-connect")
+else:print("Online auto-connect already applied")
