@@ -35,3 +35,30 @@ html,body{max-width:100%;overflow-x:hidden}
     p.write_text(s,encoding="utf-8")
     print("Applied mobile UI refinement")
 else: print("Mobile UI refinement already applied")
+
+# Weapon equipment visual pass: follow the animated hand rig and reflect upgrades.
+weapon_tag="/* NOMAD EQUIPPED WEAPON VISUAL 2026-12-18 */"
+if weapon_tag not in s:
+    old="RIG.pose(v,st);v.t.position.y="
+    new="""/* NOMAD EQUIPPED WEAPON VISUAL 2026-12-18 */
+   if(u.side==='h'&&v.J&&v.J.weapon){
+    const upgrade=(S.heroes&&S.heroes[u.i]&&S.heroes[u.i].gear)||0;
+    if(!v.weaponLight){
+     const glow=new THREE.PointLight(0xffca64,0,1.65,2);
+     glow.position.set(0,0.06,0.13);
+     v.J.weapon.add(glow);
+     v.weaponLight=glow;
+    }
+    const tier=Math.max(0,Math.min(20,upgrade));
+    v.weaponLight.color.setHex(tier>=15?0xc66aff:tier>=10?0x55ddff:tier>=5?0xffb84a:0xffdca0);
+    v.weaponLight.intensity=tier>=5?Math.min(1.05,.18+tier*.038):0;
+    v.weaponLight.distance=tier>=10?1.9:1.3;
+   }
+   RIG.pose(v,st);v.t.position.y="""
+    if s.count(old)!=1: raise SystemExit("Unexpected rig pose call; refusing weapon edit")
+    s=s.replace(old,new,1)
+    # Keep the HTML document valid after the previous mobile CSS insertion.
+    s=s.replace("</style>\\\\n</head>","</style>\\n</head>")
+    p.write_text(s,encoding="utf-8")
+    print("Equipped weapons now carry upgrade-dependent lighting on their hand joint")
+else: print("Weapon visual pass already applied")
