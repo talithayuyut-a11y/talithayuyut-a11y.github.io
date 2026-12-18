@@ -681,3 +681,30 @@ if migration_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added existing-player account migration with local backups")
 else:print("Existing-player migration already applied")
+
+# Account sync V17: reload after migration so the game reads the migrated save.
+sync_tag="NOMAD_ACCOUNT_SYNC_V17"
+if sync_tag not in s:
+    old=" reveal();\n var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click();"
+    new=" location.reload();return;"
+    if s.count(old)!=1:raise SystemExit("Account sync anchor missing")
+    s=s.replace(old,new,1)
+    old2="await migrate(identity.username,token,url());reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()"
+    new2="await migrate(identity.username,token,url());reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()"
+    # Existing save() writes remain local; periodic upload provides best-effort backup.
+    hook="function save(){S.last=Date.now();S.pos={x:L.x,z:L.z};try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}"
+    if s.count(hook)!=1:raise SystemExit("Save hook missing")
+    replacement="""function save(){S.last=Date.now();S.pos={x:L.x,z:L.z};try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}
+ try{
+  var token=localStorage.getItem('nomadAuthToken'),server=localStorage.getItem('nomadOnlineWss'),owner=localStorage.getItem('nomadSaveOwner');
+  if(token&&server&&owner&&Date.now()-(window.__nomadSaveSyncAt||0)>30000){
+   window.__nomadSaveSyncAt=Date.now();
+   fetch(server.replace(/^wss:/,'https:')+'/account/save',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(S)}).catch(function(){});
+  }
+ }catch(e){}
+}"""
+    s=s.replace(hook,replacement,1)
+    s=s.replace("</body>","<!-- NOMAD_ACCOUNT_SYNC_V17 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added periodic cloud save and reload after migration")
+else:print("Account sync already applied")
