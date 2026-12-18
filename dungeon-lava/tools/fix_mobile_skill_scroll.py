@@ -434,3 +434,17 @@ document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimation
     p.write_text(s,encoding="utf-8")
     print("Added offscreen ritual visibility controller")
 else: print("Ritual performance already applied")
+
+# Guard expensive canvas drawing when the summon panel is closed or offscreen.
+draw_tag="NOMAD_RITUAL_DRAW_GUARD_V10"
+if draw_tag not in s:
+    before="if(!ctx||!host)return;"
+    after="if(!ctx||!host||document.hidden||!host.isConnected||!host.getClientRects().length)return;"
+    if before in s:
+        s=s.replace(before,after,1)
+        s=s.replace("</body>","<!-- NOMAD_RITUAL_DRAW_GUARD_V10 -->\n</body>",1)
+        p.write_text(s,encoding="utf-8")
+        print("Disabled hidden ritual canvas drawing")
+    else:
+        raise SystemExit("Ritual draw guard anchor not found")
+else: print("Ritual draw guard already applied")
