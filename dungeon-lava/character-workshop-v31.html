@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dungeon Lava V31 | Character Workshop</title><style>*{box-sizing:border-box}body{margin:0;background:#0c0914;color:#fff;font:14px system-ui}header{padding:12px 16px;background:#1a1023;border-bottom:1px solid #5e3542}h1{font-size:20px;margin:0;color:#ffb34d}p{margin:4px 0;color:#b9adc5}.wrap{display:grid;grid-template-columns:220px 1fr;height:calc(100dvh - 72px)}aside{overflow:auto;background:#16101f;padding:8px}button{background:#281b37;color:white;border:1px solid #514064;border-radius:7px;padding:10px;text-align:left;cursor:pointer}button.active{border-color:#ffb34d;background:#4a2833}aside button{display:block;width:100%;margin:3px 0}main{position:relative;min-width:0}canvas{display:block}#hud{position:absolute;left:12px;top:12px;background:#150e1bcc;padding:10px;border-radius:8px;pointer-events:none}#views{position:absolute;bottom:12px;left:12px;display:flex;gap:5px}#views button{padding:8px}#note{position:absolute;bottom:12px;right:12px;color:#ddd;font-size:11px;background:#111a;padding:8px;max-width:230px}@media(max-width:650px){.wrap{grid-template-columns:115px 1fr}aside button{font-size:11px;padding:8px}#note{display:none}h1{font-size:17px}}#ref-panel{position:absolute;right:12px;top:12px;width:min(40%,380px);max-height:54%;overflow:auto;background:#120e1eea;border:1px solid #a55d3c;border-radius:10px;padding:8px;z-index:3}#ref-panel img{display:block;width:100%;height:auto;border-radius:5px}#ref-panel strong{display:block;color:#ffc66e;margin-bottom:5px}#ref-panel small{color:#d7c4b8}#ref-panel button{padding:4px 7px;float:right}#ref-panel.closed{width:auto}#ref-panel.closed img,#ref-panel.closed small{display:none}@media(max-width:650px){#ref-panel{width:45%;top:8px;right:8px;padding:5px}#ref-panel strong{font-size:10px}#ref-panel small{font-size:9px}}</style></head><body><header><h1>DUNGEON LAVA · V31 CHARACTER WORKSHOP</h1><p>ต้นแบบโมเดล 3D แยกเอกลักษณ์ 18 อาชีพ · หมุนตรวจหน้า/ข้าง/หลัง · ยังไม่ใช่โมเดล Final</p></header><div class="wrap"><aside id="roster"></aside><main id="stage"><div id="ref-panel"><button id="ref-toggle" type="button">ซ่อน</button><strong>MASTER REFERENCE · ภาพต้นฉบับ</strong><input id="ref-upload" type="file" accept="image/*" aria-label="เลือกภาพอ้างอิง"><img id="ref-image" alt="ภาพอ้างอิงต้นฉบับ" loading="lazy" style="display:none"><small id="ref-caption">ใช้ตรวจเทียบ ไม่ใช่โมเดลที่สร้างเสร็จ</small></div><div id="hud"></div><div id="views"><button data-a="0">หน้า</button><button data-a="1.5708">ข้าง</button><button data-a="3.14159">หลัง</button><button id="spin">หมุน</button></div><div id="note">โมเดล Procedural Prototype สำหรับตรวจรูปทรงก่อนปั้นรายละเอียดให้ตรงภาพ Master Reference</div></main></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dungeon Lava V31 | Character Workshop</title><style>*{box-sizing:border-box}body{margin:0;background:#0c0914;color:#fff;font:14px system-ui}header{padding:12px 16px;background:#1a1023;border-bottom:1px solid #5e3542}h1{font-size:20px;margin:0;color:#ffb34d}p{margin:4px 0;color:#b9adc5}.wrap{display:grid;grid-template-columns:220px 1fr;height:calc(100dvh - 72px)}aside{overflow:auto;background:#16101f;padding:8px}button{background:#281b37;color:white;border:1px solid #514064;border-radius:7px;padding:10px;text-align:left;cursor:pointer}button.active{border-color:#ffb34d;background:#4a2833}aside button{display:block;width:100%;margin:3px 0}main{position:relative;min-width:0}canvas{display:block}#hud{position:absolute;left:12px;top:12px;background:#150e1bcc;padding:10px;border-radius:8px;pointer-events:none}#views{position:absolute;bottom:12px;left:12px;display:flex;gap:5px}#views button{padding:8px}#note{position:absolute;bottom:12px;right:12px;color:#ddd;font-size:11px;background:#111a;padding:8px;max-width:230px}@media(max-width:650px){.wrap{grid-template-columns:115px 1fr}aside button{font-size:11px;padding:8px}#note{display:none}h1{font-size:17px}}#ref-panel{position:absolute;right:12px;top:12px;width:min(40%,380px);max-height:54%;overflow:auto;background:#120e1eea;border:1px solid #a55d3c;border-radius:10px;padding:8px;z-index:3}#ref-panel img{display:block;width:100%;height:auto;border-radius:5px}#ref-panel strong{display:block;color:#ffc66e;margin-bottom:5px}#ref-panel small{color:#d7c4b8}#ref-panel button{padding:4px 7px;float:right}#ref-panel.closed{width:auto}#ref-panel.closed img,#ref-panel.closed small{display:none}@media(max-width:650px){#ref-panel{width:45%;top:8px;right:8px;padding:5px}#ref-panel strong{font-size:10px}#ref-panel small{font-size:9px}}#ref-panel.closed>:not(button){display:none}main{overflow:hidden}#note{display:none}</style></head><body><header><h1>DUNGEON LAVA · V34 CHARACTER WORKSHOP</h1><p>ต้นแบบโมเดล 3D แยกเอกลักษณ์ 18 อาชีพ · หมุนตรวจหน้า/ข้าง/หลัง · ยังไม่ใช่โมเดล Final</p></header><div class="wrap"><aside id="roster"></aside><main id="stage"><div id="ref-panel"><button id="ref-toggle" type="button">ซ่อน</button><strong>MASTER REFERENCE · ภาพต้นฉบับ</strong><input id="ref-upload" type="file" accept="image/*" aria-label="เลือกภาพอ้างอิง"><img id="ref-image" alt="ภาพอ้างอิงต้นฉบับ" loading="lazy" style="display:none"><small id="ref-caption">ใช้ตรวจเทียบ ไม่ใช่โมเดลที่สร้างเสร็จ</small></div><div id="hud"></div><div id="views"><button data-a="0">หน้า</button><button data-a="1.5708">ข้าง</button><button data-a="3.14159">หลัง</button><button id="spin">หมุน</button></div><div id="note">โมเดล Procedural Prototype สำหรับตรวจรูปทรงก่อนปั้นรายละเอียดให้ตรงภาพ Master Reference</div></main></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
 const data=[
 ['Knight','นักดาบ','SR',0x9b392f,0xa6a8b9,'sword','cape'],
 ['Paladin','อัศวิน','SR',0xf3c443,0xddd9ed,'shield','crown'],
@@ -312,9 +312,76 @@ build=function(i){
  document.getElementById('hud').innerHTML='<b>'+String(i+1).padStart(2,'0')+' · '+data[i][1]+'</b><br>'+name+' · '+data[i][2]+'<br><small>V33 / master-sheet identity pass</small>';
 };
 
+function knight(){
+const root=new THREE.Group(),M=new Map(),dark=0x211624,iron=0x69718a,silver=0xc5cfec,white=0xf0f3ff,gold=0xffb323,red=0xbd1021,skin=0xffc599,brown=0x67281b;
+function mesh(p,c,parent=root){
+let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();
+if(!M.has(c))M.set(c,new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide,metalness:[gold,silver,iron,white].includes(c)?.28:.02,roughness:.55}));
+let m=new THREE.Mesh(g,M.get(c));m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+function loft(c,rows,parent){
+let p=[],prev;
+for(let [y,w,d,x=0,z=0,b=Math.min(w,d)*.14] of rows){
+let a=w/2,h=d/2,r=[[-a+b,h],[a-b,h],[a,h-b],[a,-h+b],[a-b,-h],[-a+b,-h],[-a,-h+b],[-a,h-b]].map(([u,v])=>[x+u,y,z+v]);
+if(prev){for(let j=0;j<8;j++){let k=(j+1)%8;p.push(...prev[j],...prev[k],...r[k],...prev[j],...r[k],...r[j])}}
+else for(let j=1;j<7;j++)p.push(...r[0],...r[j+1],...r[j]);prev=r}
+for(let j=1;j<7;j++)p.push(...prev[0],...prev[j],...prev[j+1]);return mesh(p,c,parent)}
+function plate(c,x,y,z,w,h,d,t=0,parent){let b=Math.min(.025,h*.18,w*.1,d*.15),o=loft(c,[[-h/2,w-b,d-b],[-h/2+b,w,d],[h/2-b,w,d],[h/2,w-b,d-b]],parent);o.position.set(x,y,z);o.rotation.z=t;return o}
+loft(dark,[[.43,.74,.48],[.89,.65,.45],[1.34,.94,.53]]);
+for(let s of [-1,1]){
+let x=s*.24;
+loft(dark,[[0,.42,.57,x,.06],[.11,.42,.57,x,.06],[.2,.37,.41,x],[.57,.34,.4,x]]);
+plate(0x54252a,x,.17,.08,.39,.14,.48);plate(iron,x,.045,.08,.425,.07,.57);
+plate(silver,x*.78,1.08,.26,.39,.3,.17,s*.23);plate(white,x*.84,1.15,.32,.31,.09,.09,s*.23);
+plate(dark,s*.56,1,0,.32,.67,.35,s*.32);
+loft(iron,[[1.13,.42,.48,s*.55],[1.36,.51,.54,s*.58],[1.49,.43,.5,s*.64]]);
+loft(silver,[[1.21,.48,.52,s*.56],[1.32,.52,.57,s*.59],[1.54,.43,.52,s*.65],[1.57,.38,.48,s*.65]]);
+plate(white,s*.6,1.32,.275,.42,.08,.065,s*.17);
+plate(silver,s*.65,.94,.07,.34,.28,.41,s*.23);plate(gold,s*.69,.8,.1,.36,.12,.43,s*.2);
+plate(0x412535,s*.71,.66,.14,.31,.27,.37);plate(skin,s*.71,.645,.306,.24,.16,.115);
+}
+plate(0x54212a,0,.77,0,.85,.15,.56);plate(white,0,.755,.306,.245,.27,.09);plate(gold,0,.89,.37,.17,.17,.08,.785);
+plate(red,-.21,.735,.345,.43,.105,.065,.56);
+plate(red,0,1.39,0,1,.19,.73);plate(0x981023,0,1.29,.34,.43,.29,.09,.785);
+for(let i=-5;i<=5;i++){
+let x=i/5,z=-.73+.18*x*x+.045*Math.cos(i*2),y=.28+.075*x*x;
+loft([0x9a0819,0xcb1021,0xe01927][(i+6)%3],[[y,.17,.09,x*.75,z],[.68,.15,.11,x*.644,z*.82],[1.34,.11,.11,x*.48,-.34],[1.48,.1,.07,x*.45,-.26]]);
+if(Math.abs(i)>=4)plate(gold,x*.75,y+.05,z,.17,.115,.11)}
+plate(skin,0,1.956,0,1.32,1.02,1.085);
+plate(0x45191a,0,2.08,-.421,1.49,1.26,.64);
+for(let s of [-1,1]){
+plate(skin,s*.683,1.78,.13,.175,.265,.236);
+plate(0x200e17,s*.337,1.91,.553,.155,.356,.04);plate(0x732a21,s*.337,1.782,.578,.118,.071,.02);
+plate(0x27111b,s*.34,2.108,.59,.304,.073,.055,s*.225);
+}
+plate(0xcb836e,0,1.614,.55,.075,.023,.019);
+loft(brown,[[2.27,1.57,1.4],[2.65,1.65,1.42],[2.81,1.3,1.16]]);
+for(let j=-3;j<=3;j++){
+let x=j*.23,h=[2.68,2.79,2.88,2.95,2.84,2.82,2.67][j+3];
+loft([0x76301d,0x91371e,0x612015][(j+3)%3],[[2.48,.33,.96,x],[h,.31,1.02,x-.05,-.07]]);
+plate(j%2?brown:0x501c15,x,2.23,-.72,.257,.73+(j%3)*.09,.24,j*.047);
+}
+for(let s of [-1,1])for(let j=0;j<4;j++)plate([0x53211b,0x81301d,0x61211a,0x95371e][j],s*.733,2.22,-.46+j*.29,.279,.77+j*.046,.345,s*.11);
+[[-.81,2.06,2.42,.23],[-.644,1.88,2.526,.23],[-.465,2.216,2.61,.23],[-.235,2.224,2.67,.278],[.005,2.007,2.703,.287],[.245,2.287,2.634,.22],[.45,2.162,2.56,.23],[.644,1.986,2.503,.225],[.815,2.16,2.394,.24]].forEach(([x,y,h,w],j)=>{
+let z=.755-.32*x*x;
+loft([brown,0x8e321e,0x6c2117,0x9f4025][j%4],[[y,w*.65,.17,x*1.055,z],[y+.14,w,.235,x,z],[h,w+.03,.33,x-.066,z-.073]])});
+let sword=new THREE.Group();root.add(sword);sword.position.set(-.75,.66,.405);sword.rotation.z=1.92;
+plate(0x431c23,0,0,0,.119,.6,.115,0,sword);plate(gold,0,-.31,0,.171,.12,.164,0,sword);
+plate(gold,0,.26,0,.735,.126,.207,0,sword);plate(iron,0,.272,.1,.222,.222,.09,.785,sword);
+loft(silver,[[.301,.27,.132],[.45,.397,.169],[1.23,.34,.125],[1.55,.006,.006]],sword);
+for(let s of [-1,1])mesh([0,.4,.092,s*.192,.45,.06,s*.165,1.23,.05,0,.4,.092,s*.165,1.36,.05,0,1.55,.004],s>0?white:iron,sword);
+root.name='Knight';return root}
+
+ 
+const oldBuild=build;
+build=function(i){
+if(actor){scene.remove(actor);actor.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});actor=null}
+if(i!==0)oldBuild(i);else{
+actor=knight();scene.add(actor);rot=0;auto=false;document.getElementById('hud').innerHTML='<b>Knight · SR</b><br>นักดาบ · V34';
+document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',j===0))}
+resize()};
 data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{auto=false;rot=+b.dataset.a});document.getElementById('spin').onclick=()=>auto=!auto;
-function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
+function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h);camera.position.set(0,2.1,Math.max(7.25,6.6*h/w));camera.lookAt(0,1.55,0);scene.fog=null;camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
 
 const referenceSets=[
 {type:'hero',src:'reference-v31/heroes-18.jpg',label:'Heroes Collection — 18 ตัว'},
@@ -329,5 +396,5 @@ function showReference(i){
 }
 document.getElementById('ref-toggle').onclick=()=>{refPanel.classList.toggle('closed');document.getElementById('ref-toggle').textContent=refPanel.classList.contains('closed')?'แสดง':'ซ่อน'};
 document.querySelectorAll('#roster button').forEach((b,i)=>b.addEventListener('click',()=>showReference(i)));
-document.getElementById('ref-upload').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(refImage.dataset.url)URL.revokeObjectURL(refImage.dataset.url);refImage.dataset.url=URL.createObjectURL(f);refImage.src=refImage.dataset.url;refImage.style.display='block';refCaption.textContent='กำลังแสดงภาพต้นฉบับ: '+f.name};showReference(0);
+document.getElementById('ref-upload').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(refImage.dataset.url)URL.revokeObjectURL(refImage.dataset.url);refImage.dataset.url=URL.createObjectURL(f);refImage.src=refImage.dataset.url;refImage.style.display='block';refCaption.textContent='กำลังแสดงภาพต้นฉบับ: '+f.name};showReference(0);document.getElementById("ref-toggle").click();
 </script></body></html>
