@@ -57,3 +57,8 @@
 #lava39 .af{margin-block:auto}
 #lava39 .plate{margin-block:clamp(8px,2vh,16px)}
 #lava39 .altar{margin-block:auto}
+/* Keep the navigation glyphs clear of the map's baked-in captions. */
+#lava39 footer i{height:7.4cqw;background-position-y:96.35%!important}
+#lava39 .pt2{bottom:0;height:18%}
+#lava39 .point.active{color:#fff5c9}
+#forge38 article{background:linear-gradient(#1e1426ee,#14101be8),url(soul39.jpg) center 68%/cover}
