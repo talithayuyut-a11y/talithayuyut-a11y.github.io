@@ -1,8 +1,8 @@
-const C='lava-v37';
+const C='lava-v39';
 const HOME='./index.html';
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c=>c.addAll(['./',HOME,'visual-quality-v30.js','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']).catch(()=>{})));
+  e.waitUntil(caches.open(C).then(c=>c.addAll(['./',HOME,'login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','lava39.css','visual-quality-v30.js','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']).catch(()=>{})));
 });
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -27,3 +27,4 @@ self.addEventListener('fetch',e=>{
     }
   })());
 });
+
