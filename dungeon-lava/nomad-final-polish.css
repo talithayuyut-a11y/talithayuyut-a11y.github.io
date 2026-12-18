@@ -51,3 +51,32 @@
  #tabs button{min-height:54px!important}
 }
 @media(max-height:620px){#view #mini{display:none!important}#view #hudL .pw,#view #hudR .chip{min-height:26px}}
+
+/* Screenshot-based portrait HUD pass: 2026-12-19 */
+@media (orientation:portrait) and (max-width:600px){
+ #view #hudL{top:calc(7px + env(safe-area-inset-top))!important;left:6px!important;max-width:47vw!important;gap:3px!important}
+ #view #hudR{top:calc(7px + env(safe-area-inset-top))!important;right:6px!important;max-width:38vw!important;gap:3px!important}
+ #view #hudL .pw{font-size:12px!important;padding:4px 6px!important}
+ #view #hudL .pw small{font-size:10px!important}
+ #view #afk{max-width:45vw!important;font-size:10px!important}
+ #view #obj{max-width:45vw!important;padding:3px 5px!important}
+ #view #obj b{font-size:11px!important}
+ #view #obj small{font-size:9px!important;line-height:1.15}
+ #view #obj button{font-size:10px!important;min-height:28px!important}
+ #view #hudR .chip{padding:3px 5px!important;min-height:26px!important}
+ #view #hudR .chip img{max-height:18px!important}
+ #view #bossbar{top:calc(205px + env(safe-area-inset-top))!important;width:min(260px,70vw)!important;max-width:70vw!important;font-size:12px!important;z-index:4}
+ #view #bossbar .b{height:11px!important;margin-top:1px!important;border-width:1px!important}
+ #view #mini{top:calc(260px + env(safe-area-inset-top))!important;right:6px!important;width:58px!important;height:58px!important;opacity:.7}
+ #view #banner{font-size:clamp(19px,5vw,28px)!important;top:42%!important;line-height:1.12!important}
+ #view #hudB{bottom:calc(118px + env(safe-area-inset-bottom))!important;right:6px!important}
+ #view #hudB .btn{font-size:11px!important;min-height:35px!important}
+ #view #strip{bottom:calc(51px + env(safe-area-inset-bottom))!important;gap:3px!important;padding-inline:4px!important}
+ #view #strip button{width:min(15vw,56px)!important;max-height:70px!important;min-height:0!important;border-width:2px!important;border-radius:9px!important}
+ #view #strip button img{max-height:52px!important;object-fit:cover}
+ #view #joy{bottom:calc(132px + env(safe-area-inset-bottom))!important;transform:scale(.82);transform-origin:left bottom}
+ #tabs{padding-bottom:env(safe-area-inset-bottom)!important}
+ #tabs button{min-height:48px!important;padding:3px 1px!important;font-size:10px!important;gap:1px!important}
+ #tabs button img{width:23px!important;height:23px!important}
+ #sheet{bottom:calc(49px + env(safe-area-inset-bottom))!important;max-height:67dvh!important}
+}
