@@ -10,7 +10,7 @@ const wss=new WebSocket.Server({server,maxPayload:2048,perMessageDeflate:false})
 function send(ws,obj){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(obj))}
 function broadcast(room,obj,except){for(const p of room.values())if(p.ws!==except)send(p.ws,obj)}
 wss.on('connection',ws=>{
- let room=null,player=null,lastMove=0;
+ let room=null,player=null,lastMove=0,lastChat=0;
  ws.on('message',raw=>{
   let msg;try{msg=JSON.parse(raw.toString())}catch{return}
   if(!msg||typeof msg!=='object')return;
@@ -23,6 +23,11 @@ wss.on('connection',ws=>{
    player={id:id(),name,x:0,z:0,rot:0,ws,code};room.set(player.id,player);
    send(ws,{type:'welcome',id:player.id,room:code,players:[...room.values()].filter(p=>p!==player).map(({id,name,x,z,rot})=>({id,name,x,z,rot}))});
    broadcast(room,{type:'joined',player:{id:player.id,name,x:0,z:0,rot:0}},ws);
+  }else if(msg.type==='chat'&&player){
+   if(Date.now()-lastChat<900)return;lastChat=Date.now();
+   const message=String(msg.message||'').replace(/[<>\\x00-\\x1f]/g,'').trim().slice(0,180);
+   if(!message)return;
+   broadcast(room,{type:'chat',id:player.id,name:player.name,message,at:Date.now()});
   }else if(msg.type==='move'&&player){
    if(Date.now()-lastMove<70)return;lastMove=Date.now();
    const x=Number(msg.x),z=Number(msg.z),rot=Number(msg.rot);
