@@ -26,8 +26,8 @@ jobs:
           assert 'NOMAD_WORLD_MAP_UI_V1' in s
           assert 'NOMAD_REFERENCE_FUNCTIONAL_PASS_V3' in s
           assert 'NOMAD_NAV_COMPAT_V4' in s
-          assert s.count('id="nomadMapBtn"') == 1
-          assert s.count('id="nomadMap"') == 1
+          assert s.count("trigger.id='nomadMapBtn'") == 1
+          assert s.count("panel.id='nomadMap'") == 1
           assert '</body>' in s and '</html>' in s
           assert 'overflow-anchor:none' in s
           assert 'requestAnimationFrame(()=>{if(TAB' in s
