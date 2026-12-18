@@ -62,3 +62,104 @@
 #lava39 .pt2{bottom:0;height:18%}
 #lava39 .point.active{color:#fff5c9}
 #forge38 article{background:linear-gradient(#1e1426ee,#14101be8),url(soul39.jpg) center 68%/cover}
+
+#chooseClass{color:#ffedce;background:linear-gradient(160deg,#301b21,#100d16 70%);border:1px solid #aa7343;border-radius:18px;padding:18px;width:min(92vw,440px);max-height:85vh;box-sizing:border-box;text-align:center;overflow:auto}
+#chooseClass::backdrop{background:#09060ce8}
+#chooseClass h2{font-size:24px;margin:0}
+#chooseClass p,#lava39 .nextSlot{color:#f5c589;font-size:14px;text-align:center;padding:6px;margin:4px 0 10px}
+#chooseClass section{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+#chooseClass button{background:linear-gradient(#372633,#1a141c);min-height:66px;padding:8px;color:white;font:inherit;border:1px solid #624339;border-bottom:3px solid var(--accent);border-radius:10px;touch-action:manipulation}
+#chooseClass button:active,#chooseClass button:focus-visible{background:#613b28;outline:2px solid #ffd483}
+#chooseClass img{display:block;margin:auto;width:clamp(46px,10vh,92px);aspect-ratio:1;object-fit:contain}
+#chooseClass small{display:block;color:#ebcbab;font-size:13px}
+#lava39 .squad button{min-width:0;min-height:44px}
+#lava39 .squad img{max-width:70px;margin:auto}
+@media(max-height:500px){#chooseClass section{grid-template-columns:repeat(3,1fr)}#chooseClass{padding:8px}#chooseClass p{margin:0}}
+#lava39 article{box-sizing:border-box}
+#lava39 button,#forge38 button,#gate38{min-height:44px}
+@media(pointer:coarse){
+ #tabs button,#strip button{min-height:44px!important;min-width:44px!important;touch-action:manipulation}
+ #tabs{scroll-padding-inline:env(safe-area-inset-left);overscroll-behavior-x:contain}
+ #strip button:only-child{width:58px!important}
+}
+
+/* V39 combat HUD. Keep the touch rows in distinct safe-area bands. */
+#view{
+ --edgeL:calc(8px + env(safe-area-inset-left));--edgeR:calc(8px + env(safe-area-inset-right));
+ --roof:calc(8px + env(safe-area-inset-top));--deck:calc(60px + env(safe-area-inset-bottom));
+ --skill:76px;--actions:calc(var(--deck) + var(--skill) + 10px)
+}
+#view #tabs{height:var(--deck);box-sizing:border-box;gap:0!important;padding:0 var(--edgeR) env(safe-area-inset-bottom) var(--edgeL)!important;overflow-x:auto!important}
+#view #tabs button{min-width:44px!important;min-height:44px!important;font-size:clamp(10px,2.6vw,12px)!important;line-height:1.2!important;padding:2px!important}
+#view #strip{box-sizing:border-box;bottom:calc(var(--deck) + 4px)!important;left:var(--edgeL)!important;right:var(--edgeR)!important;gap:4px!important;justify-content:center;padding:0}
+#view #strip button{box-sizing:border-box;height:var(--skill)!important;flex:0 1 58px;min-width:44px;grid-template-rows:minmax(0,1fr) 25px;min-height:44px}
+#view #strip button img{height:100%;min-height:0;width:100%;object-fit:contain}
+#view #strip button .hname{min-width:0;padding-top:14px;font-size:10px}
+#view #joy{left:var(--edgeL);bottom:var(--actions)!important}
+#view #hudB{right:var(--edgeR)!important;bottom:var(--actions)!important;flex-direction:column;flex-wrap:nowrap;max-width:84px!important;overflow:visible!important}
+#view #hudB .btn{min-height:44px!important;width:74px;box-sizing:border-box}
+#view #npcBtn{bottom:var(--actions);max-width:calc(100% - 212px);min-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#view #hudL{top:var(--roof)!important;left:var(--edgeL)!important;max-width:47%!important;gap:4px!important}
+#view #teamHud,#view #obj,#view .pw{width:min(45vw,185px);box-sizing:border-box;white-space:normal}
+#view #obj>div{min-width:0}
+#view #objT{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#view #objGo,#view #shX{min-width:44px;min-height:44px}
+#view #nomadQuickBtn{top:var(--roof);right:var(--edgeR);min-height:44px;min-width:44px}
+#view #nomadQuickMenu{top:calc(var(--roof) + 48px);right:var(--edgeR);max-height:calc(100% - var(--roof) - var(--deck) - 55px);overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}
+#nomadQuickMenu #gear{display:flex;justify-content:space-between;margin:0 0 8px}
+#nomadQuickMenu #gear button{width:44px!important;height:44px!important;padding:0;text-align:center}
+#view #hudR{top:calc(var(--roof) + 48px)!important;right:var(--edgeR)!important;max-width:47%!important;gap:3px!important;flex-wrap:nowrap}
+#view #hudR #afk{min-height:44px!important}
+#view #mini{top:var(--roof)!important;right:calc(var(--edgeR) + 82px)!important;transform:none!important;width:44px!important;height:44px!important;box-sizing:border-box}
+#view #bossbar{top:calc(var(--roof) + 164px)!important;width:min(70%,380px)!important;max-width:none;pointer-events:none}
+#view #gate38{right:var(--edgeR);top:calc(var(--roof) + 171px);width:46px;font-size:16px;padding:2px;min-height:44px}
+#view #gate38 small{font-size:10px}
+#view #sheet{z-index:48;bottom:var(--deck);max-height:calc(100% - var(--roof) - var(--deck))!important}
+#view:has(#sheet.on) :is(#strip,#hudB,#joy,#npcBtn,#gate38){visibility:hidden}
+#view #help,#view #nomadOnlineBtn,#view #nomadChatBtn{display:none!important}
+#view.cine :is(#tabs,#hudB,#strip,#mini,#npcBtn,#gate38,#nomadQuickMenu){display:none!important}
+#lava39 .squad button{min-width:0;font-size:clamp(10px,3cqw,14px);overflow-wrap:anywhere}
+#lava39 .filters{overflow-x:auto;justify-content:flex-start}
+#lava39 .filters button{flex:1 0 44px}
+#lava39 .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lava39 .cards button{min-width:0;overflow-wrap:anywhere;font-size:clamp(11px,3.1cqw,15px)}
+#lava39 .cards em{background:#130a15e0;border-radius:4px;padding:1px 4px}
+#lava39 .altar:has(.draws) :is(.rates,.prize){display:none}
+#lava39 .draws{align-self:end;grid-template-columns:repeat(5,minmax(0,1fr))}
+#lava39 .draws button{min-width:0;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:540px){
+ #view{--deck:calc(48px + env(safe-area-inset-bottom));--skill:51px;--actions:calc(var(--deck) + 5px)}
+ #view #strip{left:calc(var(--edgeL) + 99px)!important;right:calc(var(--edgeR) + 99px)!important;justify-content:safe center;overflow-x:auto}
+ #view #strip button{grid-template-rows:minmax(0,1fr) 13px;flex-basis:46px}
+ #view #strip button .hname{display:none}
+ #view #strip button .hp{bottom:11px}
+ #view #strip button .en{bottom:6px}
+ #view #strip button .ug{bottom:2px}
+ #view #npcBtn{bottom:calc(var(--deck) + 63px);max-width:35%}
+ #view #bossbar{top:var(--roof)!important;width:min(28%,325px)!important}
+ #view #hudL :is(.pw,#teamHud,#obj){width:min(30vw,182px)}
+ #view #gate38{right:calc(var(--edgeR) + 105px);top:calc(var(--roof) + 56px)}
+ #view #hudR{max-width:100px!important}
+ #view #hudR :is(#gold,#gem){font-size:10px!important;min-height:23px!important;padding:2px!important}
+ #lava39 article{width:min(100vw,820px);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ #lava39 footer i{display:none}
+ #lava39 h2{font-size:16px;padding:3px}
+ #lava39 .squad,#lava39 .plate{padding:5px;margin-block:4px}
+ #lava39 .cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #lava39 .lands,#lava39 .altar{width:min(100%,390px);align-self:center}
+}
+#view #dlg{z-index:49;bottom:calc(var(--deck) + 6px)!important;max-height:calc(100% - var(--roof) - var(--deck) - 10px);overflow:auto;box-sizing:border-box}
+#view:has(#dlg:not([hidden])) :is(#strip,#hudB,#joy,#npcBtn,#gate38){visibility:hidden}
+#view #teamHud .r{gap:4px;min-width:0}
+#view #thWave{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#view #thLv{flex-shrink:0}
+#view #strip button img{max-height:100%}
+#view #hudB .btn#autoBtn.on{background:linear-gradient(#395433,#14261b)!important;border-color:#92bf77!important}
+#view #nomadQuickMenu .nq-grid button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){
+ #view #strip{gap:2px!important}
+ #view #tabs button{min-width:42px!important}
+ #view #bossbar{width:calc(100% - 126px)!important}
+ #view #nomadQuickBtn{width:66px;padding:4px}
+ #view #mini{right:calc(var(--edgeR) + 70px)!important}
+}

@@ -1,0 +1,67 @@
+// Node scene integration test. Three.js uses real geometry and animation, DOM and GPU drawing are stubs. Run from dungeon-lava.
+const fs=require('fs'),vm=require('vm'),THREE=require(require('node:path').resolve(process.argv[2]));
+const noop=()=>{},cache={};
+function element(tag='div'){
+ const obj={firstChild:{style:{}},lastChild:{style:{}},closest:()=>element(),parentNode:{},tagName:tag.toUpperCase(),dataset:{},style:{setProperty:noop},children:[],classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},clientWidth:390,clientHeight:844,width:390,height:844,textContent:'',innerHTML:'',src:'',getBoundingClientRect:()=>({width:390,height:844,x:0,y:0}),getContext:()=>element(),measureText:()=>({width:12}),querySelectorAll:()=>[],querySelector:sel=>cache[sel]??=element(),createElement:element,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>element(),createRadialGradient:()=>element(),toDataURL:()=>'',showModal(){cache.modal=this}};
+ return new Proxy(obj,{get:(t,k)=>k in t?t[k]:noop});
+}
+const document=element();document.getElementById=id=>document.querySelector('#'+id);document.fonts=null;document.body=element();document.head=element();document.documentElement=element();
+THREE.WebGLRenderer=class {constructor(){return Object.assign(element(),{domElement:element(),shadowMap:{},capabilities:{},getPixelRatio:()=>1})}};
+class Observer{observe(){}}
+const c={ImageData:class{constructor(w,h){this.data=new Uint8ClampedArray(w*h*4)}},THREE,document,window:null,devicePixelRatio:1,location:{protocol:'http:',hostname:'localhost',search:''},navigator:{},atob,btoa,console,performance,URLSearchParams,matchMedia:()=>({matches:true}),localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,cancelAnimationFrame:noop,addEventListener:noop,ResizeObserver:Observer,MutationObserver:Observer,setTimeout:noop,setInterval:noop,Image:class{},innerWidth:390,innerHeight:844,getComputedStyle:()=>element()};
+c.window=c;c.parent=c;vm.createContext(c);
+const game=fs.readFileSync('game39.html','utf8').split('<script>\n{\nconst $=')[1].split('</script>')[0];
+vm.runInContext(fs.readFileSync('visual-quality-v30.js','utf8'),c);
+vm.runInContext('{\nconst $='+game.replace("if('serviceWorker'", "window.test={S,heroes,loop,endCut,openTab,recruit,cam,camLook,voxHero,HEROES,dress38,EQ,RIG,TOWNS,L,scene,weatherBatch,NPCS,FOES,camPos,hurt,bossPack,JOY,update,foes,ultTick,warpTo,gainXp,pull,gachaCost,canCraft,swap38};if('serviceWorker'"),c,{timeout:120000});
+cache.modal.onclick({target:{closest:()=>({dataset:{class:4}})}});
+c.test.loop(2000);c.test.endCut();c.test.loop(3000);
+c.test.S.heroes[4].lv=10;c.test.loop(4000);c.test.openTab('hero');
+console.log('Roster',c.test.S.team);
+const {S,cam,camLook,HEROES,voxHero,dress38,EQ}=c.test;
+console.log('pitch',THREE.MathUtils.radToDeg(Math.asin(cam.position.clone().sub(camLook).normalize().y)));
+const keys=Object.keys(EQ).filter(k=>EQ[k].model);
+for(const [i,h] of HEROES.entries()){
+ const v=voxHero(h.id);
+ const test={...S.heroes[i],ew:keys[i%keys.length],ea:'a3'};
+ dress38(v,h.id,1,test);
+ v.t.updateMatrixWorld(true);
+ const blade=v.bound39[0]; const orig=blade.matrixWorld.clone(); c.test.RIG.pose(v,{time:1,dt:.02,spd:0,atk:.42,skill:-1,dead:-1,hit:0}); v.t.updateMatrixWorld(true); if(orig.equals(blade.matrixWorld)||!blade.matrixWorld.elements.every(Number.isFinite))throw Error(h.id);
+ const bb=new THREE.Box3().setFromObject(v.t);
+ console.log(h.id,v.dl37,v.bound39?.length,v.h.toFixed(2),bb.getSize(new THREE.Vector3()).toArray().map(x=>x.toFixed(2)).join(','));
+}
+for(const t of c.test.TOWNS){
+ c.test.L.set(t.x,2,t.z);c.test.camPos.set(0,0,0);c.test.loop(5000+t.id*100);
+ if(!cam.position.toArray().every(Number.isFinite))throw Error(t.name);
+ console.log('PASS',t.name);
+}
+console.log('PASS',c.test.NPCS.length,'NPCs',c.test.weatherBatch.count,'weather instances');
+const assert=require('node:assert/strict');
+assert.equal(THREE.REVISION,'128');
+const q=c.test;
+assert.equal(q.heroes.length,2);
+assert.equal(HEROES.length,30);
+assert.equal(new Set(HEROES.map(h=>h.id)).size,30);
+assert.equal(q.TOWNS.length,4);
+assert.equal(q.weatherBatch.count,90);
+const hero=q.heroes[0],enemy=q.foes().find(f=>f.kind==='imp');
+q.L.copy(enemy.pos);hero.pos.copy(enemy.pos);enemy.aggro=true;
+q.JOY.on=true;q.JOY.x=1;
+const from=hero.pos.clone();
+for(let n=0;n<20;n++)q.update(.05);
+assert.ok(hero.pos.distanceTo(from)>5);
+q.JOY.on=false;q.JOY.x=0;
+console.log('PASS manual retreat during auto-combat');
+S.gold=100000;
+const before=S.gold,price=q.gachaCost();
+q.pull(10);assert.equal(S.gold,before-9*price);assert.equal(q.heroes.length,2);
+S.inv.horn=8;assert.ok(q.canCraft('w1'));
+S.eq.w1=1;const lead=S.heroes[hero.i];q.swap38(lead,'ew','w1');
+assert.equal(lead.ew,'w1');assert.equal(S.eq.w1,0);
+q.swap38(lead,'ew',null);assert.equal(S.eq.w1,1);
+console.log('PASS ten-pull cost, capacity, recipe check and inventory roundtrip');
+const boss=q.bossPack.mobs.find(f=>f.kind==='boss');
+boss.hp=boss.max*.49;
+q.hurt(boss,1);
+assert.equal(boss.phase2,1);
+assert.equal(boss.vm.phase,2);
+console.log('PASS boss phase shift below half health');
