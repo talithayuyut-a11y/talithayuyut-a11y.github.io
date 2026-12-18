@@ -365,3 +365,36 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){canc
     p.write_text(s,encoding="utf-8")
     print("Added animated procedural summoning portal to existing functional gacha")
 else: print("Ritual canvas already applied")
+
+# Ritual V8: responsive magical surge on the actual summon action.
+surge_tag="NOMAD_SUMMON_SURGE_V8"
+if surge_tag not in s:
+    surge=r"""<style>/* NOMAD_SUMMON_SURGE_V8 */
+#summon37 .promise{perspective:850px;box-shadow:inset 0 0 45px #ad55ff22,0 0 20px #a64cff20}
+#summon37 .promise .nomad-ritual-canvas{transform-origin:center 48%;filter:drop-shadow(0 0 13px #b66aff);transition:filter .28s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+#summon37 .promise.nomad-surge .nomad-ritual-canvas{filter:drop-shadow(0 0 35px #e7a4ff) brightness(2);transform:scale(1.12)}
+#summon37 .promise.nomad-surge{animation:nomadSummonPulse .75s ease-out 1}
+@keyframes nomadSummonPulse{0%{box-shadow:inset 0 0 80px #fff6,0 0 60px #b95dff}100%{box-shadow:inset 0 0 45px #ad55ff22,0 0 20px #a64cff20}}
+#summon37 button[data-pull]{position:relative;overflow:hidden;transition:filter .15s,transform .15s}
+#summon37 button[data-pull]:active{filter:brightness(1.45);transform:translateY(2px)}
+#summon37 button[data-pull]:focus-visible{outline:3px solid #fff4b4;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#summon37 .promise.nomad-surge{animation:none}#summon37 .promise .nomad-ritual-canvas{transition:none}}
+</style>
+<script>/* NOMAD_SUMMON_SURGE_V8 */
+(function(){
+'use strict';
+var active=null;
+document.addEventListener('click',function(e){
+ var button=e.target.closest&&e.target.closest('#summon37 button[data-pull]');
+ if(!button||button.disabled)return;
+ var p=document.querySelector('#summon37 .promise');if(!p)return;
+ p.classList.remove('nomad-surge');void p.offsetWidth;p.classList.add('nomad-surge');
+ if(active)clearTimeout(active);
+ active=setTimeout(function(){if(p.isConnected)p.classList.remove('nomad-surge');active=null},900);
+},true);
+})();
+</script>"""
+    s=s.replace("</body>",surge+"\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added reactive summoning surge and reduced-motion support")
+else: print("Summoning surge already applied")
