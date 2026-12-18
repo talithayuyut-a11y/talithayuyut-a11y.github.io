@@ -9,6 +9,7 @@ index=(root/"index.html").read_text(encoding="utf-8")
 game=(root/"game39.html").read_text(encoding="utf-8")
 manifest=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
 css=(root/"nomad-final-polish.css").read_text(encoding="utf-8")
+visual=(root/"visual-quality-v30.js").read_text(encoding="utf-8")
 checks={
  "Login loads current game": "frame.src='./game39.html'" in index,
  "Login offers guest": "id=\"guest\"" in index,
@@ -22,6 +23,7 @@ checks={
  "Session expiry preserves save": "เซสชันหมดอายุ" in index,
  "Mobile CSS linked": "nomad-final-polish.css" in index,
  "Mobile CSS safe area": "safe-area-inset-bottom" in css,
+ "Dark atmosphere grade": all(x in visual for x in ["darkRender","toneMappingExposure","bg.multiplyScalar(.42)","fog.multiplyScalar(.52)"]),
  "Game content": len(game)>100000 and "id=\"sheet\"" in game,
  "Manifest installed scope": manifest.get("scope")=="./" and manifest.get("start_url")=="./",
  "Manifest icons": all((root/i["src"]).is_file() for i in manifest["icons"]),
