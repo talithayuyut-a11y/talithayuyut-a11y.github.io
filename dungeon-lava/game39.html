@@ -816,7 +816,7 @@ const TOWNS=[
  {id:2,name:'เมืองฟักทองแดง',x:4,z:-12,g:{x:10,z:-2},kind:'g_pumpkin'},
  {id:3,name:'เมืองหิมะคริสตัล',x:14,z:10,g:{x:20,z:18},kind:'g_yeti'}];
 // Zoned firelight and scorched stone. Batch all ruins into a single draw call.
-const townFires=[],mistTints=[0x8e647a,0x788059,0xab543a,0x879cc8,0xcf4820].map(c=>new THREE.Color(c));
+const townFires=[],mistTints=[0x49283e,0x264641,0x733626,0x354a70,0xcf4820].map(c=>new THREE.Color(c));
 const V29_TERRAIN=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');let seed=29;for(let y=0;y<8;y++)for(let z=0;z<8;z++){seed=(seed*1664525+1013904223)>>>0;const k=220+seed%34;x.fillStyle='rgb('+k+','+k+','+k+')';x.fillRect(z*4,y*4,4,4);}x.fillStyle='#c7c7c7';x.fillRect(0,31,32,1);x.fillRect(31,0,1,32);return c;})());V29_TERRAIN.magFilter=THREE.NearestFilter;V29_TERRAIN.minFilter=THREE.NearestMipmapNearestFilter;
 (function gen(){
  const TOP=[[0x586254,0x454f46,0x65685b],[0x49513c,0x393e30,0x55553d],[0x704635,0x67402f,0x79543c],[0x9aaaba,0x8c9bad,0x8393a8],[0x382c36,0x322733,0x49313a]];
@@ -841,6 +841,10 @@ const V29_TERRAIN=new THREE.CanvasTexture((()=>{const c=document.createElement('
    if(Math.max(dx,dz)<8&&Math.min(dx,dz)<1.6){
     c.setHex([0x574953,0x49473c,0x5a413b,0x657083][town.id]).multiplyScalar(.78+.32*hash(x,z));break;
    }
+  }
+  for(const t of TOWNS){
+   const r=Math.hypot(x-t.x,z-t.z);
+   if(r<13){c.lerp(new THREE.Color([0x292333,0x202a29,0x38201d,0x243147][t.id]),.72*Math.min(1,(13-r)/5)).multiplyScalar(.67+.22*hash(x,z));break}
   }
   topIM.setColorAt(nt++,c);
   const r=hash(i*3.1,j*7.7);if(nearTown(x,z,10)||dc<11)continue;
@@ -936,7 +940,9 @@ const PSZ={t_spring:4.6,t_summer:5,t_autumn:4.6,t_winter:5.4,t_dead:4.2,h0:5.4,h
 const PMC={};function pmat(id,own){if(own)return new THREE.MeshLambertMaterial({vertexColors:true,emissive:VOX[id].glow?0x553318:0,transparent:true});return PMC[id]||(PMC[id]=new THREE.MeshLambertMaterial({vertexColors:true,emissive:VOX[id].glow?0x553318:0}));}
 function prop(id,x,y,z,ry=0,s=1,par=scene,own=false){const m=new THREE.Mesh(voxGeo(id).body,pmat(id,own));m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(s);m.castShadow=true;m.receiveShadow=true;par.add(m);return m;}
 function buildProps(){const groups={},O=new THREE.Object3D();
- for(const p of PQ){const[id,x,y,z,ry,sc,inst,tag]=p;if(inst){(groups[id]=groups[id]||[]).push(p);continue;}const m=prop(id,x,y,z,ry,sc);if(tag==='flame'||tag==='glow')flames.push(m);if(tag==='spin'){m.userData.spin=1;flames.push(m);}if(tag==='flame')m.userData.flick=1;}
+ for(const p of PQ){const[id,x,y,z,ry,sc,inst,tag]=p;if(inst){(groups[id]=groups[id]||[]).push(p);continue;}const m=prop(id,x,y,z,ry,sc);
+ if(/^h[0-3]$/.test(id)){m.material.color.setHex([0x584657,0x43504b,0x633830,0x445674][+id[1]]);m.material.emissive.setHex(0x080408)}
+ if(tag==='flame'||tag==='glow')flames.push(m);if(tag==='spin'){m.userData.spin=1;flames.push(m);}if(tag==='flame')m.userData.flick=1;}
  for(const id in groups){const L_=groups[id],im=new THREE.InstancedMesh(voxGeo(id).body,pmat(id),L_.length);L_.forEach((p,i)=>{O.position.set(p[1],p[2],p[3]);O.rotation.set(0,p[4],0);O.scale.setScalar(p[5]);O.updateMatrix();im.setMatrixAt(i,O.matrix);});im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;scene.add(im);}}
 // voxel model: the original art projected onto a rounded voxel body (front/back/side views)
 // ---------- RIG: fully jointed voxel characters + shared animation system ----------
@@ -2141,15 +2147,15 @@ function anim(dt,time){
  animDrops(dt);medAnim(dt,time);vilTick(dt,time);npcTick(dt,time);arrowTick();for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt/.6;if(g.t>=1){scene.remove(g.m);g.m.material.dispose&&g.m.material.dispose();rings.splice(i,1);continue;}g.m.scale.setScalar(.5+g.t*g.r);g.m.material.opacity=.9*(1-g.t);}
  // sky by zone
  const sp=CUT?cam.position:L,bb=biomeOf(dV(sp.x,sp.z)),hellK=bb===4?1:0;weather(dt,time,bb);
- const day=.5+.5*Math.cos(time/360*Math.PI*2),dk=.45+.55*day;DAY.k=day;
+ const day=(.5+.5*Math.cos(time/360*Math.PI*2))*(hellK?1:.38),dk=.43+.49*day;DAY.k=day;
  hemi.intensity+=((.75-hellK*.25)*dk-hemi.intensity)*Math.min(1,dt*2);sun.intensity+=((.95-hellK*.45)*(.25+.75*day)-sun.intensity)*Math.min(1,dt*2);
- sun.color.setRGB(1,.82+.16*day,.62+.33*day);scene.background.multiplyScalar(1);NIGHT.copy(SKYC[bb]).multiplyScalar(dk);scene.background.lerp(NIGHT,Math.min(1,dt*1.5));scene.fog.color.copy(scene.background).lerp(mistTints[bb],.29);
+ sun.color.setRGB(.66+.19*day,.72+.14*day,1);scene.background.multiplyScalar(1);NIGHT.copy(SKYC[bb]).multiplyScalar(dk);scene.background.lerp(NIGHT,Math.min(1,dt*1.5));scene.fog.color.copy(scene.background).lerp(mistTints[bb],.29);
  townFires.forEach((fire,j)=>{
   const t=time+j*3.61;
-  fire.intensity=1.58+.19*Math.sin(t*7)+.08*Math.sin(t*17.3)+.28*(1-day);
+  fire.intensity=2.05+.19*Math.sin(t*7)+.08*Math.sin(t*17.3)+.28*(1-day);
  });
  // Keep the combat area clear and soften the distant lava horizon.
- scene.fog.far+=([54,51,49,56,48][bb]-scene.fog.far)*Math.min(1,dt*2);
+ scene.fog.far+=([41,39,38,43,48][bb]-scene.fog.far)*Math.min(1,dt*2);
  rim.intensity=.42+.22*hellK+.12*(1-day);
  sun.position.set(L.x-20,40,L.z+25);sun.target.position.set(L.x,0,L.z);
  // camera
@@ -2365,9 +2371,34 @@ if(S.side.fin>=2)burnVillage();
 
 // ---------- villagers (voxel style matching the heroes) ----------
 const VILS=[];
+const adultRoles={v_guard:'ทหาร',v_merchant:'พ่อค้า',v_farmer:'ชาวนา',v_woman:'ชาวเมือง'};
+function ritualTarget(v){
+ return !CH&&!CUT&&VILS.includes(v)&&Object.hasOwn(adultRoles,v.k)&&v.root.visible&&
+  !(S.ritual38?.away?.[VILS.indexOf(v)]>Date.now())&&dist2(v.pos,L)<7;
+}
+function manualStrike(v){
+ if(S.auto||!ritualTarget(v))return false;
+ const actor=heroes.find(h=>h.alive&&dist2(h.pos,v.pos)<7);
+ if(!actor)return false;
+ faceTo(actor,v.pos);actor.swing=1;actor.skT=1;
+ ring(v.pos,0xe14732,2);sparks(v,0xcf5444,16);
+ S.ritual38??={away:{},cage:[]};S.ritual38.away[VILS.indexOf(v)]=Date.now()+60000;
+ v.fall40=.72;v.to=null;save();return true;
+}
+function seal40(){
+ const ticks=Array.from({length:24},(_,n)=>'<path transform="rotate('+n*15+')" d="M0 -86l3 5 -3 5 -3 -5Z M0 -91v4"/>').join('');
+ return '<svg aria-hidden="true" class="seal40" viewBox="-104 -104 208 208" fill="none" stroke="currentColor"><g class="orbit40"><circle r="96"/><circle r="92" stroke-dasharray="20 4 2 4"/><circle r="72"/>'+ticks+'</g><g class="reverse40"><path d="M0 -71L61 35H-61Z M0 71L61 -35H-61Z"/><circle r="46"/><circle r="41" stroke-dasharray="5 3"/></g><g class="heart40"><path d="M0 -34L14 0 0 34 -14 0Z M-29 0H29 M0 -26V26"/><circle r="6" fill="currentColor"/></g></svg>';
+}
 TOWNS.forEach(T=>['v_farmer','v_woman','v_child','v_merchant','v_guard'].forEach((k,j)=>{const v=voxHero(k),root=new THREE.Group();root.add(v.t);if(k==='v_child')root.scale.setScalar(.78);scene.add(root);
  const a=j/5*6.283+T.id;VILS.push({k,v,root,town:T,pos:new THREE.Vector3(T.x+Math.cos(a)*4,2,T.z+Math.sin(a)*4),to:null,wt:Math.random()*3,face:Math.random()*6,walk:0});}));
-function vilTick(dt,time){if(typeof ELDER!=='undefined'&&ELDER.v&&ELDER.v.rig&&ELDER.g.visible!==false)RIG.pose(ELDER.v,{time,dt,spd:0,atk:-1,skill:-1,hit:0,dead:-1,stun:0});for(const p of VILS){const far=dist2(p.pos,L)>46||(S.ritual38?.away[VILS.indexOf(p)]||0)>Date.now(),gone=S.side&&S.side.fin>=2&&p.town.id===0;p.root.visible=!far&&!gone&&!(CUT&&CUT.kind==='ending'&&p.town.id===0&&CUT.i>=4);if(far||gone)continue;
+function vilTick(dt,time){if(typeof ELDER!=='undefined'&&ELDER.v&&ELDER.v.rig&&ELDER.g.visible!==false)RIG.pose(ELDER.v,{time,dt,spd:0,atk:-1,skill:-1,hit:0,dead:-1,stun:0});for(const p of VILS){
+ if(p.fall40>0){
+  p.fall40=Math.max(0,p.fall40-dt);
+  p.root.rotation.z=(1-p.fall40/.72)*1.48;
+  if(!p.fall40){p.root.visible=false;p.root.rotation.z=0}
+  continue;
+ }
+ const far=dist2(p.pos,L)>46||(S.ritual38?.away[VILS.indexOf(p)]||0)>Date.now(),gone=S.side&&S.side.fin>=2&&p.town.id===0;p.root.visible=!far&&!gone&&!(CUT&&CUT.kind==='ending'&&p.town.id===0&&CUT.i>=4);if(far||gone)continue;
  p.wt-=dt;if(p.wt<=0){p.wt=2+Math.random()*5;p.to=Math.random()<.6?{x:p.town.x+(Math.random()-.5)*13,z:p.town.z+(Math.random()-.5)*13}:null;
   if(!p.to&&dist2(p.pos,L)<6){p.face=Math.atan2(-(L.z-p.pos.z),L.x-p.pos.x);}}
  if(p.to){const dx=p.to.x-p.pos.x,dz=p.to.z-p.pos.z,d=Math.hypot(dx,dz);if(d>.2){const s=Math.min(d,1.3*dt);p.pos.x+=dx/d*s;p.pos.z+=dz/d*s;p.face=Math.atan2(-dz,dx);p.walk+=s*3;}else p.to=null;}
@@ -3528,6 +3559,13 @@ for(let j=0;j<3;j++){
  const g=new THREE.Group(),c=[0xffab55,0x64ecff,0xef69bc][j],x=VIL.x-3+j*3,z=VIL.z+6;
  g.position.set(x,gY(x,z),z);scene.add(g);gates.push(g);
  function block(x,y,z,w,h,d,color,lit=false){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lit?new THREE.MeshBasicMaterial({color}):new THREE.MeshPhongMaterial({color}));m.position.set(x,y,z);g.add(m);return m}
+ if(j===2){
+  const outer=rune38(0xff552b,12),inner=rune38(0xffc278,7);
+  outer.position.y=.09;outer.scale.setScalar(1.47);inner.position.y=.14;inner.scale.setScalar(.82);
+  g.add(outer,inner);g.r38=outer;g.inner40=inner;
+  g.orb=new THREE.Mesh(new THREE.OctahedronGeometry(.23),new THREE.MeshBasicMaterial({color:0xff844c,wireframe:true}));
+  g.add(g.orb);continue;
+ }
  block(0,.075,0,2.42,.15,1.95,0x39344b);
  for(let s of [-1,1])for(let b of [-1,1]){
  block(.76*s,.53,.4*b,.24,.94,.24,j?0x514863:0x633929);
@@ -3547,7 +3585,7 @@ $('#gate38').onclick=()=>open(near<0?0:near+3);
 const base=render;render=function(){base();if(['hero','bag','shop'].includes(TAB)){let b=$('#shB');if(!b.querySelector('.link38')){let l=document.createElement('button');l.className='link38';l.textContent='⚒ โรงหลอม  ·  ลองชุด  /  คลัง  /  พิธี';l.onclick=e=>{e.stopPropagation();open(TAB==='bag'?2:0)};b.prepend(l)}}};
 const btn=(key,t,ok=true,cl='')=>'<button class="'+cl+'" data-z38="'+key+'" '+(ok?'':'disabled')+'>'+t+'</button>',row=(t,b)=>'<section><div>'+t+'</div>'+b+'</section>',sm=x=>'<small>'+x+'</small>',grid=x=>'<div class="grid38">'+x+'</div>';
 function target(type){
- let arr=type==='d'?foes().filter(x=>!CH&&x.alive&&!BIG(x.kind)&&x.hp<=x.max*.5):VILS.filter(x=>x.k!=='v_child'&&x.root.visible&&!(state().away[VILS.indexOf(x)]>Date.now()));
+ let arr=type==='d'?foes().filter(x=>!CH&&x.alive&&!BIG(x.kind)&&x.hp<=x.max*.5):VILS.filter(ritualTarget);
  return arr.filter(x=>dist2(x.pos,L)<7).sort((x,y)=>dist2(x.pos,L)-dist2(y.pos,L))[0]
 }
 function show(msg=''){
@@ -3571,7 +3609,10 @@ function show(msg=''){
  body=row('ผลึกวิญญาณ'+sm('หินรูน '+(S.inv.rune||0)+'/2 · 100 ทอง'),btn('wake',(q.rank||0)>=5?'สูงสุด':q.rank?'เสริมพลัง':'ปลุกวิญญาณ',own&&(q.rank||0)<5));
  body+=sm('ผู้พิทักษ์จะปรากฏและใช้พลังอัตโนมัติเมื่อมีศัตรูใกล้ตัว')+btn('p5','♨ แท่นสังเวย')
  }else{
- body=sm('ปีศาจ +'+(100*tribute39(i,'d')).toFixed(1)+'% ATK · ชาวบ้าน +'+(100*tribute39(i,'v')).toFixed(1)+'% HP')+grid(['d','v'].map((x,j)=>btn('cap'+x,j?'จับชาวบ้าน':'จับปีศาจ',C.length<12)).join(''))+sm('รัศมี 7 ม. · นอกดันเจี้ยน · ปีศาจ HP ≤ 50% · ชาวบ้านกลับใน 60 วิ')+row('กรง '+C.length+'/12',btn('trap',st.trap?'ปิดดักจับ':'ดักปีศาจอัตโนมัติ'));
+ const nearby=VILS.filter(ritualTarget);
+ body='<div class="rite40">'+seal40()+'</div>'+sm('ปีศาจ +'+(100*tribute39(i,'d')).toFixed(1)+'% ATK · ชาวบ้าน +'+(100*tribute39(i,'v')).toFixed(1)+'% HP')+grid(['d','v'].map((x,j)=>btn('cap'+x,j?'จับชาวบ้าน':'จับปีศาจ',C.length<12)).join(''))+sm('รัศมี 7 ม. · นอกดันเจี้ยน · ปีศาจ HP ≤ 50% · ชาวบ้านกลับใน 60 วิ')+row('กรง '+C.length+'/12',btn('trap',st.trap?'ปิดดักจับ':'ดักปีศาจอัตโนมัติ'));
+ body+='<details class="manual40"><summary>โจมตีมนุษย์ · เลือกเอง</summary>'+sm(S.auto?'ปิดล่าออโต้ก่อน · ออโต้โจมตีเฉพาะปีศาจ':'เลือกเป้าหมายในระยะ 7 ม. · กลับมาใน 60 วิ')+
+ (nearby.map(v=>row(adultRoles[v.k]+' · '+dist2(v.pos,L).toFixed(1)+' ม.',btn('strike'+VILS.indexOf(v),'โจมตี',!S.auto))).join('')||sm('เข้าใกล้ชาวบ้านนอกดันเจี้ยน'))+'</details>';
  body+=sm('สังเวยแล้วใช้คืนไม่ได้ · สูงสุดประเภทละ 10 ครั้ง');body+=C.map((x,j)=>row(x.n+sm((x.t==='d'?'โจมตี':'ชีวิต')+' +'+(100*tribute39(i,x.t)).toFixed(1)+'% · '+(q[x.t]||0)+'/10'),btn('feed'+j,'สังเวย',own&&(q[x.t]||0)<10)+btn('free'+j,'ปล่อย'))).join('')
  }
  panel.innerHTML='<article>'+head+'<output>'+msg+'</output>'+body+'</article>';
@@ -3591,6 +3632,13 @@ panel.onclick=e=>{
  let st=state(),h=S.heroes[i],a=path38(i),q=h.soul38||(h.soul38={}),msg='สำเร็จ';
  if(z[0]==='p'){page=+z.slice(1);pick();return show()}
  if(z[0]==='t'&&z!=='trap'){if(page)w=+z.slice(1);else k=+z.slice(1);return show()}
+ if(z.startsWith('strike')){
+  const v=VILS[Number(z.slice(6))];
+  if(S.auto||!ritualTarget(v))return show('เลือกเป้าหมายไม่ได้');
+  if(!confirm('สังหาร'+adultRoles[v.k]+'หรือไม่? เป้าหมายจะกลับมาใน 60 วินาที'))return;
+  if(!manualStrike(v))return show('ขยับทีมเข้าใกล้เป้าหมาย');
+  close();return
+ }
  if(z==='trap'){st.trap=!st.trap}
  else if(z.startsWith('cap')){let x=z.slice(3);if(!capture(x,target(x)))return show('ไม่มีเป้าหมายในระยะ')}
  else if(z.startsWith('free')){let x=st.cage.splice(+z.slice(4),1)[0];if(x.t==='v')delete st.away[x.index]}
@@ -3613,6 +3661,24 @@ panel.onclick=e=>{
  let u=heroes.find(x=>x.i===i);if(u){refresh(u);if(z==='wake'||z.startsWith('feed')){ring(u.pos,a.c.getHex(),6);sparks(u,a.c.getHex(),25)}}
  save();show(msg)
 };
+let preview40=null;
+const spiritCache=new Map();
+function animateSpirit40(t){
+ const p=preview40;
+ if(!p||t-p.last<.05||!p.canvas.isConnected)return;
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced&&p.last)return;
+ p.last=t;
+ let v=spiritCache.get(p.id);
+ if(!v){v=voxHero(p.id);spiritCache.set(p.id,v)}
+ const elapsed=reduced?2:t-p.start;
+ if(v.rig)RIG.pose(v,{time:t,dt:.05,spd:0,atk:-1,skill:elapsed<1.2?elapsed/1.2:-1,dead:-1,hit:0,stun:0});
+ v.t.rotation.y=-Math.PI/2+(reduced?0:.3*Math.sin(t*1.3));
+ const h=v.h;
+ PCAM.position.set(0,h*.83,h*2.78);PCAM.lookAt(0,h*.54,0);
+ PSC.add(v.t);PORTR.render(PSC,PCAM);PSC.remove(v.t);
+ const ctx=p.canvas.getContext('2d');ctx.clearRect(0,0,220,220);ctx.drawImage(PORTR.domElement,0,0);
+}
 // V39 • shared navigation inside the existing game and save scope
 {
 const hub=document.createElement('div');
@@ -3624,7 +3690,7 @@ const button=(a,t,c='',off=false)=>`<button class="${c}" data-hub="${a}" ${off?'
 const cp=i=>{let s=heroStats(i);return s.hp+s.atk*8};
 const portrait=i=>`<img alt="" src="${portOf(HIDS[i])}">`;
 const wallet=()=>`<header><b>CP ${fmt(power())}</b><span>🪙 ${fmt(S.gold)}</span><span>◆ ${S.inv.gem}</span><span>ᛟ ${S.inv.rune}</span>${button('x','✕','red')}</header>`;
-function leave(){hub.hidden=true;hub.replaceChildren();PAUSED=prior}
+function leave(){preview40=null;hub.hidden=true;hub.replaceChildren();PAUSED=prior}
 function openHub(n=0){
  if(slot>=S.team.length)slot=0;
  if(CUT||dlgOn||pend||!panel.hidden)return;
@@ -3654,7 +3720,7 @@ function party(){
 }
 function summon(){
  const cost=gachaCost();
- return `<div class="altar"><div class="rates">SSR　5%<br>SR　27%<br>R　68%</div><div class="prize">ซ้ำ +1 ★<br>ครบ 5 ★<br>รับ 3 ◆</div>
+ return `<div class="altar ${results.length?'revealed40':''}">${seal40()}<canvas class="spirit40" aria-hidden="true" width="220" height="220"></canvas><div class="rates">SSR　5%<br>SR　27%<br>R　68%</div><div class="prize">ซ้ำ +1 ★<br>ครบ 5 ★<br>รับ 3 ◆</div>
  ${results.length?'<div class="draws">'+results.map((i,j)=>button('h'+i,portrait(i)+HEROES[i].rar+' '+(GNEW[j]?'ใหม่':G37[j]?'+3 ◆':'+1 ★'),HEROES[i].rar)).join('')+'</div>':''}</div>
  <small>สุ่ม 10 ครั้ง รับอย่างน้อย 1 ตัวระดับ SR ขึ้นไป</small>
  <div class="flex">${button('one','อัญเชิญ ×1<small>🪙 '+fmt(cost)+'</small>','red',S.gold<cost)}${button('ten','อัญเชิญ ×10<small>🪙 '+fmt(cost*9)+' · −10%</small>','purple',S.gold<cost*9)}</div>
@@ -3663,6 +3729,11 @@ function summon(){
 function paint(keep=false){
  const y=keep?hub.querySelector('main')?.scrollTop:0;
  hub.innerHTML='<article>'+wallet()+'<h2>'+titles[page]+'</h2><main>'+(page===1?party():page===2?summon():mapView())+'</main><footer>'+labels.map((x,j)=>button('p'+j,'<i style="background-position:'+(5.55+j*22.22)+'% 97.35%"></i>'+x,j===page?'active':'')).join('')+'</footer></article>';
+ preview40=null;
+ if(page===2){
+  const best=results.length?results.reduce((a,b)=>['R','SR','SSR'].indexOf(HEROES[a].rar)>=['R','SR','SSR'].indexOf(HEROES[b].rar)?a:b):S.team[0];
+  preview40={id:HEROES[best].id,canvas:hub.querySelector('.spirit40'),start:performance.now()/1000,last:0};
+ }
  hub.querySelector('main').scrollTop=y||0;afTime()
 }
 function afTime(){let el=$('#af39');if(el){let s=Math.max(0,Math.floor(afkSec()));el.textContent=Math.floor(s/3600)+' ชม. '+Math.floor(s/60)%60+' น. '+s%60+' วิ / 8 ชม.';hub.querySelector('[data-hub=af]').disabled=s<30}}
@@ -3709,8 +3780,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!hub.hidden)leav
 
 let clock=0;
 return (t,dt)=>{
+ if(preview40)animateSpirit40(t);
  if(!PAUSED)for(let u of heroes)if(u.vm&&u.alive){motion38(u.vm,u.i,t);if(dt>0)cast38(u,dt)}
- gates.forEach((g,n)=>{g.visible=dist2(g.position,L)<44;if(g.orb){g.orb.rotation.y=t;g.orb.position.y=1.66+.113*Math.sin(t*2);g.r38.rotation.y=t*.6}});
+ gates.forEach((g,n)=>{g.visible=dist2(g.position,L)<44;if(g.orb){g.orb.rotation.y=t;g.orb.position.y=1.66+.113*Math.sin(t*2);g.r38.rotation.y=t*.6;if(g.inner40){g.inner40.rotation.y=-t*.9;g.orb.position.y=.78+.14*Math.sin(t*2)}}});
  let idx=gates.findIndex(g=>dist2(g.position,L)<1.85);if(idx!==near){near=idx;$('#gate38').innerHTML=idx<0?'✥<small>สำรวจ</small>':labels[idx+3].replace(' ','<small>')+'</small>'}
  if(dt>0&&S.ritual38?.trap&&(clock-=dt)<=0){clock=.22;if(state().cage.length<12&&capture('d',target('d'))){toast('rune','จับปีศาจแล้ว');clock=2}}
  if(!panel.hidden&&model&&t-last>.04){

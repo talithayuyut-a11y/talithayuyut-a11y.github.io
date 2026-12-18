@@ -163,3 +163,31 @@
  #view #nomadQuickBtn{width:66px;padding:4px}
  #view #mini{right:calc(var(--edgeR) + 70px)!important}
 }
+
+/* Rituals in the live party hub and forge. */
+#lava39 .altar{isolation:isolate;overflow:hidden;background-image:radial-gradient(ellipse at center,#180c2880,#090412ba 68%,#0d0916),url(soul39.jpg);background-size:cover}
+.seal40{display:block;color:#ffc88a;filter:drop-shadow(0 0 4px #ff542a);pointer-events:none;overflow:visible}
+#lava39 .altar .seal40{position:absolute;width:53%;left:23.5%;top:18%;color:#ffdfaa;filter:drop-shadow(0 0 5px #d586ff);background:radial-gradient(circle,#fff7dc99,#b548fc66 14%,#39116b44 53%,transparent 70%)}
+.seal40 g{transform-origin:50% 50%;transform-box:view-box}
+.orbit40{animation:turn40 23s linear infinite}
+.reverse40{animation:turn40 14s linear reverse infinite}
+.heart40{animation:pulse40 2s ease-in-out infinite alternate}
+#lava39 .revealed40 .seal40{animation:invoke40 .95s ease-out both}
+#lava39 .revealed40 .draws button{animation:draw40 .52s .52s ease-out backwards}
+#lava39 .revealed40 .draws button:nth-child(n+6){animation-delay:.72s}
+#lava39 .revealed40 .draws{animation:draw40 .36s .48s ease-out backwards}
+#forge38 .rite40{display:grid;place-items:center;background:radial-gradient(ellipse,#90281877,#140a12bb 65%);border-block:1px solid #87452e;margin-bottom:8px}
+#forge38 .rite40 svg{width:clamp(104px,18vh,170px)}
+#forge38 .manual40{margin:10px 0;padding:0 10px;background:#190f18;border:1px solid #814633;border-radius:9px}
+#forge38 .manual40 summary{line-height:46px;color:#ffb592;cursor:pointer}
+#forge38 .manual40 button{min-height:44px}
+@keyframes turn40{to{transform:rotate(360deg)}}
+@keyframes pulse40{from{opacity:.62;transform:scale(.85)}to{opacity:1;transform:scale(1.12)}}
+@keyframes invoke40{0%{transform:scale(.65)}55%{transform:scale(1.45) rotate(80deg);filter:drop-shadow(0 0 15px #ffd597) brightness(2)}100%{transform:scale(1.2) rotate(125deg);opacity:.5}}
+@keyframes draw40{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.seal40,.seal40 g,#lava39 .revealed40 .draws,#lava39 .revealed40 .draws button{animation:none!important}}
+#lava39 .altar canvas.spirit40{position:absolute;inset:19% auto auto 27%;width:46%;height:auto;pointer-events:none;filter:drop-shadow(0 0 9px #a76bf6)}
+#lava39 .revealed40 canvas.spirit40{top:5%;animation:appear40 .7s ease-out}
+#lava39 .revealed40 .seal40{top:4%}
+@keyframes appear40{from{opacity:0;transform:translateY(20%) scale(.6)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#lava39 .revealed40 canvas.spirit40{animation:none}}
