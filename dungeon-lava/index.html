@@ -77,7 +77,23 @@ function attachBackup(frame,session){
    setTimeout(()=>URL.revokeObjectURL(url),60000)
   }catch{btn.textContent='รอเซฟ 5 วินาที';setTimeout(()=>btn.textContent='สำรองเซฟ',5000)}
  };
- grid.append(btn)
+ grid.append(btn);
+ const restore=doc.createElement('button');restore.type='button';restore.textContent='นำเข้าเซฟ';
+ restore.onclick=()=>{
+  const picker=doc.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;doc.body.append(picker);
+  picker.onchange=async()=>{try{
+   const file=picker.files?.[0];if(!file)return;
+   if(file.size>2_000_000)throw Error('ไฟล์เซฟมีขนาดใหญ่เกิน 2 MB');
+   const data=JSON.parse(await file.text());
+   if(!data||typeof data!=='object'||!Array.isArray(data.heroes)||data.heroes.length<1||data.heroes.length>100)throw Error('รูปแบบเซฟไม่ถูกต้อง');
+   const saveKey=session.token?'lava39:'+session.username:'lavaGuest39';
+   if(!confirm('นำเข้าเซฟนี้แทนเซฟปัจจุบัน? กรุณาสำรองเซฟก่อนดำเนินการ'))return;
+   const previous=local.getItem(saveKey);if(previous)local.setItem(saveKey+':backup:'+Date.now(),previous);
+   local.setItem(saveKey,JSON.stringify(data));alert('นำเข้าเซฟแล้ว เกมจะโหลดใหม่');location.reload();
+  }catch(e){alert('นำเข้าเซฟไม่สำเร็จ: '+e.message)}finally{picker.remove()}};
+  picker.click();
+ };
+ grid.append(restore)
 }
 function play(session){
  window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
