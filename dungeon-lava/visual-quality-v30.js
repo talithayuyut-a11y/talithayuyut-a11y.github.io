@@ -21,7 +21,7 @@
       const fog=scene&&scene.fog&&scene.fog.color?scene.fog.color:null;
       const bgOld=bg?bg.clone():null,fogOld=fog?fog.clone():null;
       const lights=[];
-      if(scene&&scene.traverse)scene.traverse(o=>{
+      if(scene&&scene.children)scene.children.forEach(o=>{
         if(o.isHemisphereLight||o.isAmbientLight||o.isDirectionalLight){
           lights.push([o,o.intensity]);o.intensity*=o.isDirectionalLight?.65:.54;
         }
