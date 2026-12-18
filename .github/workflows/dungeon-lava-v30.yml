@@ -1,0 +1,45 @@
+name: Dungeon Lava V30 integration and smoke test
+on:
+  push:
+    branches: [upgrade/dungeon-lava-v30-visual-quality]
+    paths:
+      - 'dungeon-lava/integrate-v30.py'
+      - 'dungeon-lava/visual-quality-v30.js'
+      - '.github/workflows/dungeon-lava-v30.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  integrate-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: upgrade/dungeon-lava-v30-visual-quality
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Integrate V30 into the existing game
+        run: python3 dungeon-lava/integrate-v30.py
+      - name: JavaScript syntax validation
+        run: node --check dungeon-lava/visual-quality-v30.js
+      - name: Validate V30 integration and preserved save key
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('dungeon-lava/index.html').read_text()
+          assert s.count('<script src="visual-quality-v30.js"></script>')==1
+          assert s.count('window.NomadVisualV30.attach(renderer,resize);')==1
+          assert 'nomadVoxelOW_v4' in s
+          assert 'new THREE.WebGLRenderer' in s
+          print('V30 integration smoke checks passed')
+          PY
+      - name: Commit tested integration to feature branch
+        run: |
+          if ! git diff --quiet -- dungeon-lava/index.html; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dungeon-lava/index.html
+            git commit -m "Integrate tested V30 adaptive renderer"
+            git push
+          fi

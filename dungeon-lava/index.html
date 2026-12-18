@@ -314,6 +314,7 @@ header p{margin:0;color:var(--dim);font-size:14px}
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="visual-quality-v30.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -420,6 +421,7 @@ const cam=new THREE.PerspectiveCamera(42,1,.1,200);
 let W=1,H=1,zoom=1;
 function resize(){W=view.clientWidth;H=view.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.fov=cam.aspect<.7?52:42;cam.updateProjectionMatrix();}
 const ro=new ResizeObserver(resize);ro.observe(view);resize();
+window.NomadVisualV30.attach(renderer,resize);
 const hemi=new THREE.HemisphereLight(0xdfefff,0x4a3a2a,.75);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2dd,.95);sun.position.set(-20,40,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:120});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
 const BOX=new THREE.BoxGeometry(1,1,1);
