@@ -1,11 +1,23 @@
 // Dungeon Lava multiplayer relay. Deploy as a persistent Node.js WebSocket service.
 const http=require('node:http');
+const auth=require('./auth');
 const WebSocket=require('ws');
 const PORT=Number(process.env.PORT||8080);
 const rooms=new Map();
 const MAX_PLAYERS=Number(process.env.MAX_PLAYERS||4);
 const id=()=>Math.random().toString(36).slice(2,10);
-const server=http.createServer((req,res)=>{res.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});res.end(JSON.stringify({ok:true,service:'Dungeon Lava multiplayer',rooms:rooms.size}))});
+const server=http.createServer((req,res)=>{
+ const headers={'content-type':'application/json','access-control-allow-origin':process.env.ALLOWED_ORIGIN||'https://talithayuyut-a11y.github.io','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,authorization','cache-control':'no-store'};
+ function reply(status,data){res.writeHead(status,headers);res.end(JSON.stringify(data))}
+ if(req.method==='OPTIONS')return reply(204,{});
+ if(req.method==='GET'&&req.url==='/')return reply(200,{ok:true,service:'Dungeon Lava multiplayer',rooms:rooms.size});
+ if(req.method==='POST'&&['/auth/register','/auth/login'].includes(req.url)){
+  let data='';req.on('data',chunk=>{data+=chunk;if(data.length>4096)req.destroy()});
+  req.on('end',()=>{try{const body=JSON.parse(data);const result=req.url.endsWith('register')?auth.register(body.username,body.password):auth.login(body.username,body.password);reply(200,result)}catch(e){reply(400,{error:e.message})}});return;
+ }
+ if(req.method==='GET'&&req.url==='/auth/me'){const username=auth.verify((req.headers.authorization||'').replace(/^Bearer /,''));return username?reply(200,{username}):reply(401,{error:'Unauthorized'})}
+ reply(404,{error:'Not found'});
+});
 const wss=new WebSocket.Server({server,maxPayload:2048,perMessageDeflate:false});
 function send(ws,obj){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(obj))}
 function broadcast(room,obj,except){for(const p of room.values())if(p.ws!==except)send(p.ws,obj)}
@@ -16,8 +28,10 @@ wss.on('connection',ws=>{
   if(!msg||typeof msg!=='object')return;
   if(msg.type==='join'){
    if(room)return;
+   const username=auth.verify(msg.token);
+   if(!username){send(ws,{type:'error',message:'กรุณาเข้าสู่ระบบก่อน'});return}
    const code=String(msg.room||'PUBLIC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'PUBLIC';
-   const name=String(msg.name||'Adventurer').replace(/[<>]/g,'').slice(0,20);
+   const name=username;
    room=rooms.get(code);if(!room){room=new Map();rooms.set(code,room)}
    if(room.size>=MAX_PLAYERS){send(ws,{type:'error',message:'Room full'});room=null;return}
    player={id:id(),name,x:0,z:0,rot:0,ws,code};room.set(player.id,player);
