@@ -17,3 +17,21 @@ if tag not in s:
 else: print("Already patched")
 
 # Trigger automated guarded repair after workflow installation.
+
+# Mobile UI refinement: prevent horizontal overflow and improve touch interaction.
+ui_tag="/* NOMAD MOBILE UI PASS 2026-12-18 */"
+if ui_tag not in s:
+    if "</head>" not in s: raise SystemExit("Missing document head; refusing UI edit")
+    css='''<style>/* NOMAD MOBILE UI PASS 2026-12-18 */
+html,body{max-width:100%;overflow-x:hidden}
+#sheet,#shB{box-sizing:border-box}
+#shB{min-width:0;overflow-x:hidden;overscroll-behavior-y:contain}
+#shB img{max-width:100%}
+#sheet button,#tabs button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:480px){#shB .cg,#shB .hg{min-width:0}#shB button{min-width:0}}
+@media(prefers-reduced-motion:reduce){#sheet *,#tabs *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>'''
+    s=s.replace("</head>",css+"\\n</head>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Applied mobile UI refinement")
+else: print("Mobile UI refinement already applied")
