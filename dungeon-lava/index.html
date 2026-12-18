@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V29 · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V37 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -118,7 +118,7 @@ header p{margin:0;color:var(--dim);font-size:14px}
 </style>
 <header><div class="wrapx">
   <h1>ดันเจี้ยนลาวา · Voxel Idle RPG</h1>
-  <p>v1.3 — กาชาฮีโร่ จัดทีม คราฟต์อุปกรณ์</p>
+  <p>V37 · ทีมฮีโร่ · กาชา · คราฟต์</p>
 </div></header>
 
 <style>
@@ -411,7 +411,7 @@ const avgLv=()=>S.team.reduce((a,i)=>a+S.heroes[i].lv+S.heroes[i].gear*2.3,0)/6;
 
 // ---------- three ----------
 const view=$('#view');
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=(()=>{try{return new THREE.WebGLRenderer({antialias:true})}catch(e){try{return new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'})}catch(err){const el=document.getElementById('loading');el.style.cssText='position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:22px;background:#160f24;color:white;z-index:9999;pointer-events:auto';el.innerHTML='<b>เปิดกราฟิก 3D ไม่สำเร็จ</b><p>ลองเปิดเกมใน Safari หรือ Chrome ที่รองรับ WebGL</p><button class="btn">ลองใหม่</button>';el.querySelector('button').onclick=()=>location.reload();throw err}}})();
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 view.prepend(renderer.domElement);$('#loading').remove();
 const scene=new THREE.Scene();
