@@ -1,0 +1,38 @@
+name: Apply Dungeon Lava hard mode
+on:
+  push:
+    branches: [nomad/dungeon-lava-hard-mode-20261219]
+    paths:
+      - dungeon-lava/apply_hard_mode.py
+      - .github/workflows/dungeon-lava-apply-hard-mode.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Patch gameplay source
+        run: python dungeon-lava/apply_hard_mode.py
+      - name: Validate gameplay changes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('dungeon-lava/game39.html').read_text()
+          for marker in ["Math.pow(1.185,l-1)*1.12", "p.boss?1.4:p.guard?1.2:1", "ATK.phase2?1.18:1"]:
+              assert marker in s, marker
+          print('Hard-mode assertions passed')
+          PY
+          python dungeon-lava/smoke_test.py
+      - name: Commit applied patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dungeon-lava/game39.html
+          git commit -m "Apply hard-mode combat balancing to game39" || exit 0
+          git push origin HEAD:nomad/dungeon-lava-hard-mode-20261219
