@@ -1,7 +1,7 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dungeon Lava V31 | Character Workshop</title><style>*{box-sizing:border-box}body{margin:0;background:#0c0914;color:#fff;font:14px system-ui}header{padding:12px 16px;background:#1a1023;border-bottom:1px solid #5e3542}h1{font-size:20px;margin:0;color:#ffb34d}p{margin:4px 0;color:#b9adc5}.wrap{display:grid;grid-template-columns:220px 1fr;height:calc(100dvh - 72px)}aside{overflow:auto;background:#16101f;padding:8px}button{background:#281b37;color:white;border:1px solid #514064;border-radius:7px;padding:10px;text-align:left;cursor:pointer}button.active{border-color:#ffb34d;background:#4a2833}aside button{display:block;width:100%;margin:3px 0}main{position:relative;min-width:0}canvas{display:block}#hud{position:absolute;left:12px;top:12px;background:#150e1bcc;padding:10px;border-radius:8px;pointer-events:none}#views{position:absolute;bottom:12px;left:12px;display:flex;gap:5px}#views button{padding:8px}#note{position:absolute;bottom:12px;right:12px;color:#ddd;font-size:11px;background:#111a;padding:8px;max-width:230px}@media(max-width:650px){.wrap{grid-template-columns:115px 1fr}aside button{font-size:11px;padding:8px}#note{display:none}h1{font-size:17px}}#ref-panel{position:absolute;right:12px;top:12px;width:min(40%,380px);max-height:54%;overflow:auto;background:#120e1eea;border:1px solid #a55d3c;border-radius:10px;padding:8px;z-index:3}#ref-panel img{display:block;width:100%;height:auto;border-radius:5px}#ref-panel strong{display:block;color:#ffc66e;margin-bottom:5px}#ref-panel small{color:#d7c4b8}#ref-panel button{padding:4px 7px;float:right}#ref-panel.closed{width:auto}#ref-panel.closed img,#ref-panel.closed small{display:none}@media(max-width:650px){#ref-panel{width:45%;top:8px;right:8px;padding:5px}#ref-panel strong{font-size:10px}#ref-panel small{font-size:9px}}</style></head><body><header><h1>DUNGEON LAVA · V31 CHARACTER WORKSHOP</h1><p>ต้นแบบโมเดล 3D แยกเอกลักษณ์ 18 อาชีพ · หมุนตรวจหน้า/ข้าง/หลัง · ยังไม่ใช่โมเดล Final</p></header><div class="wrap"><aside id="roster"></aside><main id="stage"><div id="ref-panel"><button id="ref-toggle" type="button">ซ่อน</button><strong>MASTER REFERENCE · ภาพต้นฉบับ</strong><input id="ref-upload" type="file" accept="image/*" aria-label="เลือกภาพอ้างอิง"><img id="ref-image" alt="ภาพอ้างอิงต้นฉบับ" loading="lazy" style="display:none"><small id="ref-caption">ใช้ตรวจเทียบ ไม่ใช่โมเดลที่สร้างเสร็จ</small></div><div id="hud"></div><div id="views"><button data-a="0">หน้า</button><button data-a="1.5708">ข้าง</button><button data-a="3.14159">หลัง</button><button id="spin">หมุน</button></div><div id="note">โมเดล Procedural Prototype สำหรับตรวจรูปทรงก่อนปั้นรายละเอียดให้ตรงภาพ Master Reference</div></main></div><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
 const data=[
-['Knight','นักดาบ','N',0x9b392f,0xa6a8b9,'sword','cape'],
-['Paladin','อัศวิน','N',0xf3c443,0xddd9ed,'shield','crown'],
+['Knight','นักดาบ','SR',0x9b392f,0xa6a8b9,'sword','cape'],
+['Paladin','อัศวิน','SR',0xf3c443,0xddd9ed,'shield','crown'],
 ['Archer','นักธนู','N',0x438b42,0x326d3a,'bow','hood'],
 ['Mage','นักเวท','N',0x7b3bc0,0x56318e,'staff','hat'],
 ['Priest','นักบวช','N',0xffd884,0xf6f1e2,'staff','hood'],
@@ -98,9 +98,48 @@ const enemies=[
 ['Dragon Queen','แกรนด์ดราก้อน','BOSS',0x9e3ad9,'dragon'],
 ['Seven Sins Avatar','อวตารเทพบาปทั้งเจ็ด','ULTIMATE',0x7c36b5,'avatar']];
 data.push(...enemies.map(e=>[e[0],e[1],e[2],e[3],e[3],'none',e[4]]));
+
+/* Reference-guided hero detail pass: unique pixel hair, garments, headgear, armor, silhouettes. */
+function refineHero(i){
+ const g=actor, d=data[i], name=d[0];
+ const add=(w,h,dep,x,y,z,c,metal=0)=>box(g,w,h,dep,x,y,z,c,metal);
+ const gold=0xffc845,white=0xf7f0e4,black=0x1d1728,blue=0x1b69cf,purple=0x7032b5,red=0xc52c2c;
+ const hair=d[3],cloth=d[4];
+ // Pixel stepped hair rather than a single generic hair slab.
+ for(let k=0;k<7;k++){const x=(k-3)*.137,hh=.12+((k*7+i*3)%4)*.065;add(.145,hh,.17,x,2.94-hh*.25,.36,hair);}
+ for(let side of [-1,1])add(.18,.26,.32,side*.43,2.72,.02,hair);
+ // Small class-colored trim and belt buckle.
+ add(.72,.12,.49,0,1.1,.06,0x483021,1);add(.18,.18,.09,0,1.1,.34,gold,1);
+ const cape=(c)=>{add(1.06,.98,.1,0,1.28,-.48,c);add(.35,.42,.12,-.34,.68,-.5,c);add(.35,.42,.12,.34,.68,-.5,c)};
+ const pauldrons=(c)=>{for(const v of [-1,1]){add(.42,.35,.56,v*.56,1.93,0,c,1);add(.25,.11,.59,v*.6,2.15,0,gold,1)}};
+ const brim=(c)=>{add(1.55,.12,1.25,0,2.97,0,c);add(.83,.15,.81,0,3.29,0,c);add(.5,.45,.58,0,3.48,0,c);add(.5,.11,.62,0,3.27,.02,gold)};
+ const wings=(c)=>{for(const v of [-1,1]){for(let n=0;n<4;n++){let p=add(.3,.85-n*.08,.12,v*(.63+n*.28),2.12-n*.1,-.58,c);p.rotation.z=v*(.42+n*.12)}}};
+ const crown=(c)=>{add(.95,.16,.82,0,3.08,0,c,1);for(let j=-2;j<=2;j++)add(.15,.2+(j%2===0?.17:0),.17,j*.18,3.26,0,c,1)};
+ const visor=(c)=>{add(.92,.17,.12,0,2.79,.42,c,1);for(let v of [-1,1]){add(.32,.22,.12,v*.24,2.82,.49,0x71d8ff,1);add(.06,.23,.14,v*.42,2.82,.51,gold,1)}};
+ const horns=(c)=>{for(let v of [-1,1]){let h=add(.22,.66,.3,v*.38,3.35,0,c,1);h.rotation.z=-v*.45}};
+ if(name==='Knight'){cape(red);pauldrons(0xd5d5dc);add(.3,.18,.12,0,1.88,.28,gold,1);}
+ if(name==='Paladin'){pauldrons(gold);add(.78,.14,.52,0,2.01,0,blue,1);crown(gold);add(.16,.52,.12,0,1.52,.29,gold,1);}
+ if(name==='Archer'){cape(0x195d28);add(.98,.17,.98,0,2.94,0,0x238b34);add(.8,.18,.2,0,2.6,.42,0x1b6b2b);add(.2,.9,.2,.38,1.3,-.3,0x85502b);}
+ if(name==='Mage'){brim(purple);cape(0x58208f);add(.19,.16,.1,.85,2.9,.5,0xeb4eff);}
+ if(name==='Priest'){add(1.08,.25,.87,0,2.97,0,white);add(.2,.35,.15,0,3.12,.43,gold,1);add(.18,.46,.08,0,1.54,.26,gold,1);add(.48,.12,.09,0,1.61,.27,gold,1);}
+ if(name==='Rogue'){cape(0x9b152a);add(.93,.2,.85,0,2.91,0,white);add(.98,.23,.15,0,2.12,.43,red);}
+ if(name==='Lancer'){pauldrons(0x1c74e5);cape(blue);for(let k=0;k<4;k++)add(.13,.23,.14,-.26+k*.17,3.04,.03,0x26a3ff);}
+ if(name==='Berserker'){pauldrons(0x78332a);cape(red);for(let v of [-1,1])add(.25,.38,.32,v*.68,2.25,0,0xadb0b9,1);}
+ if(name==='Gunner'){visor(0x6a4b31);add(.65,.2,.22,.89,1.55,.58,0x42434b,1);cape(0xc59b48);}
+ if(name==='Alchemist'){add(.2,.3,.2,.43,2.94,.12,gold);for(let k=0;k<5;k++){let a=k*6.283/5;add(.16,.16,.14,.43+Math.cos(a)*.17,2.94+Math.sin(a)*.17,.2,0xff8cc8)}add(.55,.3,.14,0,1.45,.28,gold,1);}
+ if(name==='Engineer'){visor(0x9d6b2b);pauldrons(0xe99b20);add(.65,.5,.36,0,1.55,-.45,0x7c5434,1);add(.4,.26,.45,-.87,1.2,.05,0x9d9da8,1);}
+ if(name==='Light Priest'){add(.95,.22,.82,0,2.99,0,white);add(.23,.32,.13,0,3.12,.4,gold);cape(0x72bce8);add(.28,.58,.1,0,1.48,.29,0x55cfff);}
+ if(name==='Dragon Knight'){horns(gold);pauldrons(red);wings(red);cape(0x991b1a);add(.82,.24,.5,0,2.88,.12,0xc71f19);}
+ if(name==='Ice Mage'){for(let v of [-1,1])for(let k=0;k<3;k++){let p=add(.18,.35+k*.15,.19,v*(.35+k*.15),3.15+k*.08,-.1,0x9eefff);p.rotation.z=v*.35}cape(0x3878c9);add(.5,.65,.2,.87,3.06,.25,0x64dcff);}
+ if(name==='Shadow Assassin'){cape(0x1d1531);add(1.04,.27,.92,0,2.97,0,0xe8e5f0);add(.95,.23,.16,0,2.19,.43,black);pauldrons(0x3b284e);}
+ if(name==='Archbishop'){wings(white);crown(gold);cape(white);add(.16,.55,.12,0,1.58,.3,gold);add(.52,.13,.13,0,1.65,.31,gold);}
+ if(name==='Flame Lord'){horns(gold);wings(0xf15a16);pauldrons(0xc62819);crown(0xffad17);cape(0x9c1a16);}
+ if(name==='Light Blade'){wings(white);crown(gold);cape(white);add(.9,.2,.45,0,1.96,0,gold,1);add(.38,.14,.12,0,1.55,.31,gold,1);}
+}
+
 const heroBuild=build;
 build=function(i){
- if(i<18+npcData.length){heroBuild(i);return;}
+ if(i<18+npcData.length){heroBuild(i);if(i<18)refineHero(i);return;}
  if(actor)scene.remove(actor);
  const e=enemies[i-18-npcData.length], [name,thai,rar,color,kind]=e;
  actor=new THREE.Group();scene.add(actor);
@@ -120,7 +159,7 @@ build=function(i){
  document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',j===i));
  rot=0;actor.rotation.y=0;
 };
-\ndata.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
+data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{auto=false;rot=+b.dataset.a});document.getElementById('spin').onclick=()=>auto=!auto;
 function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
 
