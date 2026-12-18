@@ -636,3 +636,48 @@ gate.querySelector('[data-register]').onclick=function(){act('register')};
     p.write_text(s,encoding="utf-8")
     print("Added mandatory login and registration screen")
 else:print("Account gate already applied")
+
+# Account migration V16: preserve existing local saves and associate them with the signed-in user.
+migration_tag="NOMAD_EXISTING_PLAYER_MIGRATION_V16"
+if migration_tag not in s:
+    anchor=" reveal();\n var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click();"
+    replacement=""" await migrate(data.username,data.token,base);
+ reveal();
+ var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click();"""
+    if s.count(anchor)!=1:raise SystemExit("Migration login anchor missing")
+    s=s.replace(anchor,replacement,1)
+    anchor2="function reveal(){gate.remove();"
+    helper=r"""async function migrate(username,token,base){
+ var key='nomadVoxelOW_v4',bound='nomadSaveOwner',raw=localStorage.getItem(key),owner=localStorage.getItem(bound);
+ try{
+  var response=await fetch(base+'/account/save',{headers:{authorization:'Bearer '+token}});
+  if(!response.ok)throw Error('ไม่สามารถอ่านข้อมูลเซฟบนเซิร์ฟเวอร์');
+  var remote=(await response.json()).save;
+  if(remote){
+   if(raw&&!owner){localStorage.setItem('nomadPreMigrationBackup',raw)}
+   if(owner&&owner!==username&&raw)localStorage.setItem('nomadBackup_'+owner,raw);
+   localStorage.setItem(key,JSON.stringify(remote));localStorage.setItem(bound,username);
+   return;
+  }
+  if(raw&&(!owner||owner===username)){
+   var parsed=JSON.parse(raw);
+   var uploaded=await fetch(base+'/account/save',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(parsed)});
+   if(!uploaded.ok)throw Error('ไม่สามารถย้ายเซฟเก่าขึ้นเซิร์ฟเวอร์');
+   localStorage.setItem(bound,username);localStorage.setItem('nomadPreMigrationBackup',raw);
+  }else if(owner&&owner!==username){
+   localStorage.setItem('nomadBackup_'+owner,raw||'');
+   localStorage.removeItem(key);localStorage.setItem(bound,username);
+  }else localStorage.setItem(bound,username);
+ }catch(e){error.textContent='การย้ายเซฟไม่สำเร็จ: '+e.message;throw e}
+}
+"""
+    if s.count(anchor2)!=1:raise SystemExit("Migration reveal anchor missing")
+    s=s.replace(anchor2,helper+anchor2,1)
+    anchor3="if(res.ok){reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()}"
+    replacement3="if(res.ok){var identity=await res.json();await migrate(identity.username,token,url());reveal();var online=document.querySelector('#nomadOnlinePanel [data-connect]');if(online)online.click()}"
+    if s.count(anchor3)!=1:raise SystemExit("Migration resume anchor missing")
+    s=s.replace(anchor3,replacement3,1)
+    s=s.replace("</body>","<!-- NOMAD_EXISTING_PLAYER_MIGRATION_V16 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added existing-player account migration with local backups")
+else:print("Existing-player migration already applied")
