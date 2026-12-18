@@ -3804,5 +3804,20 @@ gate.querySelector('[data-register]').onclick=function(){act('register')};
 })();
 </script>
 <!-- NOMAD_DARK_MMO_UI_V21 -->
+<script>/* NOMAD_UNICODE_KEYBOARD_V22 */
+(function(){
+ function apply(){
+  var username=document.querySelector('#nomadAuthGate [data-user]');
+  if(username){username.placeholder='ชื่อผู้ใช้ ภาษาไทย / English / ภาษาอื่น';username.maxLength=30;username.setAttribute('inputmode','text');username.setAttribute('autocapitalize','none');username.setAttribute('spellcheck','false')}
+  var password=document.querySelector('#nomadAuthGate [data-pass]');
+  if(password){password.setAttribute('autocomplete','current-password');password.setAttribute('inputmode','text')}
+  var chat=document.querySelector('#nomadChatPanel input');
+  if(chat){chat.setAttribute('inputmode','text');chat.setAttribute('lang','th')}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+ new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<!-- NOMAD_UNICODE_KEYBOARD_V22 -->
 </body>
 </html>
