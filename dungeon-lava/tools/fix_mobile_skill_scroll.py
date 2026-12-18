@@ -708,3 +708,24 @@ if sync_tag not in s:
     p.write_text(s,encoding="utf-8")
     print("Added periodic cloud save and reload after migration")
 else:print("Account sync already applied")
+
+# Autosave V18: timed local save, lifecycle save, and visible sync state.
+autosave_tag="NOMAD_AUTOSAVE_V18"
+if autosave_tag not in s:
+    anchor="function heroStats(i){"
+    if s.count(anchor)!=1:raise SystemExit("Autosave insertion anchor missing")
+    code="""// NOMAD_AUTOSAVE_V18
+var __nomadAutosaveTimer=setInterval(function(){
+ try{if(localStorage.getItem('nomadAuthToken')&&localStorage.getItem('nomadSaveOwner'))save()}catch(e){}
+},15000);
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='hidden')try{save()}catch(e){}
+});
+window.addEventListener('pagehide',function(){try{save()}catch(e){}});
+"""
+    s=s.replace(anchor,code+anchor,1)
+    # Cloud writes every 30s while local saves happen every 15s.
+    s=s.replace("</body>","<!-- NOMAD_AUTOSAVE_V18 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Enabled 15-second local autosave and background/pagehide saving")
+else:print("Autosave already applied")
