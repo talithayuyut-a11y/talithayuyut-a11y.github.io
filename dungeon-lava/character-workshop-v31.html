@@ -55,7 +55,72 @@ if(weapon==='gun'){box(actor,.78,.3,.32,.86,1.5,.35,0x858d99,1);box(actor,.4,.18
 if(weapon==='hammer'){box(actor,.15,1.25,.15,.85,1.62,.3,0x71512b);box(actor,.85,.4,.45,.85,2.35,.3,0x8c969e,1)}
 if(weapon==='potion'){let p=cyl(actor,.23,.18,.43,.85,1.45,.45,0xd35cff);box(actor,.22,.14,.23,.85,1.73,.45,0xe4bf7d)}
 document.getElementById('hud').innerHTML='<b>'+String(i+1).padStart(2,'0')+' · '+thai+'</b><br>'+name+' · '+rar+'<br><small>3D Procedural / distinct silhouette</small>';document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',j===i));rot=0;actor.rotation.y=0}
-data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
+
+/* V31 expansion: 18 NPCs and 17 enemies / guardians / bosses. */
+const npcData=[
+['King Aldrin','กษัตริย์อัลดริน','NPC',0xf6d36b,0x8b1f31,'sword','crown'],
+['Princess Elia','องค์หญิงเอเลีย','NPC',0xf37cb2,0xf4d3df,'staff','crown'],
+['Commander Garan','ผู้บัญชาการการัน','NPC',0x4b3329,0x8b302b,'sword','cape'],
+['Archmage Elmor','ปราชญ์เอลมอร์','NPC',0xd3d6e6,0x63349d,'staff','hat'],
+['High Priestess Seraphine','นักบวชใหญ่เซราฟีน','NPC',0xffe5a4,0xf9f5e6,'staff','hood'],
+['Guildmaster Rex','หัวหน้ากิลด์เร็กซ์','NPC',0x503c2d,0x585a69,'sword','cape'],
+['Merchant Thomas','พ่อค้าโทมัส','NPC',0x6c4933,0x947450,'potion','hat'],
+['Blacksmith Bruno','ช่างตีเหล็กบรูโน','NPC',0x964b2a,0x665c56,'hammer','goggles'],
+['Alchemist Lily','นักเล่นแร่ลิลลี่','NPC',0xe77ca5,0x846c4c,'potion','goggles'],
+['Enchanter Veron','นักอัญมณีเวรอน','NPC',0x7da4de,0xf0f0f4,'staff','hood'],
+['Gacha Mia','ผู้ดูแลกาชา มีอา','NPC',0x9c5fd7,0x8744a4,'staff','hat'],
+['Storage Billy','ผู้ดูแลคลังบิลลี่','NPC',0x8b6547,0x735841,'hammer','hat'],
+['Quest Master','ผู้มอบหมายเควส','NPC',0x438c40,0x49673d,'bow','hood'],
+['Arena Master','ผู้คุมสนามประลอง','NPC',0xc74232,0x6b3d37,'axe','spikes'],
+['Dungeon Guide','ไกด์ดันเจี้ยน','NPC',0x483178,0x3d2c55,'staff','hood'],
+['Raid Officer','เจ้าหน้าที่เรด','NPC',0xb9b9bd,0x45434b,'axe','horns'],
+['Event Manager','ผู้ดูแลกิจกรรม','NPC',0xf37bb4,0x923e82,'staff','hat'],
+['Teleporter','ผู้ส่งผ่านมิติ','NPC',0x4e8ef4,0x285db7,'staff','hat']];
+data.push(...npcData);
+const enemies=[
+['Slime','สไลม์','NORMAL',0x229dff,'slime'],
+['Bat','ค้างคาว','NORMAL',0x843bb8,'bat'],
+['Skeleton','โครงกระดูก','NORMAL',0xe4e1d8,'skeleton'],
+['Goblin','ก็อบลิน','NORMAL',0x70c421,'goblin'],
+['Mushroom','เห็ดพิษ','NORMAL',0xe83e4b,'mushroom'],
+['Ice Golem','โกเล็มน้ำแข็ง','ELITE',0x51caff,'golem'],
+['Lava Golem','โกเล็มลาวา','ELITE',0xef5421,'golem'],
+['Ent','เอนท์','ELITE',0x5f9d35,'ent'],
+['Dark Knight','อัศวินมืด','ELITE',0x6b36a1,'knight'],
+['Witch','แม่มด','ELITE',0x9d43c8,'witch'],
+['Stone Guardian','โกเล็มหิน','GUARDIAN',0x787d75,'golem'],
+['Sakura Guardian','ซากุระพิทักษ์','GUARDIAN',0xf078b9,'ent'],
+['Sun Guardian','ยักษ์ทานตะวัน','GUARDIAN',0xf5bf24,'sun'],
+['Pumpkin King','ราชาฟักทอง','GUARDIAN',0xff8421,'pumpkin'],
+['Yeti','ราชันเยติน้ำแข็ง','GUARDIAN',0xb8e6fa,'yeti'],
+['Lava Boss','จอมปีศาจลาวา','BOSS',0xff4e15,'demon'],
+['Lich King','แกรนด์วิซาร์ด','BOSS',0x8b4bdc,'lich'],
+['Dragon Queen','แกรนด์ดราก้อน','BOSS',0x9e3ad9,'dragon'],
+['Seven Sins Avatar','อวตารเทพบาปทั้งเจ็ด','ULTIMATE',0x7c36b5,'avatar']];
+data.push(...enemies.map(e=>[e[0],e[1],e[2],e[3],e[3],'none',e[4]]));
+const heroBuild=build;
+build=function(i){
+ if(i<18+npcData.length){heroBuild(i);return;}
+ if(actor)scene.remove(actor);
+ const e=enemies[i-18-npcData.length], [name,thai,rar,color,kind]=e;
+ actor=new THREE.Group();scene.add(actor);
+ const dark=0x25202b,glow=rar==='BOSS'||rar==='ULTIMATE'?0xff661c:0xa85cff;
+ const cube=(w,h,d,x,y,z,c)=>box(actor,w,h,d,x,y,z,c,1);
+ const sphere=(r,x,y,z,c)=>{let o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat(c));o.position.set(x,y,z);o.castShadow=true;actor.add(o);return o};
+ const eyes=(y,spacing=.25)=>{for(let v of [-1,1])cube(.12,.14,.07,v*spacing,y,.48,rar==='BOSS'?0xffa600:0xff386f)};
+ if(kind==='slime'){sphere(.95,0,.98,0,color);eyes(1.16,.28)}
+ else if(kind==='bat'){sphere(.48,0,1.75,0,color);for(let v of [-1,1]){let w=cube(1.1,.17,.35,v*.8,1.8,0,color);w.rotation.z=v*.38;cube(.14,.35,.18,v*.27,2.2,.1,0xd9b4ee)}eyes(1.85,.18)}
+ else if(kind==='skeleton'){cube(.7,.8,.34,0,1.45,0,0xe9e5db);cube(.85,.8,.72,0,2.35,0,0xe9e5db);for(let v of [-1,1]){cube(.17,.9,.2,v*.55,1.4,0,0xe9e5db);cube(.2,.9,.23,v*.22,.55,0,0xe9e5db)}eyes(2.4,.22)}
+ else if(kind==='mushroom'){cube(.5,1,.45,0,.75,0,0xf1d4bf);let cap=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,8,0,Math.PI*2,0,Math.PI/2),mat(color));cap.position.y=1.55;actor.add(cap);for(let v of [-1,1])sphere(.2,v*.5,2,.35,0xffffff);eyes(1,.17)}
+ else if(kind==='goblin'){cube(.75,1,.48,0,1.1,0,color);cube(.9,.7,.75,0,2.05,0,color);for(let v of [-1,1]){let ear=cube(.55,.18,.25,v*.67,2.1,0,color);ear.rotation.z=-v*.3;cube(.23,.8,.28,v*.55,1.1,0,color);cube(.25,.65,.33,v*.25,.35,0,color)}eyes(2.15)}
+ else if(['golem','ent','sun','yeti','demon','avatar'].includes(kind)){let scale=kind==='avatar'?1.4:kind==='demon'?1.25:1;actor.scale.setScalar(scale);cube(1.45,1.5,.9,0,1.5,0,color);cube(1.2,.95,.9,0,2.7,0,color);for(let v of [-1,1]){cube(.7,1.4,.75,v*1.15,1.4,0,color);cube(.55,1,.65,v*.45,.3,0,color)}eyes(2.78,.3);if(kind==='sun'){for(let a=0;a<12;a++){let t=a*Math.PI/6;let p=cube(.4,.85,.25,Math.cos(t)*1.02,2.75+Math.sin(t)*1.02,-.1,0xffcc25);p.rotation.z=t-Math.PI/2}}if(kind==='ent')for(let v of [-1,1]){let p=cube(.25,1.2,.25,v*.65,3.4,0,0x5a3c27);p.rotation.z=v*.5}if(kind==='demon'||kind==='avatar'){for(let v of [-1,1]){let p=cube(.35,.85,.4,v*.4,3.5,0,glow);p.rotation.z=v*.35}}}
+ else if(kind==='dragon'){cube(1.25,1.2,1.7,0,1.2,0,color);cube(.9,.85,1.1,0,2.25,.45,color);for(let v of [-1,1]){let wing=cube(1.5,1.35,.18,v*1.3,2,-.6,color);wing.rotation.z=-v*.38;cube(.28,1.1,.35,v*.65,.5,.35,color);cube(.25,.75,.3,v*.36,3.05,.4,0xffb82e)}eyes(2.4)}
+ else {cube(.8,1.1,.55,0,1.3,0,color);cube(.9,.85,.7,0,2.35,0,color);for(let v of [-1,1]){cube(.28,1,.35,v*.65,1.3,0,color);cube(.3,.85,.4,v*.25,.4,0,color)}eyes(2.4);if(kind==='witch'||kind==='lich'){cyl(actor,.95,.35,.35,0,2.9,0,color);cyl(actor,.5,.7,.75,0,3.35,0,color)}if(kind==='pumpkin'){sphere(.65,0,2.3,.1,0xf38b21)}if(kind==='knight')for(let v of [-1,1])cube(.3,.45,.3,v*.37,3,0,0x9b8ea4)}
+ document.getElementById('hud').innerHTML='<b>'+thai+'</b><br>'+name+' · '+rar+'<br><small>Creature 3D prototype</small>';
+ document.querySelectorAll('aside button').forEach((b,j)=>b.classList.toggle('active',j===i));
+ rot=0;actor.rotation.y=0;
+};
+\ndata.forEach((d,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+d[1]+' · '+d[2];b.onclick=()=>{index=i;build(i)};document.getElementById('roster').append(b)});build(0);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{auto=false;rot=+b.dataset.a});document.getElementById('spin').onclick=()=>auto=!auto;
 function resize(){const e=document.getElementById('stage');const w=e.clientWidth,h=e.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let last=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min(.05,(t-last)/1000||0);last=t;if(auto)rot+=dt*.55;if(actor)actor.rotation.y+=(rot-actor.rotation.y)*Math.min(1,dt*8);ring.rotation.z+=dt*.14;renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script></body></html>
