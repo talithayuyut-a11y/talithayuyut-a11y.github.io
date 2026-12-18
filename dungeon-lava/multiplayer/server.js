@@ -3,6 +3,7 @@ const http=require('node:http');
 const WebSocket=require('ws');
 const PORT=Number(process.env.PORT||8080);
 const rooms=new Map();
+const MAX_PLAYERS=Number(process.env.MAX_PLAYERS||4);
 const id=()=>Math.random().toString(36).slice(2,10);
 const server=http.createServer((req,res)=>{res.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});res.end(JSON.stringify({ok:true,service:'Dungeon Lava multiplayer',rooms:rooms.size}))});
 const wss=new WebSocket.Server({server,maxPayload:2048,perMessageDeflate:false});
@@ -18,7 +19,7 @@ wss.on('connection',ws=>{
    const code=String(msg.room||'PUBLIC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'PUBLIC';
    const name=String(msg.name||'Adventurer').replace(/[<>]/g,'').slice(0,20);
    room=rooms.get(code);if(!room){room=new Map();rooms.set(code,room)}
-   if(room.size>=16){send(ws,{type:'error',message:'Room full'});room=null;return}
+   if(room.size>=MAX_PLAYERS){send(ws,{type:'error',message:'Room full'});room=null;return}
    player={id:id(),name,x:0,z:0,rot:0,ws,code};room.set(player.id,player);
    send(ws,{type:'welcome',id:player.id,room:code,players:[...room.values()].filter(p=>p!==player).map(({id,name,x,z,rot})=>({id,name,x,z,rot}))});
    broadcast(room,{type:'joined',player:{id:player.id,name,x:0,z:0,rot:0}},ws);
