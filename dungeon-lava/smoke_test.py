@@ -16,6 +16,7 @@ checks={
  "Save backup": "สำรองเซฟ" in index,
  "Save restore": "นำเข้าเซฟ" in index and "JSON.parse(await file.text())" in index,
  "Backup before restore": "':backup:'" in index,
+ "Restore keeps guest session": "frame.contentWindow.location.reload()" in index,
  "Mobile CSS linked": "nomad-final-polish.css" in index,
  "Mobile CSS safe area": "safe-area-inset-bottom" in css,
  "Game content": len(game)>100000 and "id=\"sheet\"" in game,
