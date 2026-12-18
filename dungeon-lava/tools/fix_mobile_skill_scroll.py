@@ -729,3 +729,54 @@ window.addEventListener('pagehide',function(){try{save()}catch(e){}});
     p.write_text(s,encoding="utf-8")
     print("Enabled 15-second local autosave and background/pagehide saving")
 else:print("Autosave already applied")
+
+# UI V19: compact mobile HUD, accessible quick menu, and less obstructive online controls.
+ui_tag="NOMAD_CLEAN_GAME_UI_V19"
+if ui_tag not in s:
+    css=r"""<style>/* NOMAD_CLEAN_GAME_UI_V19 */
+#nomadQuickMenu{display:none;position:absolute;z-index:45;right:10px;top:calc(58px + env(safe-area-inset-top));width:min(280px,calc(100vw - 20px));padding:12px;border:1px solid #719ab6;border-radius:12px;background:rgba(9,16,30,.96);box-shadow:0 10px 32px #0009;color:#eaf4ff}
+#nomadQuickMenu button{min-height:44px;border:1px solid #435d78;border-radius:7px;background:#1a2b43;color:#fff;padding:8px 12px;text-align:left;font-size:13px}
+#nomadQuickMenu .nq-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#nomadQuickBtn{position:absolute;z-index:46;right:10px;top:calc(8px + env(safe-area-inset-top));border:1px solid #7da7c9;border-radius:8px;background:#14233bdc;color:white;padding:9px 13px;min-height:42px;font-weight:bold}
+@media(max-width:699px){
+ #hudR{right:70px!important;max-width:calc(100vw - 180px)!important}
+ #hudR #speeds{display:none!important}
+ #hudL{max-width:55vw!important}
+ #hudL #quest{max-width:43vw!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #hudB{display:flex!important;gap:4px!important;max-width:calc(100vw - 12px)!important;overflow-x:auto!important;scrollbar-width:none!important}
+ #hudB .btn{flex:0 0 auto!important;min-height:38px!important;padding:7px 9px!important;font-size:11px!important}
+ #nomadOnlineBtn,#nomadChatBtn{display:none!important}
+ #nomadChatPanel{bottom:calc(80px + env(safe-area-inset-bottom))!important;max-height:50vh!important}
+ #nomadOnlinePanel{max-height:70vh!important;overflow:auto!important}
+ #tabs button{min-height:54px!important;line-height:1.15!important}
+ #tabs button img{max-height:25px!important;max-width:25px!important}
+}
+</style>
+<script>/* NOMAD_CLEAN_GAME_UI_V19 */
+(function(){
+ function init(){
+  var view=document.getElementById('view');if(!view||document.getElementById('nomadQuickBtn'))return;
+  var toggle=document.createElement('button');toggle.id='nomadQuickBtn';toggle.type='button';toggle.textContent='☰ เมนู';toggle.setAttribute('aria-label','เปิดเมนูเกม');toggle.setAttribute('aria-expanded','false');
+  var menu=document.createElement('div');menu.id='nomadQuickMenu';menu.setAttribute('role','menu');
+  menu.innerHTML='<div style="font-weight:700;margin-bottom:9px">เมนูเกม</div><div class="nq-grid"><button data-action="hero">ฮีโร่</button><button data-action="bag">กระเป๋า</button><button data-action="quest">ภารกิจ</button><button data-action="shop">ร้านค้า</button><button data-action="online">ออนไลน์</button><button data-action="chat">แชท</button><button data-action="save">บันทึกเกม</button><button data-action="close">ปิดเมนู</button></div>';
+  view.append(toggle,menu);
+  function show(v){menu.style.display=v?'block':'none';toggle.setAttribute('aria-expanded',String(v))}
+  toggle.onclick=function(){show(menu.style.display!=='block')};
+  menu.onclick=function(e){
+   var b=e.target.closest('button[data-action]');if(!b)return;
+   var action=b.dataset.action;show(false);
+   if(['hero','bag','quest','shop'].includes(action)){var tab=document.querySelector('#tabs [data-t="'+action+'"]');if(tab)tab.click()}
+   else if(action==='online'){var online=document.getElementById('nomadOnlineBtn');if(online)online.click()}
+   else if(action==='chat'){var chat=document.getElementById('nomadChatBtn');if(chat)chat.click()}
+   else if(action==='save'){try{if(typeof save==='function')save();else window.dispatchEvent(new Event('pagehide'))}catch(e){}}
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')show(false)});
+  document.addEventListener('pointerdown',function(e){if(menu.style.display==='block'&&!menu.contains(e.target)&&e.target!==toggle)show(false)},true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>"""
+    s=s.replace("</body>",css+"\n<!-- NOMAD_CLEAN_GAME_UI_V19 -->\n</body>",1)
+    p.write_text(s,encoding="utf-8")
+    print("Added streamlined mobile HUD and functional quick menu")
+else:print("Clean game UI already applied")
