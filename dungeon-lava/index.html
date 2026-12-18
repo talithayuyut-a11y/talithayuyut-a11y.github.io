@@ -513,11 +513,19 @@ const scene=new THREE.Scene();
    if(m.type==='welcome'){me=m.id;(m.players||[]).forEach(makePeer);status('ออนไลน์ ห้อง '+m.room+' · '+(peers.size+1)+' คน')}
    else if(m.type==='joined'){makePeer(m.player);status('ออนไลน์ · '+(peers.size+1)+' คน')}
    else if(m.type==='left'){removePeer(m.id);status('ออนไลน์ · '+(peers.size+1)+' คน')}
+   else if(m.type==='chat'){appendChat(m.name,m.message)}
    else if(m.type==='move'){var p=peers.get(m.id);if(p){p.x=m.x;p.z=m.z;p.rot=m.rot}}
    else if(m.type==='error')status(m.message||'Server error');
   };
   socket.onerror=function(){status('การเชื่อมต่อผิดพลาด')};
   socket.onclose=function(){me=null;status('ออฟไลน์');for(var id of [...peers.keys()])removePeer(id)};
+ }
+ function appendChat(name,message){
+  var log=document.getElementById('nomadChatLog');if(!log)return;
+  var line=document.createElement('div');line.style.cssText='padding:4px 2px;border-bottom:1px solid #ffffff19;overflow-wrap:anywhere';
+  var who=document.createElement('b');who.textContent=(name||'Player')+': ';who.style.color='#7de5ff';
+  var msg=document.createElement('span');msg.textContent=String(message||'').slice(0,180);
+  line.append(who,msg);log.appendChild(line);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
  }
  function init(){
   if(document.getElementById('nomadOnlineBtn'))return;
@@ -525,6 +533,16 @@ const scene=new THREE.Scene();
   ui=document.createElement('section');ui.id='nomadOnlinePanel';ui.style.cssText='display:none;position:absolute;inset:8% 5% auto;z-index:30;background:#161321f5;border:2px solid #6ecbe5;border-radius:10px;padding:15px;color:white;font:14px sans-serif;box-shadow:0 8px 40px #000b';
   ui.innerHTML='<strong style="font-size:19px">Dungeon Lava · Online Co-op</strong><p data-status>ออฟไลน์ · ต้องมีเซิร์ฟเวอร์ WebSocket</p><label>เซิร์ฟเวอร์ WSS<input data-url placeholder="wss://your-server.example" style="display:block;width:100%;padding:10px;margin:5px 0 9px;color:#fff;background:#262438;border:1px solid #7299b1"></label><label>ห้อง<input data-room value="TEST01" maxlength="12" style="display:block;width:100%;padding:9px;margin:5px 0 9px;color:#fff;background:#262438"></label><label>ชื่อตัวละคร<input data-name value="Adventurer" maxlength="20" style="display:block;width:100%;padding:9px;margin:5px 0 12px;color:#fff;background:#262438"></label><button data-connect style="padding:10px;background:#286a70;color:white">เชื่อมต่อ</button> <button data-leave style="padding:10px;background:#62353c;color:white">ออกจากห้อง</button> <button data-close style="padding:10px;background:#383244;color:white">ปิด</button><p style="font-size:12px;color:#bac9dc">ต้นแบบออนไลน์: เห็นผู้เล่นอื่นและตำแหน่งแบบเรียลไทม์ · ยังไม่ซิงค์การต่อสู้หรือไอเทม</p>';
   view.appendChild(ui);
+  var chat=document.createElement('section');chat.id='nomadChatPanel';
+  chat.style.cssText='display:none;position:absolute;z-index:29;left:8px;bottom:calc(88px + env(safe-area-inset-bottom));width:min(330px,calc(100% - 16px));background:#111b2bea;border:1px solid #6ecbe5;border-radius:9px;padding:9px;color:#fff;font:13px sans-serif';
+  var log=document.createElement('div');log.id='nomadChatLog';log.style.cssText='height:150px;overflow-y:auto;margin-bottom:7px';
+  var form=document.createElement('form');form.style.cssText='display:flex;gap:5px';
+  var input=document.createElement('input');input.placeholder='พิมพ์ข้อความถึงผู้เล่นในห้อง';input.maxLength=180;input.style.cssText='flex:1;min-width:0;background:#252d40;color:white;padding:9px;border:1px solid #678';
+  var send=document.createElement('button');send.type='submit';send.textContent='ส่ง';send.style.cssText='background:#246c79;color:white;padding:8px 12px';
+  form.append(input,send);chat.append(log,form);view.appendChild(chat);
+  var chatBtn=document.createElement('button');chatBtn.textContent='CHAT';chatBtn.id='nomadChatBtn';chatBtn.style.cssText='position:absolute;z-index:8;right:8px;top:calc(400px + env(safe-area-inset-top));background:#182b3a;color:#a5f2ff;border:2px solid #6ecbe5;padding:8px;border-radius:6px;font:bold 12px sans-serif;min-height:40px';view.appendChild(chatBtn);
+  chatBtn.onclick=function(){chat.style.display=chat.style.display==='none'?'block':'none'};
+  form.onsubmit=function(e){e.preventDefault();var message=input.value.trim();if(!message)return;if(!socket||socket.readyState!==1||!me){appendChat('ระบบ','ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์');return}socket.send(JSON.stringify({type:'chat',message:message.slice(0,180)}));appendChat('ฉัน',message);input.value=''};
   btn.onclick=function(){ui.style.display='block'};
   ui.querySelector('[data-close]').onclick=function(){ui.style.display='none'};
   ui.querySelector('[data-connect]').onclick=connect;
@@ -3595,5 +3613,6 @@ document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimation
 <!-- NOMAD_RITUAL_DRAW_GUARD_V10 -->
 <!-- NOMAD_ONLINE_TRIAL_V12 -->
 <!-- NOMAD_ONLINE_AUTOCONNECT_V13 -->
+<!-- NOMAD_ONLINE_CHAT_V14 -->
 </body>
 </html>
