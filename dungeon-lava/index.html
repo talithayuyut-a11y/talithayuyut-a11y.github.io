@@ -504,6 +504,7 @@ const scene=new THREE.Scene();
   if(socket)socket.close();for(var id of [...peers.keys()])removePeer(id);me=null;
   var url=ui.querySelector('[data-url]').value.trim();
   if(!/^wss:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(url)){status('กรอกที่อยู่เซิร์ฟเวอร์ wss:// ก่อน');return}
+  try{localStorage.setItem('nomadOnlineWss',url)}catch(e){}
   serverURL=url;room=(ui.querySelector('[data-room]').value||'PUBLIC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'PUBLIC';
   try{socket=new WebSocket(url)}catch(e){status('เชื่อมต่อไม่ได้');return}
   status('กำลังเชื่อมต่อ…');
@@ -528,6 +529,16 @@ const scene=new THREE.Scene();
   ui.querySelector('[data-close]').onclick=function(){ui.style.display='none'};
   ui.querySelector('[data-connect]').onclick=connect;
   ui.querySelector('[data-leave]').onclick=function(){if(socket)socket.close();status('ออฟไลน์')};
+  var configured='';
+  try{
+   var query=new URLSearchParams(location.search),supplied=query.get('server');
+   if(supplied){configured=supplied.replace(/^https:/i,'wss:').replace(/^http:/i,'ws:');localStorage.setItem('nomadOnlineWss',configured)}
+   else configured=localStorage.getItem('nomadOnlineWss')||'';
+  }catch(e){}
+  if(configured&&/^wss:\/\//i.test(configured)){
+   ui.querySelector('[data-url]').value=configured;
+   connect();
+  }
  }
  function loop(t){
   requestAnimationFrame(loop);
@@ -3583,5 +3594,6 @@ document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimation
 </script>
 <!-- NOMAD_RITUAL_DRAW_GUARD_V10 -->
 <!-- NOMAD_ONLINE_TRIAL_V12 -->
+<!-- NOMAD_ONLINE_AUTOCONNECT_V13 -->
 </body>
 </html>
