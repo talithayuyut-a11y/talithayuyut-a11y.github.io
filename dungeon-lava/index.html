@@ -40,7 +40,7 @@ function info(title,text,extra=''){
 $('ok').onclick=()=>$('info').close();
 $('room').textContent=local.lavaRoom||'S88';
 $('agree').checked=local.lavaTerms==='39';
-$('remember').checked=!!local.getItem(key);
+$('remember').checked=local.lavaRememberPreference!=='off';
 $('user').value=local.lavaName||'';
 $('eye').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('eye').textContent=p.type==='text'?'◎':'◉';$('eye').ariaLabel=p.type==='text'?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน'};
 $('terms').onclick=()=>info('ข้อตกลงและความเป็นส่วนตัว','ใช้ชื่อที่ไม่เปิดเผยข้อมูลส่วนตัว ห้ามคุกคามผู้อื่น ชื่อผู้เล่นและแชทจะแสดงในห้อง ระบบส่งข้อมูลเข้าสู่ระบบและเซฟไปยังเซิร์ฟเวอร์เกม รหัสผ่านเก็บเป็นค่าแฮช ตัวเลือกจดจำฉันเก็บโทเคนในเบราว์เซอร์จนหมดอายุหรือออกจากเกม เล่นแบบ Guest เก็บเซฟเฉพาะเครื่องนี้ การล้างข้อมูลเว็บจะลบเซฟในเครื่อง ร้านค้าใช้เงินในเกมเท่านั้น');
@@ -98,9 +98,9 @@ function attachBackup(frame,session){
 }
 function play(session){
  window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
- const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
+ const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);if(!session.token){try{frame.contentWindow.setInterval(()=>frame.contentWindow.save?.(),15000)}catch(e){}}frame.focus()};document.body.append(frame)
 }
-window.lavaExit=()=>{tab.removeItem(key);local.removeItem(key);local.removeItem('lavaName');location.reload()};
+window.lavaExit=()=>{tab.removeItem(key);local.removeItem(key);local.removeItem('lavaName');local.lavaRememberPreference='off';location.reload()};
 async function resume(token,username){
  const {save}=await api('/account/save',null,token),dest='lava39:'+username;
  let old=local.getItem(dest);
@@ -108,8 +108,10 @@ async function resume(token,username){
  if(!old&&!local.nomadSaveOwner&&local.nomadVoxelOW_v4&&!local.lavaMigrated&&confirm('นำเซฟเดิมในเครื่องมาใช้กับบัญชีนี้หรือไม่?')){old=local.nomadVoxelOW_v4;local.lavaMigrated=username}
  if(save&&(!old||Number(save.last||0)>Number(JSON.parse(old).last||0)))local.setItem(dest,JSON.stringify(save));
  else if(old)local.setItem(dest,old);
- local.removeItem(key);tab.removeItem(key);($('remember').checked?local:tab).setItem(key,token);
- if($('remember').checked)local.lavaName=$('user').value;else local.removeItem('lavaName');
+ local.removeItem(key);tab.removeItem(key);
+ const keep=$('remember').checked;local.lavaRememberPreference=keep?'on':'off';
+ (keep?local:tab).setItem(key,token);
+ if(keep)local.lavaName=$('user').value.trim()||username;else local.removeItem('lavaName');
  play({token,username})
 }
 async function identity(){
@@ -133,6 +135,7 @@ $('login').onsubmit=e=>{e.preventDefault();act('login')};
 $('register').onclick=()=>{if(!$('login').reportValidity()||!accepted())return;info('สร้างบัญชี','ชื่อ 3–30 ตัว หรือใช้อีเมลเป็นไอดีโดยไม่ส่งเมลยืนยัน รหัสผ่าน 8–128 ตัว หลังสมัครให้สร้างรหัสกู้คืนที่หน้าล็อกอิน','<button id="signup">ยืนยันสร้างบัญชี</button>');$('signup').onclick=()=>{$('info').close();act('register')}};
 $('code').onclick=()=>act('code');
 $('guest').onclick=()=>{if(!busy&&accepted())play({})};
+$('remember').onchange=()=>{local.lavaRememberPreference=$('remember').checked?'on':'off';if(!$('remember').checked){local.removeItem(key);local.removeItem('lavaName')}};
 $('forgot').onclick=()=>{
  info('ตั้งรหัสผ่านใหม่','กรอกชื่อผู้ใช้หรืออีเมลในหน้าหลัก แล้วใช้รหัสกู้คืนที่สร้างไว้ หากยังไม่ได้สร้าง ให้ตรวจสอบรหัสผ่านที่บันทึกไว้ในเครื่อง','<input id="recovery" placeholder="รหัสกู้คืน"><input type="password" autocomplete="new-password" id="fresh" placeholder="รหัสผ่านใหม่ 8–128 ตัว"><button id="reset">ยืนยันเปลี่ยนรหัส</button>');
  $('reset').onclick=async()=>{try{await api('/auth/reset',{username:await identity(),code:$('recovery').value.trim(),password:$('fresh').value});$('info').close();note('เปลี่ยนรหัสแล้ว กรุณาเข้าสู่ระบบ')}catch(e){$('info').querySelector('p').textContent=e.message}}
@@ -140,5 +143,5 @@ $('forgot').onclick=()=>{
 ping();
 (async()=>{let t=tab.getItem(key)||local.getItem(key);if(!t||!$('agree').checked)return;let canceled=false;
  const stop=document.createElement('button');stop.textContent='ยกเลิกการเข้าอัตโนมัติ';$('legal').prepend(stop);stop.onclick=()=>{canceled=true;window.lavaExit()};
- lock(true);note('กำลังตรวจสอบเซสชัน…');try{let a=await api('/auth/me',null,t);if(!canceled)await resume(t,a.username)}catch(e){note(e.message)}finally{lock(false);stop.remove()}})()
+ lock(true);note('กำลังตรวจสอบเซสชัน…');try{let a=await api('/auth/me',null,t);if(!canceled)await resume(t,a.username)}catch(e){if(/เข้าสู่ระบบอีกครั้ง/.test(e.message)){local.removeItem(key);tab.removeItem(key);note('เซสชันหมดอายุ กรุณาเข้าสู่ระบบด้วยบัญชีเดิม ข้อมูลเซฟยังอยู่')}else note('เชื่อมต่อบัญชีไม่ได้: '+e.message+' · ลองใหม่ได้โดยไม่ต้องสมัครใหม่')}finally{lock(false);stop.remove()}})()
 </script></html>
