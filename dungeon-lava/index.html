@@ -3439,7 +3439,7 @@ function frame(ms){
  if(ms-last<32)return;last=ms;
  if(!document.querySelector('#summon37 .promise')){if(host)setup();return}
  if(!host||!host.isConnected)setup();
- if(!ctx||!host)return;
+ if(!ctx||!host||document.hidden||!host.isConnected||!host.getClientRects().length)return;
  var w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
  var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(h*d);
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
@@ -3499,5 +3499,34 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>/* NOMAD_RITUAL_PERFORMANCE_V9 */
+(function(){
+'use strict';
+var visible=true,root=null,observer=null,frame=0,last=0;
+function sync(){
+ var next=document.querySelector('#summon37 .promise');
+ if(next===root)return;
+ if(observer){observer.disconnect();observer=null}
+ root=next;
+ if(root&&'IntersectionObserver' in window){
+  observer=new IntersectionObserver(function(entries){visible=!!(entries[0]&&entries[0].isIntersecting)},{threshold:0});
+  observer.observe(root);
+ }else visible=!!root;
+}
+function tick(t){
+ frame=requestAnimationFrame(tick);
+ if(t-last<400)return;
+ last=t;
+ sync();
+ var canvas=document.querySelector('#summon37 .nomad-ritual-canvas');
+ if(canvas)canvas.style.visibility=(visible&&!document.hidden)?'visible':'hidden';
+}
+function init(){sync();if(!frame)frame=requestAnimationFrame(tick)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+document.addEventListener('pagehide',function(){if(frame)cancelAnimationFrame(frame);frame=0;if(observer)observer.disconnect()});
+document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimationFrame(tick)});
+})();
+</script>
+<!-- NOMAD_RITUAL_DRAW_GUARD_V10 -->
 </body>
 </html>
