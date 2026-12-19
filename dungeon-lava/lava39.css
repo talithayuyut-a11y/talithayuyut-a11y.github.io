@@ -194,3 +194,6 @@
 #lava39 .atlas41{flex:none;background:#100c15;border-block:1px solid #87614c}
 #lava39 .atlas41 summary{cursor:pointer;text-align:center;color:#f1d1a4;line-height:46px;font-weight:600}
 #lava39 .atlas41 img{display:block;width:100%;height:auto}
+
+/* Keep the dialogue panel and speaker name at their original size. */
+#dlg #dlgT { zoom: 0.85; }
