@@ -1962,7 +1962,8 @@ const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function nearest(list,p){let best=null,bd=1e9;for(const u of list){const d=dist2(u.pos,p);if(d<bd){bd=d;best=u;}}return best;}
 let later=[],chunkT=0,chunkG=0,chunkX=0,combat=false,shake=0;
 function after(t,fn){const a=ATK;later.push({t,fn:()=>{const p=ATK;ATK=a;try{fn();}finally{ATK=p;}}});}
-function hurt(u,d,kind){if(!u.alive)return;if(ATK&&ATK!==u&&ATK.side!==u.side){const m=elm(ATK.el,u.el);d*=m;if(m>1&&u.side==='e'&&Math.random()<.25)num(u,'แพ้ทาง!','c');}if(u.side==='e'&&u.curse>0)d*=1.25;if(u.side==='h'&&u.shield>0)d*=.5;if(u.side==='h'&&ATK&&ATK.side==='e'){d*=ATK.phase2?1.18:1;if(ATK.pack?.boss&&Math.random()<.12)d*=1.35;}
+function hurt(u,d,kind){if(!u.alive)return;
+ if(u.side==='e'&&arenaPack(u.pack)&&dist2(L,u.pack.home)>(u.aggro?10:7))return;if(ATK&&ATK!==u&&ATK.side!==u.side){const m=elm(ATK.el,u.el);d*=m;if(m>1&&u.side==='e'&&Math.random()<.25)num(u,'แพ้ทาง!','c');}if(u.side==='e'&&u.curse>0)d*=1.25;if(u.side==='h'&&u.shield>0)d*=.5;if(u.side==='h'&&ATK&&ATK.side==='e'){d*=ATK.phase2?1.18:1;if(ATK.pack?.boss&&Math.random()<.12)d*=1.35;}
  // Early solo protection fades naturally when the party grows.
  if(u.side==='h'&&S.journey===1&&!CH)d*=[1,.42,.68,.84,.94,1,1][heroes.length];
  u.hp-=d;u.hitT=.18;if(u.side==='e'&&BIG(u.kind)&&!u.phase2&&u.hp>0&&u.hp<u.max*.5){u.phase2=1;u.skT=1;banner(u.name+' เข้าสู่เฟส 2 · คลั่ง!',0);shake=.5;if(u.vm)u.vm.phase=2;}num(u,Math.round(d),kind||(u.side==='h'?'e':''));sparks(u,u.side==='h'?0xff5a5a:0xffd34d,5);
@@ -2039,9 +2040,34 @@ view.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(
 
 // ---------- update ----------
 let huntT=null,wasCombat=false,regenT=0;
+function arenaPack(p){return !!p&&!p.ch&&!!(p.guard||p.boss);}
+function keepArena(f){
+ const p=f.pack;
+ if(!arenaPack(p)||!f.alive)return;
+ const d=dist2(f.pos,p.home);
+ if(d>5){
+  f.pos.x=p.home.x+(f.pos.x-p.home.x)*5/d;
+  f.pos.z=p.home.z+(f.pos.z-p.home.z)*5/d;
+ }
+}
+function storyPack(){
+ if(CH||S.side.fin===1)return null;
+ const q=Q[S.q.ch];
+ if(!q)return null;
+ return packs.find(p=>arenaPack(p)&&p.lvl<=avgLv()+1&&p.mobs.some(m=>m.alive&&m.kind===q.k))||null;
+}
+function resetArena(p){
+ for(const m of p.mobs){
+  m.aggro=false;m.tgt=null;m.wto=null;
+  if(!m.alive)continue;
+  m.pos.x=m.home.x;m.pos.z=m.home.z;m.hp=m.max;
+  m.phase2=0;if(m.vm)m.vm.phase=0;
+ }
+}
 function update(dt){
  for(let i=later.length-1;i>=0;i--){const l=later[i];l.t-=dt;if(l.t<=0){later.splice(i,1);l.fn();}}
  chunkT+=dt;if(chunkT>=15){const g=chunkG/chunkT,x=chunkX/chunkT;S.gps=S.gps?S.gps*.6+g*.4:g;S.xps=S.xps?S.xps*.6+x*.4:x;chunkT=chunkG=chunkX=0;}
+ for(const p of packs)if(arenaPack(p)&&p.mobs.some(m=>m.aggro)&&dist2(L,p.home)>10)resetArena(p);
  const F=foes(),aggro=F.filter(f=>f.alive&&f.aggro),party=alive(heroes);
  combat=aggro.length>0;
  // leader movement
@@ -2053,7 +2079,9 @@ function update(dt){
  else if(tapT){goal=tapT;if(dist2(L,tapT)<.4){tapT=null;marker.visible=false;}}
  else if(S.auto&&!combat&&party.length){
   const ch=chests.find(c=>!c.open&&dist2(c,L)<16);
-  if(ch)goal=ch;else{
+  const story=storyPack();
+  if(story){huntT=story;goal=story.home;}
+  else if(ch)goal=ch;else{
   if(!huntT||!huntT.mobs.some(m=>m.alive)){const lv=avgLv(),qk=(Q[S.q.ch]||{}).k;let best=null,bd=1e9;for(const p of packs){if(!p.mobs.some(m=>m.alive)||p.lvl>lv+1||p.ch)continue;const d=dist2(p.home,L)*(p.kinds.includes(qk)?.35:1);if(d<bd){bd=d;best=p;}}
    if(!best){let bl=1e9;for(const p of packs){if(!p.mobs.some(m=>m.alive)||p.ch||p.boss||p.guard||p.camp)continue;const sc=p.lvl*40+dist2(p.home,L);if(sc<bl){bl=sc;best=p;}}}huntT=best;}
   if(huntT){const m=huntT.mobs.find(m=>m.alive);goal=m?m.pos:null;}}
@@ -2080,13 +2108,16 @@ function update(dt){
    if(d>.15)stepTo(h,p,d>4?7.5:5.4,dt);else h.face=Lface;h.t=Math.min(h.t,h.int);}}
  // foes
  for(const f of F){if(!f.alive)continue;f.curse=(f.curse||0)-dt;if(f.stun>0){f.stun-=dt;continue;}
-  if(!f.aggro){if(party.length&&!(CH&&!f.pack.ch)&&dist2(f.pos,L)<(f.pack.boss||f.pack.guard||f.pack.camp?9.5:8.5)){f.pack.mobs.forEach(m=>{m.aggro=true;if(f.pack.boss||f.pack.guard||f.pack.camp)m.skT=1;});if(f.pack.boss)banner('จอมปีศาจลาวาตื่นแล้ว!');else if(f.pack.guard)banner(f.pack.mobs[0].name+' คลั่งแล้ว!');else if(f.pack.camp)banner('แก๊งคูคลักซ์แคลนบุก!',1);}
+  if(!f.aggro){
+   const arena=arenaPack(f.pack);
+   if(arena&&dist2(f.pack.home,L)>7){stepTo(f,f.home,5,dt);continue;}
+   if(party.length&&!(CH&&!f.pack.ch)&&(arena||dist2(f.pos,L)<(f.pack.camp?9.5:8.5))){f.pack.mobs.forEach(m=>{m.aggro=true;if(f.pack.boss||f.pack.guard||f.pack.camp)m.skT=1;});if(f.pack.boss)banner('จอมปีศาจลาวาตื่นแล้ว!');else if(f.pack.guard)banner(f.pack.mobs[0].name+' คลั่งแล้ว!');else if(f.pack.camp)banner('แก๊งคูคลักซ์แคลนบุก!',1);}
    else{f.wt-=dt;if(f.wt<=0){f.wt=rnd(2,5);f.wto={x:f.home.x+rnd(-2.5,2.5),z:f.home.z+rnd(-2.5,2.5)};}if(f.wto&&!BIG(f.kind))stepTo(f,f.wto,1.2,dt);continue;}}
   if((!f.pack.ch&&dist2(f.pos,f.home)>22)||!party.length){f.pack.mobs.forEach(m=>{m.aggro=false;m.hp=m.max;m.tgt=null;});continue;}
   let t=f.tgt;if(!t||!t.alive){const kn=heroes.find(h=>h.cls==='knight')||heroes[0];t=f.tgt=(f.melee&&kn.alive&&Math.random()<.65)?kn:nearest(party,f.pos);}
   const range=f.melee?(BIG(f.kind)?2.8:1.4):6,d=dist2(f.pos,t.pos);
   if(d>range)stepTo(f,t.pos,BIG(f.kind)?3:4,dt);else{f.t-=dt;if(f.t<=0){f.t=f.int;act(f,t);f.tgt=null;}}}
- separate(party);separate(aggro);
+ separate(party);separate(aggro);for(const f of F)keepArena(f);
  for(const c of chests)if(!c.open&&dist2(c,L)<2.4)openChest(c);
  // pack respawn
  for(const p of packs){if(p.mobs.every(m=>!m.alive)){if(p.camp&&!p.cleared){p.cleared=1;if(S.side.gi&&S.side.gang===p.camp-1){S.side.gang++;banner('กวาดล้าง'+GANG[p.camp-1].t+'!',1);say(GANGTXT[S.side.gang]);save();}}p.respawn+=dt;if(p.respawn>(p.boss?90:p.guard?60:p.camp?90:25)&&dist2(p.home,L)>14)spawnPack(p);}}
@@ -2778,7 +2809,7 @@ $('#afk').addEventListener('click',()=>{const sec=afkSec();if(sec<30){toast('che
 function objective(){if(S.side.fin===1)return{x:VIL.x,z:VIL.z,t:'บัญชาสุดท้ายของเทพสูงสุด',s:'กลับไปยังเมืองซากุระ'};
  const q=Q[S.q.ch];if(q){if(q.k==='boss')return{x:CAS.x,z:CAS.z,t:q.t,s:q.g+' · แนะนำ Lv '+bossPack.lvl};const T=TOWNS.find(t=>t.kind===q.k);if(T){const p=packs.find(p=>p.guard===T.id+1);return{x:T.g.x,z:T.g.z,t:q.t,s:q.g+' · แนะนำ Lv '+(p?p.lvl:'?')};}}
  return{x:CAS.x,z:CAS.z,t:'ล่าจอมปีศาจ รอบที่ '+(S.cycle+1),s:'มัลกราธ Lv '+bossPack.lvl};}
-function goObjective(){const o=objective(),dx=o.x-L.x,dz=o.z-L.z,d=Math.hypot(dx,dz);if(!Number.isFinite(d)||d<=6){tapT=null;marker.visible=false;return;}const k=Math.max(0,(d-6)/d);tapT={x:L.x+dx*k,z:L.z+dz*k};marker.visible=true;marker.position.set(tapT.x,gY(tapT.x,tapT.z)+.05,tapT.z);toast('rune','เดินทางไปยังเป้าหมาย');}
+function goObjective(){const o=objective(),dx=o.x-L.x,dz=o.z-L.z,d=Math.hypot(dx,dz);if(!Number.isFinite(d)||d<=4){tapT=null;marker.visible=false;return;}const k=Math.max(0,(d-4)/d);tapT={x:L.x+dx*k,z:L.z+dz*k};marker.visible=true;marker.position.set(tapT.x,gY(tapT.x,tapT.z)+.05,tapT.z);toast('rune','เดินทางไปยังเป้าหมาย');}
 $('#objGo').addEventListener('click',goObjective);
 $('#askBtn').addEventListener('click',()=>{S.autoSkill=!S.autoSkill;save();uiTick();});
 // ---- skill strip: tap to cast when energy is full ----
