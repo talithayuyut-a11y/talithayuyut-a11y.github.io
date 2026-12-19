@@ -7,15 +7,23 @@
   function attach(renderer,onResize){
     if(!renderer||typeof renderer.setPixelRatio!=='function')return ()=>{};
     const mobile=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
-    const cap=mobile?1.4:1.85;
-    const floor=mobile?.85:1;
+    const cap=mobile?1:1.25;
+    const floor=mobile?.8:1;
     const native=typeof devicePixelRatio==='number'?devicePixelRatio:1;
     let dpr=Math.min(native,cap),frames=0,last=0,active=true,raf=0;
     renderer.setPixelRatio(dpr);
+    if(mobile && renderer.shadowMap)renderer.shadowMap.enabled=false;
+    // Limit expensive 3D draws without changing the game clock or save timers.
+    const interval=1000/(mobile?30:60);
+    let nextDraw=0;
     // Dark fantasy grade. Apply to the actual scene every frame, without
     // permanently modifying the game's dynamic daylight, fog or light values.
     const originalRender=renderer.render;
     const darkRender=function(scene,camera){
+      if(document.hidden)return;
+      const now=performance.now();
+      if(now+0.6<nextDraw)return;
+      nextDraw=Math.max(nextDraw+interval,now+interval*.5);
       const oldExposure=renderer.toneMappingExposure;
       const bg=scene&&scene.background&&scene.background.isColor?scene.background:null;
       const fog=scene&&scene.fog&&scene.fog.color?scene.fog.color:null;
@@ -42,10 +50,11 @@
     if(typeof THREE!=='undefined'&&THREE.sRGBEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
     const tick=(time)=>{
       if(!active)return;
-      if(!last)last=time;
+      if(document.hidden){last=0;frames=0;}
+      else if(!last)last=time;
       frames++;
       const elapsed=time-last;
-      if(elapsed>=4500){
+      if(last && elapsed>=4500){
         const fps=frames*1000/elapsed;
         const next=clamp(dpr+(fps<28?-.15:fps>52?.1:0),floor,Math.min(native,cap));
         if(Math.abs(next-dpr)>.04){
