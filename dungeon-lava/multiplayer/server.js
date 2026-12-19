@@ -14,7 +14,9 @@ const server=http.createServer((req,res)=>{
  const headers={'content-type':'application/json','access-control-allow-origin':process.env.ALLOWED_ORIGIN||'https://talithayuyut-a11y.github.io','access-control-allow-methods':'GET,POST,PUT,OPTIONS','access-control-allow-headers':'content-type,authorization','cache-control':'no-store'};
  function reply(status,data){res.writeHead(status,headers);res.end(JSON.stringify(data))}
  if(req.method==='OPTIONS')return reply(204,{});
- if(req.method==='GET'&&req.url==='/')return reply(200,{ok:true,service:'Dungeon Lava multiplayer',rooms:rooms.size});
+ if((req.method==='GET'||req.method==='HEAD')&&['/','/healthz'].includes(req.url.split('?')[0])){
+  return reply(200,{ok:true,service:'Dungeon Lava multiplayer',rooms:rooms.size});
+ }
  if(req.method==='POST'&&['/auth/register','/auth/login','/auth/code','/auth/reset'].includes(req.url)){
   let data='';req.on('data',chunk=>{data+=chunk;if(data.length>4096)req.destroy()});
   req.on('end',()=>{try{const body=JSON.parse(data);const result=req.url==='/auth/code'?auth.recoverCode(body.username,body.password):req.url==='/auth/reset'?auth.reset(body.username,body.code,body.password):req.url.endsWith('register')?auth.register(body.username,body.password):auth.login(body.username,body.password);reply(200,result)}catch(e){reply(400,{error:e.message})}});return;
