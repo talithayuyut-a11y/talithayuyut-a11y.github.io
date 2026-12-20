@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta name="lava-device43" content="1">
@@ -3042,7 +3042,7 @@ document.body.insertAdjacentHTML('beforeend',`<div id="v3d"><header><button id="
 document.getElementById('top').insertAdjacentHTML('beforeend','<span id="gear"><button id="pauseB" aria-label="หยุดเกม">⏸</button><button id="setOpen" aria-label="ตั้งค่า">⚙</button></span>');view.insertAdjacentHTML('beforeend','<div id="pauseV">หยุดเกมชั่วคราว · กด ▶ เพื่อเล่นต่อ</div>');$('#shX').textContent='‹ กลับ';
 let VW=null;
 function v3init(){if(VW)return VW;const cv=$('#v3c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
- if(R.shadowMap)R.shadowMap.enabled=true;const sc=new THREE.Scene();sc.background=new THREE.Color(0x141016);sc.add(new THREE.HemisphereLight(0xfff2e0,0x3a2030,.95));
+ if(R.shadowMap)R.shadowMap.enabled=true;const sc=new THREE.Scene();sc.background=new THREE.Color(0x141016);sc.add(new THREE.HemisphereLight(0xfff2e0,0x3a2030,.95));if(window.DungeonLavaBridge){window.DungeonLavaBridge.init({THREE:THREE,scene:sc,camera:(typeof cam!=='undefined'?cam:(typeof C!=='undefined'?C:null)),renderer:R});}
  const sun=new THREE.DirectionalLight(0xffffff,.95);sun.position.set(3,6,4);sun.castShadow=true;sc.add(sun);const lv=new THREE.PointLight(0xff6a2a,1.1,10);lv.position.set(-2,1,-2);sc.add(lv);
  const gr=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.3,10),new THREE.MeshLambertMaterial({color:0x2a2228}));gr.position.y=-.15;gr.receiveShadow=true;sc.add(gr);
  const cam=new THREE.PerspectiveCamera(35,1,.1,80);VW={R,sc,cam,gr,v:null,yaw:.5,pitch:.25,clip:'idle',ct:0,run:false,last:0,time:0,id:null};
@@ -3058,7 +3058,7 @@ let PAUSED_BY_V3=false;
 $('#v3k').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!VW)return;VW.clip=b.dataset.c;VW.ct=0;document.querySelectorAll('#v3k button').forEach(x=>x.classList.toggle('on',x===b));});
 function close3D(){$('#v3d').classList.remove('on');if(VW){VW.run=false;if(VW.v){VW.sc.remove(VW.v.t);VW.v=null;}}if(PAUSED_BY_V3){PAUSED=false;PAUSED_BY_V3=false;}}
 $('#v3x').addEventListener('click',close3D);
-function v3loop(now){const X=VW;if(!X||!X.run)return;requestAnimationFrame(v3loop);const dt=Math.min(.05,(now-X.last)/1000);X.last=now;X.time+=dt;X.ct+=dt;
+function v3loop(now){const X=VW;if(!X||!X.run)return;requestAnimationFrame(v3loop);const dt=Math.min(.05,(now-X.last)/1000);X.last=now;X.time+=dt;X.ct+=dt;if(window.DungeonLavaBridge){window.DungeonLavaBridge.update(dt);}
  const cv=$('#v3c'),w=cv.clientWidth|0,h=cv.clientHeight|0;if(w&&h&&(cv.width!==Math.round(w*X.R.getPixelRatio())||cv.height!==Math.round(h*X.R.getPixelRatio()))){X.R.setSize(w,h,false);X.cam.aspect=w/h;X.cam.updateProjectionMatrix();}
  const c=X.clip,s={time:X.time,dt,spd:c==='walk'?1.8:c==='run'?5.2:0,atk:-1,skill:-1,hit:0,dead:-1,stun:0,sp:-1,spawn:-1};
  if(c==='attack'){const k=(X.ct%1.1)/.55;s.atk=k>1?-1:k;}if(c==='skill')s.skill=Math.min(1,(X.ct%1.8)/1.2);if(c==='hit'){const k=(X.ct%.9)/.3;s.hit=k<1?1-k:0;}if(c==='death')s.dead=X.ct%3;if(c==='special')s.sp=Math.min(1,(X.ct%1.6)/.9);if(c==='spawn')s.spawn=Math.min(1,(X.ct%2)/.9);
@@ -4460,5 +4460,6 @@ document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimation
 })();
 </script>
 <!-- NOMAD_LAYOUT_CLEANUP_V23 -->
-<link rel="stylesheet" href="lava39.css"></body>
+<link rel="stylesheet" href="lava39.css"><script src="./dungeon-lava-three-bridge.js"></script>
+</body>
 </html>
