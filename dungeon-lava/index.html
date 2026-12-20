@@ -16,19 +16,26 @@ button{cursor:pointer;font-weight:700;padding:6px;min-height:40px;background:lin
 dialog{max-width:min(90vw,390px);background:#272330;color:#fff1da;border:2px solid #b88850;border-radius:8px}dialog::backdrop{background:#090811ce}dialog h3{margin-top:0;color:#ffd68b}dialog p{overflow-wrap:anywhere;white-space:pre-line}
 iframe{position:fixed;inset:0;border:0;width:100%;height:100dvh;background:#15131a}#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#100e19;z-index:4}#load[hidden]{display:none}
 @media(max-height:770px){h1{height:78cqw}main{background-position:center -22cqw}}@media(min-width:531px){h1{height:315px}main{background-position:center -210px}}
+#saved43 button{width:100%;margin-bottom:4px;overflow-wrap:anywhere}#resume43{background:linear-gradient(#345746,#1b372e);border-color:#83bf9b}#device43{color:#ffdb9e}#notice{font-size:13px}#login [hidden]{display:none!important}
 </style>
-<main><h1>Dungeon Lava</h1><form id="login">
+<main><h1>Dungeon Lava</h1><form id="login" onsubmit="return false" method="post" autocomplete="on">
 <h2>ยินดีต้อนรับสู่อาณาจักรลาวา<small>Welcome to the Lava Realm</small></h2>
 <button type="button" id="realm"><span>เปลี่ยน ›</span>แกนลาวา · <b id="room"></b><small id="online">กำลังตรวจสอบเซิร์ฟเวอร์…</small></button>
-<label>ชื่อผู้ใช้ / อีเมล<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ระบุไอดีหรืออีเมล…" required maxlength="254"></label>
-<label for="password">รหัสผ่าน (Password)</label><div style="position:relative"><input id="password" aria-label="รหัสผ่าน" type="password" required minlength="8" maxlength="128" placeholder="••••••••" autocomplete="current-password"><button class="flat" id="eye" aria-label="แสดงรหัสผ่าน" type="button">◉</button></div>
-<div class="row"><label><input id="remember" type="checkbox"> จดจำฉัน</label><button class="flat" type="button" id="forgot">ลืมรหัสผ่าน?</button></div>
+<label>ชื่อผู้ใช้ / อีเมล<input id="user" name="username" autocorrect="off" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ระบุไอดีหรืออีเมล…" required maxlength="254"></label>
+<label for="password">รหัสผ่าน (Password)</label><div style="position:relative"><input id="password" name="password" aria-label="รหัสผ่าน" type="password" required minlength="8" maxlength="128" placeholder="••••••••" autocomplete="current-password"><button class="flat" id="eye" aria-label="แสดงรหัสผ่าน" type="button">◉</button></div>
+<div class="row"><label><input id="remember" type="checkbox"> จดจำบนเครื่องนี้</label><button class="flat" type="button" id="forgot">ลืมรหัสผ่าน?</button></div>
+<div id="saved43">
+<button type="button" hidden id="resume43">เข้าอีกครั้งด้วยบัญชีเดิม</button>
+<button type="button" hidden id="device43"></button>
+<button type="button" hidden id="forget43" class="flat">ออกจากระบบและลืมบัญชี</button>
+<button type="button" hidden id="stop43">ยกเลิกการเชื่อมต่อ</button>
+</div>
 <output id="notice" role="status"></output>
 <button id="enter">เข้าสู่เกม (ENTER GAME)<small>TAP TO START</small></button>
 <div class="row"><button type="button" id="register">สร้างบัญชี</button><button type="button" id="guest">♙ GUEST</button></div>
 <div class="row"><button class="flat" type="button" id="code">สร้างรหัสกู้คืน</button><button class="flat" type="button" id="providers">วิธีเข้าเกมอื่น</button></div>
 </form>
-<div id="legal"><label><input type="checkbox" id="agree"> ยอมรับ</label><button class="flat" id="terms">ข้อตกลงและความเป็นส่วนตัว</button><small>Dungeon Lava · V41</small></div></main>
+<div id="legal"><label><input type="checkbox" id="agree"> ยอมรับ</label><button class="flat" id="terms">ข้อตกลงและความเป็นส่วนตัว</button><small>Dungeon Lava · V43</small></div></main>
 <dialog id="info"><h3></h3><p></p><div id="extra"></div><button id="ok">ปิด</button></dialog>
 <div id="load" hidden>กำลังเปิดอาณาจักรลาวา…<button onclick="location.reload()">กลับหน้าหลัก</button></div>
 <script>
@@ -43,11 +50,37 @@ $('agree').checked=local.lavaTerms==='39';
 $('remember').checked=local.lavaRememberPreference!=='off';
 $('user').value=local.lavaName||'';
 $('eye').onclick=()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('eye').textContent=p.type==='text'?'◎':'◉';$('eye').ariaLabel=p.type==='text'?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน'};
-$('terms').onclick=()=>info('ข้อตกลงและความเป็นส่วนตัว','ใช้ชื่อที่ไม่เปิดเผยข้อมูลส่วนตัว ห้ามคุกคามผู้อื่น ชื่อผู้เล่นและแชทจะแสดงในห้อง ระบบส่งข้อมูลเข้าสู่ระบบและเซฟไปยังเซิร์ฟเวอร์เกม รหัสผ่านเก็บเป็นค่าแฮช ตัวเลือกจดจำฉันเก็บโทเคนในเบราว์เซอร์จนหมดอายุหรือออกจากเกม เล่นแบบ Guest เก็บเซฟเฉพาะเครื่องนี้ การล้างข้อมูลเว็บจะลบเซฟในเครื่อง ร้านค้าใช้เงินในเกมเท่านั้น');
+$('terms').onclick=()=>info('ข้อตกลงและความเป็นส่วนตัว','ใช้ชื่อที่ไม่เปิดเผยข้อมูลส่วนตัว ห้ามคุกคามผู้อื่น ชื่อผู้เล่นและแชทจะแสดงในห้อง ระบบส่งข้อมูลเข้าสู่ระบบและเซฟไปยังเซิร์ฟเวอร์เกม รหัสผ่านเก็บเป็นค่าแฮช ตัวเลือกจดจำฉันเก็บโทเคนในเบราว์เซอร์จนหมดอายุหรือออกจากระบบ ผู้ใช้เครื่องนี้เปิดสำเนาเซฟที่จำไว้ได้ เล่นแบบ Guest เก็บเซฟเฉพาะเครื่องนี้ การล้างข้อมูลเว็บจะลบเซฟในเครื่อง ร้านค้าใช้เงินในเกมเท่านั้น');
 $('providers').onclick=()=>info('วิธีเข้าเกม','เข้าเล่นด้วยชื่อผู้ใช้หรืออีเมลที่ลงทะเบียนกับเกม หรือเลือก Guest เพื่อเล่นในเครื่อง Google, Apple และ Facebook ยังไม่เปิดให้เชื่อมต่อ');
-async function api(path,body,token){
- const r=await fetch(base+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(45000)});
- const data=await r.json();if(!r.ok)throw Error(r.status===404?'เซิร์ฟเวอร์ยังไม่เปิดใช้ฟังก์ชันนี้':r.status===401?'กรุณาเข้าสู่ระบบอีกครั้ง':data.error||'เชื่อมต่อไม่ได้');return data
+// A sleeping host may return HTML or a gateway error while starting.
+const pause43=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const unavailable43='ยังติดต่อเซิร์ฟเวอร์ไม่ได้ เช็กสัญญาณแล้วลองอีกครั้ง';
+async function api(path,body,token,signal){
+ const read=!body, retry=read||path==='/auth/login';
+ for(let i=0;;i++){
+  if(signal?.aborted)throw Error('ยกเลิกแล้ว');
+  const ctl=new AbortController(),cancel=()=>ctl.abort();
+  signal?.addEventListener('abort',cancel,{once:true});
+  const timer=setTimeout(cancel,retry?29000:70000);
+  try{
+   const r=await fetch(base+path,{method:read?'GET':'POST',cache:'no-store',headers:{...(read?{}:{'Content-Type':'application/json'}),...(token?{authorization:'Bearer '+token}:{})},body:read?undefined:JSON.stringify(body),signal:ctl.signal});
+   const data=await r.json().catch(()=>null);
+   if(!r.ok&&r.status<500&&r.status!==408){
+    const msg=r.status===429?'ลองบ่อยเกินไป กรุณารอสักครู่':r.status===401?'เซสชันหมดอายุ กรุณาเข้าด้วยบัญชีเดิม':data?.error||'เซิร์ฟเวอร์ไม่รับคำขอ';
+    throw Object.assign(Error(msg),{status:r.status,confirmed:!!data?.error});
+   }
+   if(!r.ok||!data||typeof data!=='object')throw Error(unavailable43);
+   if(path==='/account/save'&&!Object.hasOwn(data,'save'))throw Error(unavailable43);
+   if(path==='/auth/me'&&!data.username)throw Error(unavailable43);
+   if((path==='/auth/login'||path==='/auth/register')&&(!data.token||!data.username))throw Error(unavailable43);
+   return data;
+  }catch(e){
+   if(e.status||signal?.aborted)throw e;
+   if(!retry||i>=2||navigator.onLine===false)throw Error(retry?unavailable43:'ยังยืนยันผลไม่ได้ กรุณาตรวจสอบก่อนทำซ้ำ');
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
+  if(path!=='/')note('กำลังรอเซิร์ฟเวอร์เปิด · ลองใหม่ '+(i+1)+'/2');
+  await pause43(i?2500:1300);
+ }
 }
 async function ping(){
  $('online').textContent='กำลังตรวจสอบ…';
@@ -60,7 +93,7 @@ $('realm').onclick=()=>{
 };
 function accepted(){if(!$('agree').checked){note('กรุณาอ่านและยอมรับข้อตกลงก่อน');$('agree').focus();return false}local.lavaTerms='39';return true}
 let busy=false;
-function lock(b){busy=b;document.querySelectorAll('#login button').forEach(el=>el.disabled=b)}
+function lock(b){busy=b;document.querySelectorAll('#login button:not(#stop43),#login input,#agree').forEach(el=>el.disabled=b)}
 function attachBackup(frame,session){
  const doc=frame.contentDocument,grid=doc.querySelector('#nomadQuickMenu .nq-grid');
  if(!grid)return;
@@ -68,7 +101,7 @@ function attachBackup(frame,session){
  btn.type='button';btn.textContent='สำรองเซฟ';
  btn.onclick=()=>{
   try{
-   const saveKey=session.token?'lava39:'+session.username:'lavaGuest39';
+   const saveKey=session.offline43?'lavaOffline43:'+session.offline43:session.token?'lava39:'+session.username:'lavaGuest39';
    const data=JSON.parse(local.getItem(saveKey));
    if(!Array.isArray(data?.heroes))throw Error();
    const link=doc.createElement('a');
@@ -87,7 +120,7 @@ function attachBackup(frame,session){
    if(file.size>2_000_000)throw Error('ไฟล์เซฟมีขนาดใหญ่เกิน 2 MB');
    const data=JSON.parse(await file.text());
    if(!data||typeof data!=='object'||!Array.isArray(data.heroes)||data.heroes.length<1||data.heroes.length>100)throw Error('รูปแบบเซฟไม่ถูกต้อง');
-   const saveKey=session.token?'lava39:'+session.username:'lavaGuest39';
+   const saveKey=session.offline43?'lavaOffline43:'+session.offline43:session.token?'lava39:'+session.username:'lavaGuest39';
    if(!confirm('นำเข้าเซฟนี้แทนเซฟปัจจุบัน? กรุณาสำรองเซฟก่อนดำเนินการ'))return;
    const previous=local.getItem(saveKey);if(previous)local.setItem(saveKey+':backup:'+Date.now(),previous);
    local.setItem(saveKey,JSON.stringify(data));frame.contentWindow.stopForRestore41?.();alert('นำเข้าเซฟแล้ว กำลังโหลดเกมใหม่');frame.contentWindow.location.reload();
@@ -97,25 +130,88 @@ function attachBackup(frame,session){
  grid.append(restore)
 }
 function play(session){
- window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
- const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
+ if(window.lavaSession)return;window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
+ const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')||(session.offline43&&!frame.contentDocument.querySelector('meta[name="lava-device43"]'))){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
 }
-window.lavaExit=()=>{tab.removeItem(key);local.removeItem(key);local.removeItem('lavaName');local.lavaRememberPreference='off';location.reload()};
-async function resume(token,username){
- const {save}=await api('/account/save',null,token),dest='lava39:'+username;
- let old=local.getItem(dest)??local.getItem(dest+':previous41')??local.getItem(dest+':before41');
+const saved43=()=>tab.getItem(key)||local.getItem(key);
+const validSave43=v=>Array.isArray(v?.heroes)&&v.heroes.some(h=>typeof h?.id==='string');
+function localSave43(dest){
+ for(const suffix of ['',':previous41',':before41',':beforeCloud41']){
+  const raw=local.getItem(dest+suffix);if(!raw)continue;
+  try{const data=JSON.parse(raw);if(validSave43(data))return {data,raw,suffix}}catch{}
+ }
+ return null;
+}
+function device43(){
+ const user=local.lavaDevice43;
+ if(!user||!local.lavaName||local.lavaRememberPreference!=='on')return;
+ const fork='lavaOffline43:'+user;
+ const copy=localSave43(fork)||localSave43('lava39:'+user);
+ if(copy)return {user,fork,copy};
+}
+function shortcuts43(){
+ $('resume43').hidden=!saved43();
+ $('forget43').hidden=!saved43()&&!local.lavaName;
+ const d=device43();
+ $('device43').hidden=!d;
+ if(d)$('device43').textContent='เล่นเซฟในเครื่อง · '+local.lavaName;
+}
+function forget43(){
+ local.removeItem(key);tab.removeItem(key);
+ local.removeItem('lavaName');local.removeItem('lavaDevice43');
+ local.lavaRememberPreference='off';
+ $('remember').checked=false;shortcuts43();
+}
+$('forget43').onclick=()=>{forget43();$('user').value='';$('password').value='';note('ออกจากระบบแล้ว เซฟในเครื่องยังอยู่')};
+$('device43').onclick=()=>{
+ const d=device43();if(!d||busy||!accepted())return;
+ if(!confirm('เล่นสำเนาในเครื่องของ '+local.lavaName+' โดยไม่เชื่อมบัญชีออนไลน์? เซฟนี้แยกจาก Guest และเลือกใช้ได้เมื่อเข้าระบบอีกครั้ง'))return;
+ try{local.setItem(d.fork,d.copy.raw);play({offline43:d.user})}catch{note('พื้นที่จัดเก็บไม่พอ เปิดสำเนาไม่ได้')}
+};
+function home43(){
+ tab.lavaHome43='1';location.reload()
+}
+window.lavaExit=home43;
+window.lavaLogout43=()=>{forget43();home43()};
+function remember43(token,username){
+ const keep=$('remember').checked;
+ if(keep){
+  const display=local.getItem(key)===token?(local.lavaName||username):($('user').value.trim()||username);
+  local.setItem(key,token);tab.removeItem(key);
+  local.lavaName=display;local.lavaDevice43=username;
+ }else{
+  tab.setItem(key,token);local.removeItem(key);local.removeItem('lavaName');local.removeItem('lavaDevice43');
+ }
+ local.lavaRememberPreference=keep?'on':'off';
+}
+async function resume(token,username,signal){
+ if(signal?.aborted)return;
+ remember43(token,username);
+ note('กำลังตรวจเซฟในเครื่องและออนไลน์…');
+ const {save}=await api('/account/save',null,token,signal),dest='lava39:'+username;
+ if(signal?.aborted)return;
+ if(save!==null&&!validSave43(save))throw Error('ยังอ่านเซฟออนไลน์ไม่ได้ เก็บเซฟในเครื่องไว้แล้ว');
+ const prev=local.getItem(dest),copy=localSave43(dest);
+ if(prev&&!copy&&!save)throw Error('พบเซฟในเครื่องที่อ่านไม่ได้ จึงยังไม่เขียนทับ');
+ let old=copy?.raw;
  if(!old&&local.nomadSaveOwner===username)old=local.nomadVoxelOW_v4;
  if(!old&&!local.nomadSaveOwner&&local.nomadVoxelOW_v4&&!local.lavaMigrated&&confirm('นำเซฟเดิมในเครื่องมาใช้กับบัญชีนี้หรือไม่?')){old=local.nomadVoxelOW_v4;local.lavaMigrated=username}
- if(save&&(!old||Number(save.last||0)>Number(JSON.parse(old).last||0))){
-  if(!Array.isArray(save.heroes)||!save.heroes.some(h=>h&&typeof h.id==='string'))throw Error('อ่านเซฟออนไลน์ไม่ได้ · เก็บเซฟในเครื่องไว้แล้ว');
-  if(old)local.setItem(dest+':beforeCloud41',old);
-  local.setItem(dest,JSON.stringify(save));
+ let chosen=save&&(!old||Number(save.last||0)>Number(JSON.parse(old).last||0))?JSON.stringify(save):old;
+ const fork='lavaOffline43:'+username,offline=localSave43(fork);
+ let picked=false;
+ if(offline&&offline.raw!==chosen&&Number(offline.data.last||0)>Number(chosen?JSON.parse(chosen).last||0:0)){
+  if(confirm('สำเนาที่เล่นในเครื่องใหม่กว่า ต้องการใช้เซฟนี้แทนเซฟบัญชีและซิงก์ออนไลน์หรือไม่? กดยกเลิกเพื่อใช้เซฟบัญชีเดิม')){
+   if(chosen)local.setItem(dest+':beforeOffline43',chosen);
+   chosen=offline.raw;picked=true;
+  }else if(!chosen)throw Error('ยังไม่ได้เลือกเซฟ');
  }
- else if(old)local.setItem(dest,old);
- local.removeItem(key);tab.removeItem(key);
- const keep=$('remember').checked;local.lavaRememberPreference=keep?'on':'off';
- (keep?local:tab).setItem(key,token);
- if(keep)local.lavaName=$('user').value.trim()||username;else local.removeItem('lavaName');
+ if(chosen&&chosen!==prev){
+  if(prev)local.setItem(dest+':beforeCloud41',prev);
+  local.setItem(dest,chosen)
+ }
+ if(offline&&(picked||offline.raw===chosen)){
+  for(const suffix of ['',':previous41',':before41'])local.removeItem(fork+suffix)
+ }
  play({token,username})
 }
 async function identity(){
@@ -127,25 +223,64 @@ async function identity(){
 }
 async function act(kind){
  if(busy||!$('login').reportValidity()||!accepted())return;
- lock(true);note('กำลังตรวจสอบบัญชี…');
+ lock(true);note('กำลังตรวจสอบบัญชี… หากเซิร์ฟเวอร์พักอยู่อาจใช้เวลาประมาณ 1 นาที');
  try{
  const username=await identity(),password=$('password').value;
  const data=await api('/auth/'+kind,{username,password});
+ if(kind!=='code')$('password').value='';
  if(kind==='code'){info('รหัสกู้คืนครั้งเดียว','เก็บไว้ในที่ปลอดภัย รหัสเดิมถูกยกเลิกแล้ว\n'+data.code);note('');return}
  await resume(data.token,data.username)
- }catch(e){note(e.name==='Error'?e.message:'เชื่อมต่อไม่ได้ ลองใหม่หรือเล่นแบบ Guest')}finally{lock(false)}
+ }catch(e){explain43(e)}finally{lock(false);shortcuts43()}
 }
 $('login').onsubmit=e=>{e.preventDefault();act('login')};
 $('register').onclick=()=>{if(!$('login').reportValidity()||!accepted())return;info('สร้างบัญชี','ชื่อ 3–30 ตัว หรือใช้อีเมลเป็นไอดีโดยไม่ส่งเมลยืนยัน รหัสผ่าน 8–128 ตัว หลังสมัครให้สร้างรหัสกู้คืนที่หน้าล็อกอิน','<button id="signup">ยืนยันสร้างบัญชี</button>');$('signup').onclick=()=>{$('info').close();act('register')}};
 $('code').onclick=()=>act('code');
 $('guest').onclick=()=>{if(!busy&&accepted())play({})};
-$('remember').onchange=()=>{local.lavaRememberPreference=$('remember').checked?'on':'off';if(!$('remember').checked){local.removeItem(key);local.removeItem('lavaName')}};
 $('forgot').onclick=()=>{
  info('ตั้งรหัสผ่านใหม่','กรอกชื่อผู้ใช้หรืออีเมลในหน้าหลัก แล้วใช้รหัสกู้คืนที่สร้างไว้ หากยังไม่ได้สร้าง ให้ตรวจสอบรหัสผ่านที่บันทึกไว้ในเครื่อง','<input id="recovery" placeholder="รหัสกู้คืน"><input type="password" autocomplete="new-password" id="fresh" placeholder="รหัสผ่านใหม่ 8–128 ตัว"><button id="reset">ยืนยันเปลี่ยนรหัส</button>');
  $('reset').onclick=async()=>{try{await api('/auth/reset',{username:await identity(),code:$('recovery').value.trim(),password:$('fresh').value});$('info').close();note('เปลี่ยนรหัสแล้ว กรุณาเข้าสู่ระบบ')}catch(e){$('info').querySelector('p').textContent=e.message}}
 };
-ping();
-(async()=>{let t=tab.getItem(key)||local.getItem(key);if(!t||!$('agree').checked)return;let canceled=false;
- const stop=document.createElement('button');stop.textContent='ยกเลิกการเข้าอัตโนมัติ';$('legal').prepend(stop);stop.onclick=()=>{canceled=true;window.lavaExit()};
- lock(true);note('กำลังตรวจสอบเซสชัน…');try{let a=await api('/auth/me',null,t);if(!canceled)await resume(t,a.username)}catch(e){if(/เข้าสู่ระบบอีกครั้ง/.test(e.message)){local.removeItem(key);tab.removeItem(key);note('เซสชันหมดอายุ กรุณาเข้าสู่ระบบด้วยบัญชีเดิม ข้อมูลเซฟยังอยู่')}else note('เชื่อมต่อบัญชีไม่ได้: '+e.message+' · ลองใหม่ได้โดยไม่ต้องสมัครใหม่')}finally{lock(false);stop.remove()}})()
+function explain43(e){
+ if(e.status===401&&e.confirmed){
+  note('เซสชันใช้ไม่ได้แล้ว กรุณาใส่รหัสผ่านบัญชีเดิม หรือลองเซฟในเครื่อง');return
+ }
+ note(e.name==='QuotaExceededError'?'พื้นที่เบราว์เซอร์ไม่พอ กรุณาสำรองเซฟก่อน':e.name==='Error'?e.message:unavailable43)
+}
+async function reconnect43(){
+ const t=saved43();if(!t||busy||!accepted())return;
+ const ctrl=new AbortController(),stop=$('stop43');
+ lock(true);stop.hidden=false;stop.onclick=()=>{ctrl.abort();note('ยกเลิกการเชื่อมต่อแล้ว ยังจำบัญชีเดิมอยู่')};
+ const pending=setTimeout(()=>{if(!ctrl.signal.aborted)note('เซิร์ฟเวอร์กำลังเริ่มทำงาน อาจใช้เวลาประมาณ 1 นาที')},6000);
+ try{
+  note('กำลังตรวจสอบบัญชีเดิม…');
+  const a=await api('/auth/me',null,t,ctrl.signal);
+  clearTimeout(pending);if(!ctrl.signal.aborted)await resume(t,a.username,ctrl.signal);
+ }catch(e){
+  if(!ctrl.signal.aborted){
+   if(e.status===401&&e.confirmed){
+    if(tab.getItem(key)===t)tab.removeItem(key);
+    if(local.getItem(key)===t)local.removeItem(key);
+   }
+   explain43(e)
+  }
+ }finally{clearTimeout(pending);stop.hidden=true;lock(false);shortcuts43()}
+}
+$('resume43').onclick=reconnect43;
+$('remember').onchange=()=>{if(!$('remember').checked){forget43();note('ปิดการจดจำบนเครื่องนี้แล้ว')}else local.lavaRememberPreference='on'};
+$('agree').onchange=()=>{if(!$('agree').checked)local.removeItem('lavaTerms')};
+async function findLegacy43(){
+ const name=local.lavaName;
+ if(!name||local.lavaDevice43||local.lavaRememberPreference==='off'||$('user').value!==name)return;
+ const user=(await identity()).toLowerCase();
+ if(name===local.lavaName&&localSave43('lava39:'+user)&&!local.lavaDevice43){
+  local.lavaDevice43=user;local.lavaRememberPreference='on';shortcuts43()
+ }
+}
+findLegacy43().catch(()=>{});
+const home=tab.lavaHome43==='1';tab.removeItem('lavaHome43');
+shortcuts43();ping();
+if(home&&saved43())note('กดเข้าอีกครั้งด้วยบัญชีเดิมได้เลย');
+if(!home&&saved43()&&$('agree').checked&&navigator.onLine!==false)reconnect43();
+else if(navigator.onLine===false)note('ไม่มีอินเทอร์เน็ต ลองเล่นเซฟในเครื่องหากมีสำเนาอยู่');
+window.addEventListener('online',()=>{if(!busy&&!window.lavaSession)ping()});
 </script></html>
