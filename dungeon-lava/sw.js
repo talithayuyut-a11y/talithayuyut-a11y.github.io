@@ -2,7 +2,7 @@ const C='lava-v39';
 const HOME='./index.html';
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c=>c.addAll(['./',HOME,'login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','lava39.css','visual-quality-v30.js','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']).catch(()=>{})));
+  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./',HOME,'nomad-final-polish.css','login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','lava39.css','visual-quality-v30.js','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'].map(url=>c.add(url)))));
 });
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -17,12 +17,12 @@ self.addEventListener('fetch',e=>{
     const c=await caches.open(C);
     try{
       const r=await fetch(e.request);
-      if(r.ok||r.type==='opaque')await c.put(e.request,r.clone());
+      if(r.ok||r.type==='opaque')await c.put(e.request,r.clone()).catch(()=>{});
       return r;
     }catch(err){
       const cached=await c.match(e.request);
       if(cached)return cached;
-      if(e.request.mode==='navigate')return (await c.match(HOME))||(await c.match('./'))||Response.error();
+      if(e.request.mode==='navigate'&&!url.pathname.endsWith('/game39.html'))return (await c.match(HOME))||(await c.match('./'))||Response.error();
       return Response.error();
     }
   })());
