@@ -6583,6 +6583,14 @@ html.dl-ui49 body #view #mini{top:calc(60px + var(--safeT))!important;right:calc
  html.dl-ui49 body #view #mini{width:64px!important;height:64px!important;right:calc(var(--edge) + var(--safeR) + 6px)!important;top:calc(60px + var(--safeT))!important}
 }
 
+
+#dlQuickAccess49{position:absolute;z-index:39;display:grid;gap:6px;right:calc(var(--edge) + var(--safeR));top:calc(144px + var(--safeT));width:76px;box-sizing:border-box}
+#dlQuickAccess49 button{min-height:44px;min-width:44px;box-sizing:border-box;border:1px solid #b48f53;border-radius:10px;background:linear-gradient(160deg,#263044ec,#151925eb);color:#f9ecd0;font:600 11px/1.12 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 9px #09060944}
+#dlQuickAccess49 button span{font-size:18px;line-height:1;color:#ffd692}
+#dlQuickAccess49 button:focus-visible{outline:2px solid #ffd692;outline-offset:2px}
+#view.reeling #dlQuickAccess49{visibility:hidden}
+@media(orientation:landscape) and (max-height:540px){#dlQuickAccess49{top:calc(130px + var(--safeT))}}
+@media(orientation:landscape) and (max-height:365px){#dlQuickAccess49{top:calc(60px + var(--safeT));right:calc(94px + var(--safeR));width:158px;grid-template-columns:repeat(2,76px)}}
 </style>
 <script>
 /* Modular responsive menu and fullscreen controller. No save/backend changes. */
@@ -6604,6 +6612,10 @@ function init(){
   if(id==='exit'||id==='logout'){const b=[...document.querySelectorAll('#nomadQuickMenu button')].find(x=>x.textContent.trim()===(id==='exit'?'กลับหน้าแรก':'ออกจากระบบ'));b?.click();return;}
   click(targets[id]);
  };
+ // V49.1: two direct, accessible actions on the gameplay rail; same real feature routes.
+ const quick=document.createElement('nav');quick.id='dlQuickAccess49';quick.setAttribute('aria-label','เข้าถึงตัวละครและอุปกรณ์');
+ quick.innerHTML='<button type="button" data-dlquick="hero" aria-label="ตัวละคร"><span aria-hidden="true">♟</span> ตัวละคร</button><button type="button" data-dlquick="bag" aria-label="อุปกรณ์"><span aria-hidden="true">▤</span> อุปกรณ์</button>';
+ view.append(quick);quick.addEventListener('click',e=>{const b=e.target.closest('[data-dlquick]');if(b){e.stopPropagation();launch(b.dataset.dlquick)}});
  const rows=[['ผจญภัย',[['map','🗺 แผนที่โลก'],['explore','✥ สำรวจ / ดันเจียน'],['quest','◈ ภารกิจ'],['afk','▣ รางวัล AFK']]],['ตัวละครและอุปกรณ์',[['hero','⚔ ฮีโร่ / ภูติ'],['bag','▤ กระเป๋า / อาวุธ'],['gacha','◇ อัญเชิญฮีโร่'],['ur','✦ แท่นอัญเชิญ UR'],['codex','▧ สมุดสะสม'],['team','👥 จัดทีม'],['shop','⚒ ร้านค้า']]],['ระบบและตั้งค่า',[['settings','⚙ ตั้งค่า'],['full','⛶ เต็มจอ'],['pause','Ⅱ พัก / เล่นต่อ'],['online','◎ ออนไลน์'],['chat','▱ แชท'],['save','✓ บันทึกเกม'],['exit','↩ กลับหน้าแรก'],['logout','⇥ ออกจากระบบ']]]];
  function present(){
   const html=rows.map(([name,items])=>'<h3>'+name+'</h3><div class="dl-grid">'+items.filter(([id])=>id!=='logout'||[...document.querySelectorAll('#nomadQuickMenu button')].some(b=>b.textContent.trim()==='ออกจากระบบ')).filter(([id])=>!['online','chat'].includes(id)||$({online:'#nomadOnlineBtn',chat:'#nomadChatBtn'}[id])).map(([id,label])=>'<button type="button" data-ui49="'+id+'">'+label+'</button>').join('')+'</div>').join('');
