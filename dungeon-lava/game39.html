@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V50 · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V50.1 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -2313,7 +2313,7 @@ function animeCostume50(n,A=1){
   // angular upper eyelid and a small geometric bevel, not the previous thin almond outline.
   const x=s*.307,y=yE,ang=s*tilt*.75,w=n===8?.32:n===9?.36:.35,h=n===6?.175:n===7?.208:n===8?.235:n===9?.235:n===10?.168:n===11?.198:.175;
   const p=(u,v)=>[x+u*Math.cos(ang)-v*Math.sin(ang),y+u*Math.sin(ang)+v*Math.cos(ang)];
-  const poly=(c,pts,z,d=.012)=>{const o=F(c,0,0,z,1,1,1,0,makeGeom(pts.map(([u,v])=>p(s*u*w,v*h)),d,.002));o.castShadow=false;return o};
+  const poly=(c,pts,z,d=.012)=>{const o=F(c,0,0,z,1,1,1,0,makeGeom(pts.map(([u,v])=>p(s*u*w,v*h)),Math.min(d,.005),0));o.castShadow=o.receiveShadow=false;return o};
   if(closed){poly(ink,[[-.48,.08],[-.27,.14],[.33,.015],[.48,-.12],[.31,-.07],[-.29,.035]],zF+.037);return}
   // Inner corners are squared, outer corners raised, with subtle lower lid.
   const shape=[[-.48,-.32],[-.46,.35],[.32,.49],[.48,.26],[.42,-.40],[-.22,-.43]];
@@ -2344,7 +2344,9 @@ function animeCostume50(n,A=1){
  }
  // Small angular nose ridge and lips; shape with geometry rather than flat decal.
  F(0xe8a97c,0,1.963,zF+.025,.095,.085,.053,0,bevel);
- if(n===6||n===9||n===11){F(0x612e2c,0,1.83,zF+.056,.38,.119,.045,-.05);for(let k=-3;k<=3;k++)F(cream,k*.043,1.848+.004*k*k,zF+.087,.039,.057,.025,k*.06)}
+ if(n===6||n===9||n===11){const smile=makeGeom([[-.48,.34],[-.14,.20],[.20,.21],[.49,.41],[.37,-.28],[.13,-.43],[-.20,-.39],[-.39,-.19]],.015,0);F(0x612e2c,0,1.83,zF+.052,.39,.137,1,0,smile);
+  const teeth=makeGeom([[-.45,.31],[-.13,.17],[.20,.20],[.45,.38],[.31,.02],[.11,-.16],[-.17,-.11],[-.36,.045]],.012,0);F(cream,0,1.83,zF+.068,.39,.137,1,0,teeth);
+ }
  else if(n===5){lineFace(0x713d30,[-.105,1.831],[.115,1.838],.028);lineFace(0x713d30,[.115,1.838],[.166,1.875],.024)}
  else if(n===8){F(0x583534,0,1.83,zF+.05,.18,.12,.04,0,bevel);F(cream,0,1.862,zF+.082,.115,.04,.023)}
  else F(0x733d32,0,1.834,zF+.039,.21,.029,.028,n===12?.06:0);
@@ -2492,6 +2494,12 @@ function animeCostume50(n,A=1){
   const side=n===11?1:-1,c=n===12?0xaf9cff:n===11?0x59d2ff:0x36b8ff, x=side*1.01,y=n===5?1.12:.86,z=n===5?.38:.39;
   for(let k=0;k<3;k++)W(side,c,x,y,z,.40+k*.025,.40+k*.025,.40+k*.025,.34*k,new T3.TorusGeometry(.5,.014,4,20),.5+k*.83,.4*k,'glow');
  }
+ for(const o of g.children){
+  const c=o.userData.component49,p=o.position;
+  if(c==='face'){o.castShadow=false;o.receiveShadow=false;}
+  if(o.userData.bone47==='head'&&c==='head-accessory'&&p.z>.45&&o.scale.z<.19){o.castShadow=false;o.receiveShadow=false;}
+  if(o.userData.bone47==='head'&&c==='head-accessory'&&p.z<.20&&p.y>1.6&&p.y<2.5)o.receiveShadow=false;
+ }
  g.userData.animeId50=n;g.userData.faceMode50='physical';return g;
 }
 
@@ -2510,7 +2518,7 @@ function refineClassic50(g,n,A=1){
  function eye(s,wide,h,ang,col){
   const x=s*.313,yy=y,aa=s*ang*.79,cc=Math.cos(aa),sn=Math.sin(aa);
   const ep=(pts)=>pts.map(([u,v])=>[x+s*u*wide*cc-v*h*sn,yy+s*u*wide*sn+v*h*cc]);
-  const poly=(c,pts,z,d=.015)=>{const o=facePoly(c,ep(pts),z,d);o.castShadow=false;return o};
+  const poly=(c,pts,z,d=.015)=>{const o=F(c,0,0,z,1,1,1,0,shape(ep(pts),Math.min(d,.005),0));o.castShadow=o.receiveShadow=false;return o};
   // Deliberately voxel-cut corners, broad white window and full-height colored iris.
   const cut=[[-.49,-.36],[-.46,.34],[.33,.48],[.49,.26],[.40,-.40],[-.25,-.43]];
   poly(0x65453c,cut,Z+.027,.014);
@@ -2591,6 +2599,12 @@ function refineClassic50(g,n,A=1){
   const detail=shape([[-.18,-.64],[-.21,-.53],[-.30,-.25],[-.34,.04],[-.28,.38],[-.17,.62],[.13,.92],[.19,.82],[-.13,.58],[-.23,.35],[-.30,.03],[-.27,-.25],[-.18,-.52]],.025,.006);
   const bevel=q('weapon',0xa7acbb,-1.145,1.76,.514,1,1,1,.31,detail,0,0,left);bevel.material.metalness=.6;bevel.material.roughness=.32;
   for(const o of g.children)if(o.userData.component49==='chain'){o.material.metalness=.54;o.material.roughness=.37;}
+ }
+ for(const o of g.children){
+  const c=o.userData.component49,p=o.position;
+  if(c==='face'){o.castShadow=false;o.receiveShadow=false;}
+  if(o.userData.bone47==='head'&&c==='head-accessory'&&p.z>.42&&o.scale.z<.19){o.castShadow=false;o.receiveShadow=false;}
+  if(o.userData.bone47==='head'&&c==='head-accessory'&&p.z<.20&&p.y>1.5&&p.y<2.5)o.receiveShadow=false;
  }
  return g;
  function iFix(j){return .055*j}
