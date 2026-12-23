@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V50.1 · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V50.2 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -6937,7 +6937,7 @@ document.addEventListener('pageshow',function(){if(!frame)frame=requestAnimation
 /* Dungeon Lava: gameplay-first responsive shell, front-end only */
 html.dl-ui49,html.dl-ui49 body{width:100%;height:100%;overflow:hidden!important}
 html.dl-ui49 body #view{--edge:10px;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);--safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);--panel:#121622eb;--line:#b48f53;position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;}
-html.dl-ui49 body #tabs{display:none!important}
+html.dl-ui49 body #tabs{display:grid!important}
 html.dl-ui49 body #view #nomadQuickMenu{display:none!important}
 html.dl-ui49 body #view #nomadQuickBtn{top:calc(8px + var(--safeT))!important;right:calc(8px + var(--safeR))!important;min-width:76px!important;min-height:44px!important;z-index:40!important;border-radius:12px!important}
 html.dl-ui49 body #view #hudL{left:calc(var(--edge) + var(--safeL))!important;top:calc(var(--edge) + var(--safeT))!important;max-width:53vw!important;width:min(190px,53vw)!important;gap:5px!important}
@@ -7020,6 +7020,25 @@ html.dl-ui49 body #view #mini{top:calc(60px + var(--safeT))!important;right:calc
 #view.reeling #dlQuickAccess49{visibility:hidden}
 @media(orientation:landscape) and (max-height:540px){#dlQuickAccess49{top:calc(130px + var(--safeT))}}
 @media(orientation:landscape) and (max-height:365px){#dlQuickAccess49{top:calc(60px + var(--safeT));right:calc(94px + var(--safeR));width:158px;grid-template-columns:repeat(2,76px)}}
+
+/* V50.2 original toolbar restored; direct UR shrine next to standard summons. */
+html.dl-ui49 body #view #dlQuickAccess49{display:none!important}
+html.dl-ui49 body #view #tabs{--dock50:58px;position:absolute!important;inset:auto calc(var(--safeR)) var(--safeB) calc(var(--safeL))!important;height:var(--dock50)!important;width:auto!important;display:grid!important;grid-template-columns:repeat(8,minmax(44px,1fr))!important;grid-auto-flow:column!important;align-items:stretch!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0!important;box-sizing:border-box!important;gap:0!important;z-index:36!important;scrollbar-width:thin;scrollbar-color:#876042 #19121e;touch-action:pan-x!important;background:linear-gradient(180deg,#302536f8,#18111afc)!important;border-top:2px solid #af8356!important;box-shadow:0 -4px 12px #0502088f!important}
+html.dl-ui49 body #view #tabs button{height:100%!important;min-height:44px!important;min-width:44px!important;max-width:none!important;padding:4px 1px!important;font-family:system-ui,sans-serif!important;font-size:10px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important}
+html.dl-ui49 body #view #tabs button img{width:25px!important;height:25px!important;object-fit:contain!important;flex:0 0 auto!important}
+html.dl-ui49 body #view #tabs #dlUR50dock{background:linear-gradient(180deg,#442863,#23152e)!important;color:#f4e0ff!important;border-left:1px solid #a47acf!important;border-right:1px solid #a47acf!important}
+#dlUR50dock .ur-glyph{display:grid;place-items:center;font:700 25px/1 system-ui;color:#e5bcff;text-shadow:0 0 7px #ab77ff}
+html.dl-ui49 body #view #strip{bottom:calc(64px + var(--safeB))!important}
+html.dl-ui49 body #view #joy,html.dl-ui49 body #view #hudB{bottom:calc(145px + var(--safeB))!important}
+html.dl-ui49 body #view #npcBtn{bottom:calc(146px + var(--safeB))!important}
+html.dl-ui49 body #view.reeling #tabs{visibility:hidden!important}
+@media(orientation:landscape) and (max-height:540px){
+ html.dl-ui49 body #view #tabs{height:54px!important}
+ html.dl-ui49 body #view #strip{bottom:calc(61px + var(--safeB))!important;left:calc(110px + var(--safeL))!important;right:calc(110px + var(--safeR))!important}
+ html.dl-ui49 body #view #joy,html.dl-ui49 body #view #hudB{bottom:calc(64px + var(--safeB))!important}
+ html.dl-ui49 body #view #npcBtn{bottom:calc(121px + var(--safeB))!important}
+}
+@media(max-width:350px){html.dl-ui49 body #view #tabs button{font-size:9px!important}}
 </style>
 <script>
 /* Modular responsive menu and fullscreen controller. No save/backend changes. */
@@ -7041,6 +7060,9 @@ function init(){
   if(id==='exit'||id==='logout'){const b=[...document.querySelectorAll('#nomadQuickMenu button')].find(x=>x.textContent.trim()===(id==='exit'?'กลับหน้าแรก':'ออกจากระบบ'));b?.click();return;}
   click(targets[id]);
  };
+ // V50.2 restore native navigation, with direct UR shrine beside character summon.
+ const shrine=document.createElement('button');shrine.type='button';shrine.id='dlUR50dock';shrine.setAttribute('aria-label','แท่นอัญเชิญ UR');shrine.innerHTML='<span aria-hidden="true" class="ur-glyph">✦</span><span>แท่น UR</span>';tabs.querySelector('[data-t="gacha"]').after(shrine);
+ shrine.addEventListener('click',e=>{e.stopPropagation();if(typeof window.openUR49==='function')window.openUR49()});
  // V49.1: two direct, accessible actions on the gameplay rail; same real feature routes.
  const quick=document.createElement('nav');quick.id='dlQuickAccess49';quick.setAttribute('aria-label','เข้าถึงตัวละครและอุปกรณ์');
  quick.innerHTML='<button type="button" data-dlquick="hero" aria-label="ตัวละคร"><span aria-hidden="true">♟</span> ตัวละคร</button><button type="button" data-dlquick="bag" aria-label="อุปกรณ์"><span aria-hidden="true">▤</span> อุปกรณ์</button>';
