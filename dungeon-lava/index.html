@@ -35,7 +35,7 @@ iframe{position:fixed;inset:0;border:0;width:100%;height:100dvh;background:#1513
 <div class="row"><button type="button" id="register">สร้างบัญชี</button><button type="button" id="guest">♙ GUEST</button></div>
 <div class="row"><button class="flat" type="button" id="code">สร้างรหัสกู้คืน</button><button class="flat" type="button" id="providers">วิธีเข้าเกมอื่น</button></div>
 </form>
-<div id="legal"><label><input type="checkbox" id="agree"> ยอมรับ</label><button class="flat" id="terms">ข้อตกลงและความเป็นส่วนตัว</button><small>Dungeon Lava · V46</small></div><button type="button" id="snd46" aria-label="เปิดหรือปิดเสียง" style="position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:46px;min-height:46px;border-radius:50%;font-size:20px;padding:0">🔊</button></main><script src="audio-v46.js"></script><script>
+<div id="legal"><label><input type="checkbox" id="agree"> ยอมรับ</label><button class="flat" id="terms">ข้อตกลงและความเป็นส่วนตัว</button><small>Dungeon Lava · V47</small></div><button type="button" id="snd46" aria-label="เปิดหรือปิดเสียง" style="position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:46px;min-height:46px;border-radius:50%;font-size:20px;padding:0">🔊</button></main><script src="audio-v46.js"></script><script>
 (()=>{const A=window.NomadAudio,b=document.getElementById('snd46');if(!A){b.remove();return}
  const show=()=>{b.textContent=A.settings.mute?'🔇':'🔊'};show();b.onclick=()=>{A.volume('mute',!A.settings.mute);show()};
  A.music('menu');document.addEventListener('click',e=>{if(e.target.closest('button'))A.play('tap',null,{pri:1,vol:.8})},true)})();
