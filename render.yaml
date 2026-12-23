@@ -6,9 +6,24 @@ services:
     rootDir: dungeon-lava/multiplayer
     buildCommand: npm install --omit=dev
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
         value: production
       - key: MAX_PLAYERS
         value: '4'
+      # Signing key for session tokens. Render generates this once and keeps it
+      # across deploys and restarts. Without it every restart signed all players
+      # out with "เซสชันหมดอายุ".
+      - key: AUTH_SECRET
+        generateValue: true
+      # Durable storage for accounts and cloud saves. The free plan has no
+      # persistent disk, so without these two values accounts.json and
+      # player-saves/ are destroyed on every deploy or instance replacement.
+      # Paste the REST URL and token of a free key/value store in the Render
+      # dashboard; leave them blank and the service still runs, but it logs that
+      # storage is not durable and /healthz reports durableStorage:false.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
