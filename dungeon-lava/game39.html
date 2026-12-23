@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V50.2 · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V50.3 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -4728,13 +4728,13 @@ $('#shB').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
   if(d.a==='sk'){if(upgradeSkill50(SEL))render();return;}
   dailyInc('up');if(u)sparks(u,0xffd34d,12);save();render();return;}
  if(d.skin!=null){const k=+d.skin,h=S.heroes[SEL],s=SKINS[k];if(!(h.own.includes(k)||(s.sin&&S.side.sinp))){if((S.inv.gem||0)<s.p){toast('gem','คริสตัลไม่พอ');return;}S.inv.gem-=s.p;h.own.push(k);toast('gem','ปลดล็อกสกิน '+outfit49(SEL,k));}setSkin(SEL,k);render();return;}
- if(d.claim){dailyFix();if(d.claim==='all'){S.daily.all=1;S.inv.gem+=5;S.inv.blue+=2;toast('chest','หีบภารกิจรายวัน!');}else{const m=DM.find(x=>x.id===d.claim);S.daily.c[m.id]=1;S.inv.gem+=m.g;const g=Math.round(30*Math.pow(1.17,avgLv()));S.gold+=g;toast('gem','+'+m.g+' คริสตัล +'+fmt(g)+' ทอง');}save();render();return;}
+ if(d.claim){dailyFix();if(d.claim==='all'){if(S.daily.all||!DM.every(m=>S.daily.c[m.id]))return;S.daily.all=1;S.inv.gem+=5;S.inv.blue+=2;toast('chest','หีบภารกิจรายวัน!');}else{const m=DM.find(x=>x.id===d.claim);if(!m||S.daily.c[m.id]||(S.daily.n[m.id]||0)<m.need)return;S.daily.c[m.id]=1;S.inv.gem+=m.g;const g=Math.round(30*Math.pow(1.17,avgLv()));S.gold+=g;toast('gem','+'+m.g+' คริสตัล +'+fmt(g)+' ทอง');}save();render();return;}
  if(d.go){goObjective();openTab('world');return;}
  if(d.buy!=null){const c=+d.c,k=SHOP[+d.buy][0];if(S.gold<c)return;S.gold-=c;S.inv[k]++;toast(k,'ซื้อ '+ITN[k]);save();render();return;}
  if(d.use==='blue'){$('#blueBtn').click();render();}});
 // ---- AFK chest (counts offline time too) ----
 const AFKMAX=8*3600;
-function afkSec(){return Math.min(AFKMAX,(Date.now()-S.afk)/1000);}
+function afkSec(){const sec=(Date.now()-S.afk)/1000;return Number.isFinite(sec)?Math.max(0,Math.min(AFKMAX,sec)):0;}
 $('#afk').addEventListener('click',()=>{const sec=afkSec();if(sec<30){toast('chest','หีบยังว่างอยู่ รออีกสักครู่');return;}const lv=Math.max(1,Math.floor(avgLv()));
  const g=Math.floor((S.gps||4*Math.pow(1.17,lv-1)*.5)*sec*(S.side.off[5]?1:.7)),x=Math.floor((S.xps||5*Math.pow(1.14,lv-1)*.5)*sec*(S.side.off[5]?1:.7));
  S.gold+=g;heroes.forEach(u=>gainXp(u,x));const it=Math.floor(sec/1800);S.inv.red+=Math.min(5,it);if(sec>3600)S.inv.gem+=Math.floor(sec/3600);
@@ -4804,7 +4804,7 @@ function endChallenge(win){const p=CH.pack,mode=CH.mode;setTimeout(()=>{p.mobs.f
  else if(mode==='dun'){S.inv.horn+=6;S.inv.rune+=6;S.inv.gem+=2;S.gold+=g*3;banner('เคลียร์ดันเจี้ยนรายวัน!',0);toast('horn','ได้เขาปีศาจ 6 หินรูน 6 คริสตัล 2');}
  else{S.inv.gem+=15;S.gold+=g*10;S.ticket=(S.ticket||0)+1;banner('ล้มบอสโลกแกรนด์ดราก้อน!',0);toast('gem','คริสตัล 15 + ตั๋วอัญเชิญ 1');}
  dailyInc('boss');save();}
-setInterval(()=>{if(!CH)return;CH.t+=.5;const p=CH.pack;if(p.mobs.length&&p.mobs.every(m=>!m.alive))endChallenge(true);else if(!alive(heroes).length||CH.t>240)endChallenge(false);},500);
+setInterval(()=>{if(!CH||PAUSED||CUT||pend)return;CH.t+=.5;const p=CH.pack;if(p.mobs.length&&p.mobs.every(m=>!m.alive))endChallenge(true);else if(!alive(heroes).length||CH.t>240)endChallenge(false);},500);
 // ---- limited event (weekly) + kill counter ----
 function evEnd(){const d=new Date();const e=new Date(d);e.setDate(d.getDate()+((7-d.getDay())%7));e.setHours(23,59,59,0);if(e<d)e.setDate(e.getDate()+7);return e;}
 function evKey(){const e=evEnd();return e.getFullYear()+'-'+(e.getMonth()+1)+'-'+e.getDate();}
