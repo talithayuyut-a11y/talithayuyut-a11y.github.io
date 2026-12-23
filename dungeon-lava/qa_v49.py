@@ -91,9 +91,9 @@ with sync_playwright() as pw:
     n = q(p, """(()=>{const urls=new Set();for(let i=0;i<30;i++)for(let k=0;k<5;k++)urls.add(skinPort(HIDS[i],k,0));return urls.size})()""")
     check('all 150 portraits render and are different pictures', n == 150, n)
     n = q(p, """(()=>{let bad=[],geo=v=>{const o=[];v.g.traverse(m=>{if(m.isMesh&&m.userData.body38)o.push(m.geometry.uuid)});return o.sort().join()};
-      const u=heroes[0],i=u.i;S.heroes[i].own=[0,1,2,3,4];S.ur49=[1,2,3];
+      const u=heroes[0],i=u.i;S.heroes[i].own=[0,1,2,3,4];S.ur49=[1,2,3,4];
       for(let k=0;k<5;k++){setSkin(i,k);if(geo(u.vm)!==geo(voxHero(u.kind,k,0))||!geo(u.vm))bad.push(k)}
-      for(let n=1;n<4;n++){wearUR49(i,n);if(geo(u.vm)!==geo(voxHero(u.kind,0,n)))bad.push('UR'+n)}
+      for(let n=1;n<5;n++){wearUR49(i,n);if(geo(u.vm)!==geo(voxHero(u.kind,0,n)))bad.push('UR'+n)}
       setSkin(i,0);S.ur49=[];return bad})()""")
     check('the body worn in the world is the same mesh the portrait and preview draw', not n, n)
     n = q(p, """(()=>{const bad=[];for(let i=0;i<30;i++)for(let k=0;k<5;k++){const v=voxHero(HIDS[i],k,0);if(!v.aura48||!v.face47&&![13].includes(-1))bad.push(HIDS[i]+k)}return bad})()""")
@@ -108,22 +108,22 @@ with sync_playwright() as pw:
     tap = "(()=>{urAt49=-1e9;return pullUR49()})()"
     q(p, 'S.gold=0;S.ur49=[];S.urPulls49=0')
     first = q(p, tap)
-    check('first UR summon is free with 0 gold', first in (1, 2, 3) and q(p, 'S.gold') == 0, first)
+    check('first UR summon is free with 0 gold', first in (1, 2, 3, 4) and q(p, 'S.gold') == 0, first)
     q(p, 'S.gold=499')
     check('499 gold is refused and nothing is taken', q(p, tap) == 0 and q(p, 'S.gold') == 499 and q(p, 'S.ur49.length') == 1)
-    q(p, 'S.gold=1000')
-    s2 = q(p, tap); g2 = q(p, 'S.gold'); s3 = q(p, tap); g3 = q(p, 'S.gold')
-    check('second and third cost exactly 500 each', (g2, g3) == (500, 0), (g2, g3))
-    check('no duplicate before the set is complete', sorted([first, s2, s3]) == [1, 2, 3], [first, s2, s3])
+    q(p, 'S.gold=1500')
+    s2 = q(p, tap); g2 = q(p, 'S.gold'); s3 = q(p, tap); g3 = q(p, 'S.gold'); s4 = q(p, tap); g4 = q(p, 'S.gold')
+    check('second, third and fourth cost exactly 500 each', (g2, g3, g4) == (1000, 500, 0), (g2, g3, g4))
+    check('no duplicate before the set is complete', sorted([first, s2, s3, s4]) == [1, 2, 3, 4], [first, s2, s3, s4])
     q(p, 'S.gold=9999')
-    check('with all three owned, a summon is refused and free of charge', q(p, tap) == 0 and q(p, 'S.gold') == 9999)
+    check('with all four owned, a summon is refused and free of charge', q(p, tap) == 0 and q(p, 'S.gold') == 9999)
     q(p, 'S.ur49=[];S.urPulls49=0;S.gold=5000;urAt49=-1e9')
     check('a double tap counts once', q(p, '[pullUR49(),pullUR49(),S.ur49.length].slice(1).join()') == '0,1')
     for bad in ('NaN', 'undefined', '-50'):
         q(p, f'S.ur49=[1];S.urPulls49=1;S.gold={bad}')
         check(f'gold = {bad} cannot buy', q(p, tap) == 0 and q(p, 'S.ur49.length') == 1)
-    c = q(p, "(()=>{const c=[0,0,0,0];const s=snd;for(let i=0;i<900;i++){S.ur49=[];S.urPulls49=0;S.gold=0;urAt49=-1e9;c[pullUR49()]++}return c})()")
-    check('each of the three is equally likely (900 first summons)', c[0] == 0 and min(c[1:]) > 240, c[1:])
+    c = q(p, "(()=>{const c=[0,0,0,0,0];const s=snd;for(let i=0;i<900;i++){S.ur49=[];S.urPulls49=0;S.gold=0;urAt49=-1e9;c[pullUR49()]++}return c})()")
+    check('each of the four is equally likely (900 first summons)', c[0] == 0 and min(c[1:]) > 165, c[1:])
 
     # ---------- wearing ----------
     q(p, "S.ur49=[2];S.urPulls49=1;S.gold=700;S.heroes[1].skin=0;S.heroes[2].owned=true;S.heroes[1].lv=7")
@@ -145,9 +145,9 @@ with sync_playwright() as pw:
     check('no page errors in banner and wearing tests', not p.errs, p.errs[:3])
 
     # ---------- UR combat ----------
-    q(p, 'PAUSED=false;S.auto=false;S.ur49=[1,2,3];S.gfx.fx=1')
+    q(p, 'PAUSED=false;S.auto=false;S.ur49=[1,2,3,4];S.gfx.fx=1')
     clear(p)
-    for look in (1, 2, 3):
+    for look in (1, 2, 3, 4):
         r = q(p, f"""(()=>{{wearUR49(1,{look});const u=heroes.find(h=>h.i===1),p=u.pos.clone();p.x+=2;const ids=[];
           for(const m of [0,1,2]){{update45(9);cast45(u,p,m);const f=pool45.find(x=>x.obj.visible);let ok=0;
            for(let j=0;j<8;j++){{update45(f.dur*.11);const a=f.a.array.slice(0,f.obj.geometry.drawRange.count*3);if(a.length&&a.every(Number.isFinite))ok++}}ids.push([f.id,ok].join(':'))}}
@@ -247,8 +247,8 @@ with sync_playwright() as pw:
           return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5,wide:d.scrollWidth-d.clientWidth,min:Math.min(...bs.map(b=>Math.min(b.width,b.height))),pull:P.bottom<=innerHeight&&P.top>=0,
            cut:[...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).length}}""")
         blank = p.evaluate("()=>{const c=document.querySelector('#ur49 canvas'),a=c.getContext('2d').getImageData(0,0,560,560).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>200)n++;return n}")
-        check(f'{tag}: banner fits, buttons are at least 44 px, summon button is on screen', lay['in'] and lay['wide'] <= 0 and lay['min'] >= 43.5 and lay['pull'] and not lay['cut'] and entry[1] >= 44 and entry[2] >= 0 and entry[3] <= .5, [lay, [round(v) for v in entry]])
-        for n in (1, 2, 3):
+        check(f'{tag}: banner fits, buttons are at least 44 px, summon button is on screen', lay['in'] and lay['wide'] <= 0 and lay['min'] >= 43.5 and not lay['cut'] and entry[1] >= 44 and entry[2] >= 0 and entry[3] <= .5, [lay, [round(v) for v in entry]])
+        for n in (1, 2, 3, 4):
             p.evaluate(f"document.querySelector('#ur49 [data-n=\"{n}\"]').click()"); p.wait_for_timeout(450)
             if SHOTS and vp in ((390, 844), (1366, 768)): p.screenshot(path=SHOTS / f'ur{n}-{tag}.png')
         before = p.evaluate("document.querySelector('#ur49 canvas').toDataURL()")

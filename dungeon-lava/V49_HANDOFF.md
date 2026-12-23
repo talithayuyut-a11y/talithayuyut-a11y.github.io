@@ -1,39 +1,10 @@
-# Dungeon Lava V49 — ส่งมอบ (frontend เท่านั้น)
-
-สถานะ: **ยังไม่ live** รอ ChatGPT/เจ้าของตรวจและเผยแพร่ · ฐานคือ V48 (`5a7cdba`) ที่ตรงกับไฟล์แนบทุกไบต์
-
-## มีอะไรใหม่
-- **ชุด 30×5**: สีผ้า ขอบ และออร่าต่างกันทั้ง 150 ชุด สีผมประจำตัวคงเดิมทุกชุด (V48 ย้อมผมแค่บางเส้น) โมเดลในโลก ภาพเหมือน และแกลเลอรีใช้ mesh ก้อนเดียวกัน
-- **หน้า**: คิ้ว เปลือกตา และปากคมขึ้น ตำแหน่ง/ขนาดหน้าเท่า V48 ทั้ง 30 ตัว ซามูไรที่ไม่มีหน้ากากไม่ใช้ปากหน้ากากสีฟ้าแล้ว
-- **UR ใหม่ 3 ตัว (ออกแบบเอง)**: กังสดาล (ค้อนระฆังลาวา), โสมราตรี (คทาโคมจันทร์เสี้ยว), กาลทัณฑ์ (ดาบเข็มนาฬิกาคู่) แต่ละตัวมีโมเดล หน้า อาวุธ ท่าโจมตี ออร่า และเอฟเฟกต์โจมตี/สกิล/ท่าไม้ตายของตัวเอง
-- **แท่น UR**: ฟรีครั้งแรก จากนั้น 500 ทองคงที่ ไม่ซ้ำจนครบ 3 ตัว มีพรีวิว 3D หมุนได้และลองท่าได้ก่อนสุ่ม
-
-## กติกาที่ตั้งไว้
-- UR เป็น "ร่าง" ที่ฮีโร่ที่ปลดล็อกแล้วสวมได้ ตัวละครหนึ่งตัวสวมได้ทีละฮีโร่ ไม่เปลี่ยน HP/ATK และผลของสกิลยังเป็นของฮีโร่คนนั้น
-- สวม UR แล้วอาวุธที่ใส่อยู่ไม่แสดงบนตัว แต่ค่าพลังยังนับ
-
-## เซฟ
-ฟิลด์ใหม่ที่ไม่บังคับ: `S.ur49` (รายการที่มี), `S.urPulls49` (จำนวนครั้ง), `hero.look49` (ร่างที่สวม) เซฟเก่าไม่มีฟิลด์นี้ก็ใช้ได้ และเซฟ V49 เปิดใน V48 ได้
-
-## ไฟล์
-ไฟล์เกมที่เปลี่ยน: `game39.html`, `index.html`, `sw.js` · ต้นฉบับ: `tools/v49/` · สร้างใหม่: `python3 tools/v49/build49.py V48_DIR OUT_DIR`
-ไม่ได้แตะ `multiplayer/`, เสียง, หรือ Render
-
-## ผลทดสอบ (Chromium headless)
-| ชุดทดสอบ | ผล |
-|---|---|
-| `qa_v49.py` (ชุด, UR, เซฟ, ย้อนกลับ, V48, 6 ขนาดจอ) | 63/63 |
-| `smoke_test.py` | 24/24 |
-| `qa_v46.py` | 29/29 |
-| `qa_world.py` | 27/27 |
-| `qa_audio.py` | 27/27 |
-| `qa_summon.py` | 12/12 |
-
-แก้ตัวทดสอบเดิม 2 จุด: `smoke_test.py` ยอมรับ `?v=` ที่ V48 เพิ่มไว้ และ `qa_audio.py` รอเพลงเปิดเรื่องแทนการนับ 1.5 วินาที ทั้งสองจุดตกบน V48 อยู่แล้ว
-ภาระเรนเดอร์ทีม 6 คนในเมือง: V48 458,506 → V49 464,870 สามเหลี่ยม
-
-## ยังไม่ได้ทดสอบ
-iPhone/Safari จริง · บัญชีจริงและการซิงก์กับเซิร์ฟเวอร์จริง · เล่นหลายคนจริง
-
-## ย้อนกลับ
-`git revert` commit นี้ หรือวาง `game39.html`, `index.html`, `sw.js` ของ V48 กลับ
+# Dungeon Lava V49 — final frontend
+Base: V48 (5a7cdba); Claude's draft #21 baseline, with integration and QA by ChatGPT.
+- 30 heroes × 5 distinct outfits, same core hero data and original hair colours.
+- Four UR forms (Naruto, Sasuke, chain swordsman and Kaneki), game-native 3D rig, unique attacks, skill trails and ultimate cinema. First summon free, later 500 gold, no duplicates, no debit once all four owned.
+- UR forms preserve base stats, equipment stats and existing roster identity, with game-native signature combat and support retained for healer class.
+- Responsive grouped menu, direct UR route, five settings groups, scrollable portrait/landscape panels, fullscreen support and iOS Add to Home Screen fallback.
+- Citadel NPC role mesh routing and village street layout refined without changing NPC service IDs or quest coordinates.
+- Claude pre-integration QA: 63/63 V49, 24/24 smoke, 29/29 gameplay, 27/27 world, 27/27 audio, 12/12 normal summon.
+- Integrated Chromium QA: 150 palette combinations, 21 weapons, original summon price, four UR economy, all 12 UR attack/skill/ultimate ribbon IDs, six rig parts per form, no nonfinite matrix transforms, real combat and cinematic title for all four, guest save/equip persists after reopening, UR UI visible and scrollable at 390×844, 844×390 and 320×568, no page errors. Grouped menu and fullscreen entered/exited in Chromium.
+- NOT tested on physical iPhone/Safari or real multiplayer and account saves. Backend, paid services and Render not changed. Rollback through the prior V48 frontend commit only.
