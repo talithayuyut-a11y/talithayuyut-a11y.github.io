@@ -31,5 +31,13 @@ checks={
  "Manifest installed scope": manifest.get("scope")=="./" and manifest.get("start_url")=="./",
  "Manifest icons": all((root/i["src"]).is_file() for i in manifest["icons"]),
 }
+sw=(root/"sw.js").read_text(encoding="utf-8")
+audio=json.loads((root/"audio/manifest.json").read_text(encoding="utf-8"))
+files=[f"m_{k}.mp3" for k in audio["music"]]+[f"a_{k}.mp3" for k in audio["ambience"]]+[f"s_{k}.mp3" for k in audio["sfx"]]
+checks.update({
+ "V46 modules present, loaded and cached offline": all((root/f).is_file() and f'src="{f}"' in game and f in sw for f in ["visual-quality-v46.js","audio-v46.js","world-v46.js"]),
+ "Every audio file in the manifest exists": all((root/"audio"/f).is_file() for f in files),
+ "One fixed summon price": game.count("SUMMON_GOLD=500")==1 and "Math.pow(1.13" not in game,
+})
 for name,ok in checks.items(): print(("PASS" if ok else "FAIL")+": "+name)
 raise SystemExit(0 if all(checks.values()) else 1)

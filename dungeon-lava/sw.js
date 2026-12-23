@@ -1,8 +1,8 @@
-const C='lava-v39';
+const C='lava-v46';
 const HOME='./index.html';
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./',HOME,'nomad-final-polish.css','login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','lava39.css','visual-quality-v30.js','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'].map(url=>c.add(url)))));
+  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./',HOME,'nomad-final-polish.css','login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','lava39.css','visual-quality-v30.js','visual-quality-v46.js','audio-v46.js','world-v46.js','audio/manifest.json','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'].map(url=>c.add(url)))));
 });
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
