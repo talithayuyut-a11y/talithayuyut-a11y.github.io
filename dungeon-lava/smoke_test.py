@@ -14,7 +14,7 @@ checks={
  "City models and atlas": "districts41.push(root)" in game and all((root/f).is_file() for f in ["realms41.webp","citadel41.webp"]),
  "Save backups and retry": ":beforeCloud41" in index and ":before41" in game and "addEventListener('online'" in game,
  "Background save": "addEventListener('pagehide',flush41)" in game and "document.hidden)flush41()" in game,
- "Login loads current game": "frame.src='./game39.html'" in index,
+ "Login loads current game": re.search(r"frame\.src='\./game39\.html(\?v=\d+)?'",index) is not None,
  "Login offers guest": "id=\"guest\"" in index,
  "Account login": "'/auth/'+kind" in index,
  "Save backup": "สำรองเซฟ" in index,
@@ -37,6 +37,8 @@ files=[f"m_{k}.mp3" for k in audio["music"]]+[f"a_{k}.mp3" for k in audio["ambie
 checks.update({
  "V46 modules present, loaded and cached offline": all((root/f).is_file() and f'src="{f}"' in game and f in sw for f in ["visual-quality-v46.js","audio-v46.js","world-v46.js"]),
  "Every audio file in the manifest exists": all((root/"audio"/f).is_file() for f in files),
+ "V49 version strings agree": "V49" in index and "game39.html?v=49" in index and "Dungeon Lava V49" in game and "lava-v49" in sw,
+ "V49 outfits, UR banner and fixed 500 gold": all(x in game for x in ["DUNGEON_LAVA_V49_ART","DUNGEON_LAVA_V49_UR","const UR_GOLD49=500"]),
  "One fixed summon price": game.count("SUMMON_GOLD=500")==1 and "Math.pow(1.13" not in game,
 })
 for name,ok in checks.items(): print(("PASS" if ok else "FAIL")+": "+name)

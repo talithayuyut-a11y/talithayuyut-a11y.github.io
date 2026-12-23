@@ -1,4 +1,4 @@
-const C='lava-v46';
+const C='lava-v49';
 const HOME='./index.html';
 self.addEventListener('install',e=>{
   self.skipWaiting();

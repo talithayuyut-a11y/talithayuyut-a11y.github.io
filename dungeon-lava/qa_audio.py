@@ -38,7 +38,11 @@ with sync_playwright() as pw:
     check('every hero, weapon and monster in the game has its own sounds',not miss,miss[:8])
     src=(ROOT/'game39.html').read_text(encoding='utf-8');import re
     lit=set(re.findall(r"snd\('([a-z_0-9]+)'[,)]",src));bad=g.evaluate("n=>n.filter(x=>!NomadAudio._.index[x])",sorted(lit));check('every literal sound name exists',not bad,f'{len(lit)} names {bad}')
-    g.locator('[data-class="0"]').tap();p.wait_for_timeout(1500);check('intro uses the cutscene theme',g.evaluate("NomadAudio.debug().music")=='cutscene')
+    g.locator('[data-class="0"]').tap()
+    for _ in range(20):
+        p.wait_for_timeout(500)
+        if g.evaluate("NomadAudio.debug().music")=='cutscene':break
+    check('intro uses the cutscene theme',g.evaluate("NomadAudio.debug().music")=='cutscene')
     g.evaluate("document.querySelector('#cutSkip')?.click()");p.wait_for_timeout(300);g.evaluate("()=>{const d=document.getElementById('dlg');for(let i=0;i<60&&!d.hidden;i++)d.click();qa.setAuto(false)}")
     g.evaluate("NomadAudio.preload(['weapon','monster','skill','boss','ult'])");p.wait_for_function("NomadAudio.debug().loaded.filter(x=>x[0]==='s').length>=7")
     want={'0':'town_sakura','1':'town_sun','2':'town_pumpkin','3':'town_snow'};got={}
