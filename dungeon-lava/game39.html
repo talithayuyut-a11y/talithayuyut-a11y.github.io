@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V51 · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V52 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -795,7 +795,7 @@ header p{margin:0;color:var(--dim);font-size:14px}
 </script>
 <script src="visual-quality-v30.js"></script>
 <script src="visual-quality-v46.js"></script>
-<script src="audio-v51.js"></script>
+<script src="audio-v52.js"></script>
 <script src="world-v46.js"></script>
 <script>
 {
@@ -2021,8 +2021,8 @@ function pose(v,s){express47(v,s);const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp=
   J.knA.rotation.x+=.9*(1-jump)*c;J.knB.rotation.x+=.9*(1-jump)*c;J.hpA.rotation.x+=-.5*(1-jump)*c;J.hpB.rotation.x+=-.5*(1-jump)*c;
   J.torso.rotation.x-=.25*c;J.head.rotation.x-=.3*c;if(J.weapon)J.weapon.rotation.y=k*Math.PI*6;}
  if(v.look49){ // The big UR weapons stay above the body in a cast and swing through in a strike.
-  if(s.skill>=0){const c=s.skill<.25?ease(s.skill/.25):s.skill<.8?1:1-ease((s.skill-.8)/.2);J.wrA.rotation.x=2.75*c;J.wrB.rotation.x=([3,5,9,10,11,12].includes(v.look49)?2.3:0)*c;J.torso.rotation.y=([3,6,7,8,10].includes(v.look49)?Math.sin(s.skill*12.566)*.5:0)*c}
-  else if(s.atk>=0){const k=s.atk,c=ease(cl((k-.34)/.2))*(1-ease(cl((k-.68)/.32)));J.wrA.rotation.x=([0,2.15,1.15,1.7,1.4,1.8,2.1,1.55,2.3,1.6,2.2,1.4,1.55][v.look49]||1.5)*c;if([3,5,9,10,11,12].includes(v.look49))J.wrB.rotation.x=1.5*c}
+  if(s.skill>=0){const c=s.skill<.25?ease(s.skill/.25):s.skill<.8?1:1-ease((s.skill-.8)/.2);J.wrA.rotation.x=2.75*c;J.wrB.rotation.x=([3,5,9,10,11,12,13,14,15,17,18].includes(v.look49)?2.3:0)*c;J.torso.rotation.y=([3,6,7,8,10,13,16,17].includes(v.look49)?Math.sin(s.skill*12.566)*.5:0)*c}
+  else if(s.atk>=0){const k=s.atk,c=ease(cl((k-.34)/.2))*(1-ease(cl((k-.68)/.32)));J.wrA.rotation.x=([0,2.15,1.15,1.7,1.4,1.8,2.1,1.55,2.3,1.6,2.2,1.4,1.55,2.2,1.85,1.45,1.65,2.45,1.9][v.look49]||1.5)*c;if([3,5,9,10,11,12,13,14,15,17,18].includes(v.look49))J.wrB.rotation.x=1.5*c}
  }
  // Give ranged weapons a draw and release, leaving the original melee clips intact.
  if(v.action39&&s.atk>=0&&s.skill<0){
@@ -2216,6 +2216,7 @@ const UR49=[null,
 {id:'kaneki',name:'คาเนกิ',title:'เงาเขี้ยวโลหิต',arm:'กรงเล็บโลหิต',aura:'เงาแดง',act:['เขี้ยวเงา','กรงเล็บโลหิต','พายุเงาแดง'],tint:0xed123e,fx:[0xde1641,0x7d123e,0xff7f8d],tale:'เงาแดงแผ่ออกจากหน้ากาก สะสมพลังในกรงเล็บ'}];
 
 UR49.push(...[{"id":"gojo","name":"โกโจ","title":"ผู้ควบคุมมิติ","arm":"ไสยเวทไร้ขอบเขต","aura":"มิติสีม่วง","act":["แรงดึงสีน้ำเงิน","แรงผลักสีแดง","มุราซากิ"],"tint":7924479,"fx":[6414335,16730234,10184191],"tale":"มิติไร้ขอบเขตประจันหน้าพลังอาคม","pat":"vortex","el":"arcane"},{"id":"sukuna","name":"สุคุนะ","title":"ราชาคำสาป","arm":"คมคำสาป","aura":"วิหารคำสาป","act":["เฉือน","ผ่าคำสาป","วิหารอสูร"],"tint":10887222,"fx":[16724829,10032951,16753256],"tale":"คมคำสาปปลดปล่อยจากอักขระแดง","pat":"slash","el":"dark"},{"id":"tanjiro","name":"ทันจิโร่","title":"นักล่าอสูร","arm":"ดาบนิจิริน","aura":"ธารวารี","act":["ฟันคลื่นน้ำ","ระบำมังกรน้ำ","ระบำเทพอัคคี"],"tint":8991794,"fx":[16743218,4046847,16765018],"tale":"น้ำและไฟรวมเป็นจังหวะดาบ","pat":"slash","el":"fire"},{"id":"zenitsu","name":"เซนอิทสึ","title":"อัสนีแรกแย้ม","arm":"ดาบอัสนี","aura":"สายฟ้าทอง","act":["ฟาดสายฟ้า","ปราณอัสนี","เทพอัสนี"],"tint":15837229,"fx":[16766025,16708284,7521791],"tale":"ฟาดดาบในพริบตาด้วยอัสนี","pat":"lightning","el":"lightning"},{"id":"luffy","name":"ลูฟี่","title":"กัปตันหมวกฟาง","arm":"หมัดยางยืด","aura":"ไอพลังฮาคิ","act":["หมัดปืนยาง","หมัดพายุยาง","หมัดยักษ์"],"tint":2890265,"fx":[16738885,16766636,16316671],"tale":"หมัดพุ่งผ่านลมและแรงกระแทก","pat":"quake","el":"wind"},{"id":"zoro","name":"โซโล","title":"นักดาบสามคม","arm":"ดาบสามเล่ม","aura":"ออร่าอสูรเขียว","act":["สามดาบตัดสายลม","ระบำสามดาบ","อาชูร่า"],"tint":5144386,"fx":[7860092,10189306,15859635],"tale":"คมดาบสามทิศเชื่อมเป็นวงเดียว","pat":"slash","el":"wind"},{"id":"goku","name":"โกคู","title":"นักสู้พลังคิ","arm":"พลังคิ","aura":"ออร่าทอง","act":["หมัดพลังคิ","คลื่นเต่า","คาเมฮาเมฮา"],"tint":4299007,"fx":[5154815,16768602,15728639],"tale":"อัดพลังคิเป็นลำแสงพุ่งตรง","pat":"beam","el":"arcane"},{"id":"vegeta","name":"เบจิต้า","title":"เจ้าชายแห่งนักสู้","arm":"พลังคิสีทอง","aura":"ออร่าคราม","act":["กระแทกพลังคิ","บิ๊กแบงแอทแทค","ไฟนอลแฟลช"],"tint":4488427,"fx":[16768853,9154559,16777215],"tale":"พลังระเบิดจากฝ่ามือทั้งสอง","pat":"beam","el":"lightning"}]);
+UR49.push(...[{"id":"gon","name":"กอน","title":"นักล่าพลังเสริม","arm":"หมัดเน็น","aura":"เน็นสีเขียวทอง","act":["หมัดเน็น","จาจังเค็น: กรรไกร กระดาษ ค้อน","กอนโตเต็มวัย · จาจังเค็นสุดท้าย"],"tint":5981999,"fx":[9827383,16765244,16776382],"tale":"รวมพลังเน็นไว้ที่หมัด ก่อนปลดพลังทั้งหมดในค้อนลูกสุดท้าย","pat":"quake","el":"wind"},{"id":"killua","name":"คิรัว","title":"ทายาทโซลดิ๊ก","arm":"อัสนีเน็น","aura":"ประกายไฟฟ้าขาวฟ้า","act":["ฝ่ามืออัสนี","สายฟ้าฟาด","คันมุรุ · Godspeed"],"tint":4627418,"fx":[7136767,8093183,16252927],"tale":"ใช้ไฟฟ้าเร่งการตอบสนองและพุ่งโจมตีแบบไม่ให้ศัตรูทันตั้งตัว","pat":"lightning","el":"lightning"},{"id":"kurapika","name":"คุราปิก้า","title":"ผู้พิทักษ์เนตรสีชาด","arm":"โซ่เน็น","aura":"ดวงตาสีชาด","act":["โซ่โจมตี","Chain Jail · โซ่พันธนาการ","Emperor Time · โซ่พิพากษา"],"tint":12852789,"fx":[16042864,14361405,16184542],"tale":"โซ่เน็นปิดล้อมศัตรูและปลดพลังเนตรสีชาดในเวลาแห่งจักรพรรดิ","pat":"vortex","el":"dark"},{"id":"hisoka","name":"ฮิโซกะ","title":"นักมายากลแห่งเน็น","arm":"ไพ่และบันจี้กัม","aura":"เน็นสีชมพูม่วง","act":["ไพ่เน็น","Bungee Gum · สายเน็นยืดหยุ่น","ไพ่ลวงตา · Bungee Gum"],"tint":11960120,"fx":[16731561,11097827,16704238],"tale":"ผสานแรงยึดเหนี่ยวของเน็นและไพ่เพื่อหลอกจังหวะการโจมตี","pat":"dash","el":"dark"},{"id":"netero","name":"เนเทโร่","title":"ประธานสมาคมฮันเตอร์","arm":"ฝ่ามือเน็น","aura":"แสงทองแห่งภาวนา","act":["ฝ่ามือเน็น","ร้อยแขนกวนอิม","ร้อยแขนกวนอิม · Zero Hand"],"tint":9339234,"fx":[16767097,16758079,16773842],"tale":"ภาวนารวมเน็นและปลดฝ่ามือแสงทองเป็นชุดต่อเนื่อง","pat":"pillar","el":"holy"},{"id":"leorio","name":"เลโอลีโอ","title":"แพทย์นักล่า","arm":"หมัดทะลุมิติ","aura":"เน็นฟ้าคราม","act":["หมัดเน็น","หมัดส่งผ่านพื้น","หมัดทะลุมิติ · ประสานพลังทีม"],"tint":4797739,"fx":[2076874,4513715,12841983],"tale":"ส่งหมัดเน็นผ่านพื้นไปยังเป้าหมายและประคองพลังของเพื่อนร่วมทีม","pat":"pillar","el":"wind"}]);
 const UR_IDS50=UR49.map((v,i)=>i).slice(1);
 function owned49(n){return !!UR49[n]&&Array.isArray(S.ur49)&&S.ur49.includes(n)}
 function wear49(id){const n=S.heroes[HIDS.indexOf(id)]?.look49;return owned49(n)?n:0}
@@ -2610,7 +2611,212 @@ function refineClassic50(g,n,A=1){
  function iFix(j){return .055*j}
 }
 
-function costume49(n,A){return n>=5?animeCostume50(n,A):refineClassic50(classicCostume49(n,A),n,A)}
+// Dungeon Lava V52 — HUNTER x HUNTER inspired, modular game-native 3D models.
+// 13 Gon, 14 Killua, 15 Kurapika, 16 Hisoka, 17 Netero, 18 Leorio.
+// Optional visual-only forms: hunterCostume52(13,A,'adult'), (15,A,'scarlet'), (17,A,'guanyin').
+// No skill damage, state, casting or save changes. Existing rig buckets and A handedness retained.
+function hunterCostume52(n,A=1,form='base'){
+ if(n<13||n>18)return null;
+ const T=THREE,g=new T.Group(),names=['Gon','Killua','Kurapika','Hisoka','Netero','Leorio'],adult=n===13&&form==='adult',scarlet=n===15&&form==='scarlet',guanyin=n===17&&form==='guanyin';
+ g.name=names[n-13]+(form==='base'?'':' '+form);
+ const P=[
+ {skin:0xe9b07f,shadow:0xc7845e,hair:0x14271e,high:0x294d35,low:0x102018,iris:0x74452d,eyeH:.18,tilt:.15},
+ {skin:0xf0c29e,shadow:0xd79d7e,hair:0xcbd6e7,high:0xe5edf5,low:0x849cb9,iris:0x366fb5,eyeH:.18,tilt:.10},
+ {skin:0xf2c29a,shadow:0xd9a17b,hair:0xe0b545,high:0xf6d365,low:0xa97b2c,iris:scarlet?0xd72d41:0x667b98,eyeH:.158,tilt:.18},
+ {skin:0xf1d0b9,shadow:0xd7a58c,hair:0xb32c56,high:0xe24c71,low:0x7b2143,iris:0xc0a059,eyeH:.136,tilt:.21},
+ {skin:0xdab28c,shadow:0xb88165,hair:0xdfe1dd,high:0xf6f5ee,low:0x9b9d9b,iris:0x78674b,eyeH:.120,tilt:.18},
+ {skin:0xe5b184,shadow:0xc18b67,hair:0x29242b,high:0x49404b,low:0x1b1c24,iris:0x624c3c,eyeH:.15,tilt:.16}
+ ][n-13];
+ const ink=0x211c24,cream=0xfff5e5,black=0x151922,M=new Map(),cube=new T.BoxGeometry(),tor=new T.TorusGeometry(.5,.065,5,12),gem=new T.OctahedronGeometry(.5),cyl=new T.CylinderGeometry(.5,.5,1,12);
+ function poly(pts,depth=.10,b=.012){const s=new T.Shape();pts.forEach((p,j)=>j?s.lineTo(...p):s.moveTo(...p));s.closePath();const m=new T.ExtrudeGeometry(s,{depth,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:1,steps:1});m.translate(0,0,-depth/2);m.computeVertexNormals();return m}
+ const box=poly([[-.46,-.46],[.46,-.46],[.46,.46],[-.46,.46]],.92,.04),jaw=box.clone(),v=jaw.attributes.position;
+ for(let j=0;j<v.count;j++){const y=v.getY(j),u=Math.max(0,(-y-.17)/.33);v.setX(j,v.getX(j)*(1-.125*u));v.setY(j,y+.055*u);v.setZ(j,v.getZ(j)*(1-.045*u))}v.needsUpdate=true;jaw.computeVertexNormals();
+ const spike=poly([[-.49,-.46],[.46,-.46],[.38,-.02],[.21,.23],[.08,.51],[-.14,.25],[-.35,.04]],.80,.014);
+ const swept=poly([[-.48,-.46],[.47,-.46],[.39,-.06],[.34,.23],[.15,.51],[-.07,.32],[-.31,.12]],.78,.012);
+ const trim=poly([[-.46,-.46],[.46,-.46],[.46,.46],[-.46,.46]],.92,.04);
+ function mat(c,kind='cloth'){let key=c+'/'+kind;if(!M.has(key)){const color=new T.Color(c).convertSRGBToLinear();M.set(key,new T.MeshStandardMaterial({color,roughness:kind==='metal'?.35:kind==='skin'?.69:.72,metalness:kind==='metal'?.49:.025,emissive:kind==='glow'?color:0,emissiveIntensity:kind==='glow'?.66:0}));}return M.get(key)}
+ let count=0;
+ function part(b,c,t,x,y,z,w,h,d,rz=0,geo=null,rx=0,ry=0,kind='cloth'){
+  const o=new T.Mesh(geo||(Math.min(w,h,d)>.095?box:cube),mat(t,t===P.skin||t===P.shadow?'skin':kind));o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);
+  o.userData.bone47=b;o.userData.component49=c;o.userData.part52='HXH-'+n+'-'+String(++count).padStart(3,'0');o.name=o.userData.part52+' '+c;o.castShadow=c!=='face';o.receiveShadow=false;g.add(o);return o
+ }
+ const side=s=>s*A>0?'A':'B',H=(...a)=>part('head','head-accessory',...a),F=(...a)=>part('head','face',...a),Hair=(...a)=>part('head','hair',...a),B=(...a)=>part('torso','body',...a),Arm=(s,...a)=>part('sh'+side(s),'arm',...a),Leg=(s,...a)=>part('hp'+side(s),'leg',...a),W=(s,...a)=>part('sh'+side(s),'weapon',...a),E=(s,...a)=>part('sh'+side(s),'energy',...a),BE=(...a)=>part('torso','energy',...a);
+ function rod(b,c,t,p,q,w,d,kind='cloth'){const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],m=part(b,c,t,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,w,Math.hypot(dx,dy,dz),d,0,box,0,0,kind);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,dy,dz).normalize());return m}
+ const fr=.555,zface=.584,headY=n===17?2.105:2.12,faceW=n===16?1.27:n===17?1.31:1.33;
+ // Subtle geometric jaw sculpt and split skin colors; no projected forehead shadow or white artifacts.
+ const head=H(P.skin,0,headY,0,faceW,1.095,1.10,0,jaw);const hg=jaw.clone(),hp=hg.attributes.position,hn=hg.attributes.normal,cols=[];
+ const baseTone=new T.Color(P.skin).convertSRGBToLinear(),softCheek=new T.Color(P.skin).lerp(new T.Color(P.shadow),.22).convertSRGBToLinear(),warmLower=new T.Color(P.skin).lerp(new T.Color(P.shadow),.12).convertSRGBToLinear();
+ for(let j=0;j<hp.count;j++){const y=hp.getY(j),x=hp.getX(j),z=hp.getZ(j),lower=Math.max(0,(-y-.18)/.33);let c=baseTone.clone().lerp(softCheek,Math.max(0,Math.abs(x)*2-.32)*.57).lerp(warmLower,lower*.55);cols.push(c.r,c.g,c.b);
+  if(y<-.26&&z>.13&&hn.getY(j)<-.18){const nn=new T.Vector3(hn.getX(j),hn.getY(j),hn.getZ(j)).lerp(new T.Vector3(0,-.22,.976),.62).normalize();hn.setXYZ(j,nn.x,nn.y,nn.z);}
+ }
+ hg.setAttribute('color',new T.Float32BufferAttribute(cols,3));hn.needsUpdate=true;head.geometry=hg;head.material=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.69,metalness:0});head.userData.skinTone51=true;
+ for(let s of [-1,1]){H(P.skin,s*(faceW/2+.035),headY-.09,.03,.145,.225,.247,s*.06,box);H(P.shadow,s*(faceW/2+.053),headY-.09,.151,.073,.117,.028,s*.07,box);}
+ const xE=.305,yE=headY-.031;
+ function faceShape(c,pts,z=zface+.027){return F(c,0,0,z,1,1,1,0,poly(pts,.006,0))}
+ function faceLine(c,p,q,w=.024,z=zface+.042){return rod('head','face',c,[p[0],p[1],z],[q[0],q[1],z],w,.014)}
+ function eye(s){
+  const h=P.eyeH,w=.351,a=s*P.tilt,cc=Math.cos(a),ss=Math.sin(a),x=s*xE,y=yE;
+  const Q=(c,ps,z)=>faceShape(c,ps.map(([u,v])=>[x+s*u*w*cc-v*h*ss,y+s*u*w*ss+v*h*cc]),zface+z);
+  let outline=[[-.49,-.12],[-.35,.35],[.30,.48],[.49,.22],[.39,-.38],[-.25,-.41]];
+  Q(0x765347,outline,.021);Q(0xf9f1e5,[[-.44,-.10],[-.30,.28],[.27,.37],[.43,.18],[.34,-.31],[-.22,-.33]],.033);
+  let off=n===16?-.05:-.016,iw=n===13?.28:n===14?.245:n===17?.23:.24,ih=.78;
+  const irisPts=[[-.5,-.34],[-.5,.35],[-.33,.48],[.34,.48],[.5,.32],[.5,-.34],[.29,-.48],[-.30,-.48]];
+  const iris=(c,p,z,k=1)=>Q(c,p.map(([u,v])=>[off+u*iw*k,-.01+v*ih*k]),z);
+  const tone=new T.Color(P.iris);iris(tone.clone().multiplyScalar(.37).getHex(),irisPts,.046,1.08);iris(P.iris,irisPts,.056,.93);
+  iris(tone.clone().lerp(new T.Color(0xffffff),.30).getHex(),[[-.4,-.24],[.4,-.24],[.29,-.43],[-.27,-.44]],.064);
+  iris(ink,[[-.22,-.37],[-.22,.37],[.22,.37],[.22,-.37]],.072);iris(0xf2ebdc,[[-.24,.24],[-.24,.39],[-.08,.39],[-.08,.24]],.082);
+  Q(ink,[[-.51,-.01],[-.34,.46],[.30,.53],[.52,.23],[.29,.37],[-.30,.29]],.076);
+  const brow=n===14?0x8997ad:n===15?0x916626:n===17?0xc2c6c5:n===13?0x17271f:ink,by=n===17?1.22:.92,inner=n===13?.01:n===14?-.01:n===16?-.13:n===17?-.17:-.07;
+  Q(brow,[[-.49,by+inner],[-.23,by+.26],[.31,by+.32],[.46,by+.23],[.30,by+.10],[-.19,by+.02],[-.49,by-.09+inner]],.030);
+  Q(P.shadow,[[-.25,-.52],[.28,-.50],[.31,-.45],[-.23,-.47]],.018);
+ }
+ for(const s of [-1,1])eye(s);
+ // Small sculpted nose and expression per character; each contour is a thin real geometry plate.
+ const noseY=headY-.176;faceShape(P.shadow,[[-.033,noseY],[0,noseY+.038],[.041,noseY-.016],[.012,noseY-.037],[-.023,noseY-.025]],zface+.018);
+ const mouthY=headY-.31;
+ if(n===13&&!adult){faceShape(0x703a30,[[-.13,mouthY],[.01,mouthY-.025],[.16,mouthY+.026],[.12,mouthY-.04],[-.04,mouthY-.051]],zface+.038);faceShape(cream,[[-.08,mouthY-.006],[.11,mouthY+.013],[.07,mouthY-.025],[-.04,mouthY-.024]],zface+.051)}
+ else if(n===16){faceShape(0x80384c,[[-.15,mouthY],[.02,mouthY-.036],[.19,mouthY+.033],[.15,mouthY-.029],[.03,mouthY-.057],[-.10,mouthY-.029]],zface+.039)}
+ else if(n===17){faceLine(0x6c4638,[-.08,mouthY],[.075,mouthY+.013],.018)}
+ else if(n===14){faceLine(0x794b3a,[-.10,mouthY],[.10,mouthY-.008],.018);faceLine(0x794b3a,[.10,mouthY-.008],[.138,mouthY+.012],.016)}
+ else faceLine(0x754638,[-.105,mouthY],[.107,mouthY+.008],.018);
+ function lock(c,x,y,z,w,h,d,r=0,rx=0,shape=spike){return Hair(c,x,y,z,w,h,d,r,shape,rx)}
+ function cap(h=.40){Hair(P.hair,0,2.48,-.047,1.40,h,1.12,0,box);Hair(P.low,0,2.28,-.52,1.32,.64,.33,0,box)}
+ if(n===13){
+  // Gon black towering upright hair, deep forest green rim-light, seven distinct tall spikes.
+  cap(.38);const heights=[.63,.88,1.05,1.13,.91,.76,.59];
+  for(let j=-3;j<=3;j++){const l=heights[j+3],x=j*.197;lock(j%2?P.hair:P.high,x,2.61+l*.36,.012,.33,l,.63,-j*.105,-.20);lock(P.low,x,2.58+l*.29,-.37,.34,l*.77,.49,-j*.13,-.66)}
+  for(let j=-2;j<=2;j++)lock(j%2?P.hair:P.high,j*.236,2.54,.50,.25,.33,.30,Math.PI+j*.12,-.10,swept);for(const s of [-1,1])lock(P.low,s*.67,2.46,.28,.21,.43,.37,s*2.58,-.19,swept);
+  if(adult){ // optional cutscene: extended vertical silhouette, never changes regular skin height.
+   for(let j=-2;j<=2;j++){lock(j%2?P.low:P.hair,j*.21,3.76,-.07,.39,2.38,.73,-j*.05,-.07);lock(P.high,j*.20,3.47,.27,.15,1.82,.23,-j*.04,-.06,swept)}
+   g.userData.cutsceneOnly52=true;
+  }
+ }else if(n===14){
+  // Killua silver-white spiky hair: asymmetrical long fringe and soft blue shaded underlocks.
+  cap(.41);const h=[.52,.67,.71,.83,.68,.64,.49];
+  for(let j=-3;j<=3;j++){lock(j%2?P.hair:P.high,j*.209,2.71+h[j+3]*.16,.02,.41,h[j+3],.63,-j*.31-.15,-.23,swept);lock(P.low,j*.19,2.67,-.43,.40,h[j+3]*.82,.47,-j*.29,-.73,swept)}
+  const front=[[-.62,2.39,.34,.54],[-.43,2.56,.33,.39],[-.18,2.55,.37,.50],[.11,2.50,.35,.55],[.37,2.53,.31,.45],[.61,2.37,.27,.59]];
+  for(const [x,y,w,h] of front)lock(x<0?P.hair:P.high,x,y,.51,w,h,.30,Math.PI+x*.47,-.06,swept);for(const s of [-1,1]){lock(P.hair,s*.67,2.35,.25,.23,.49,.44,s*2.75,-.06,swept);lock(P.low,s*.65,2.28,-.28,.22,.38,.33,s*2.79,-.30,swept);}
+ }else if(n===15){
+  // Kurapika golden smooth bob, center part and clean tapered side locks.
+  cap(.43);Hair(P.hair,0,2.19,-.47,1.45,.90,.46,0,box);
+  for(let j=-3;j<=3;j++){let x=j*.205;lock(j%2?P.hair:P.high,x,2.60,.04,.35,.4,.70,-j*.21,-.24,swept);}
+  const fringes=[[-.63,2.28,.32,.72],[-.40,2.49,.32,.47],[-.16,2.55,.30,.38],[.09,2.55,.30,.33],[.31,2.47,.34,.56],[.58,2.27,.30,.78]];
+  for(const [x,y,w,h] of fringes)lock(x<0?P.high:P.hair,x,y,.51,w,h,.28,Math.PI+x*.32,-.06,swept);
+  for(const s of [-1,1]){Hair(P.hair,s*.68,2.04,.14,.23,.76,.51,s*.13,box);Hair(P.low,s*.63,2.08,-.36,.30,.70,.40,s*.10,box)}
+ }else if(n===16){
+  // Hisoka red swept-back/pink hair, widow-like front and signature motifs.
+  cap(.40);for(let j=-3;j<=3;j++){const x=j*.20;lock(j%2?P.hair:P.high,x,2.77+.055*Math.sin(j),.03,.43,.70-.05*Math.abs(j),.62,-j*.19-.35,-.44,swept);lock(P.low,x,2.65,-.42,.37,.60,.54,-j*.21,-.85,swept);}
+  for(const s of [-1,1])lock(P.low,s*.64,2.40,.06,.23,.36,.48,-s*1.01,-.25,swept);
+  // Asymmetrical hairline and root locks follow scalp contour; preserve high swept forehead.
+  for(let j=-2;j<=2;j++)lock(j%2?P.hair:P.low,j*.244,2.59,.508,.29,.28,.24,Math.PI-.55+j*.19,-.22,swept);
+  lock(P.hair,-.56,2.49,.35,.22,.32,.32,Math.PI-.55,-.1);
+  let star=[];for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2?.048:.102;star.push([-.453+Math.cos(a)*r,headY-.174+Math.sin(a)*r])}faceShape(0xcd3460,star,zface+.056);
+  faceShape(0x278a9e,[[.454,headY-.10],[.506,headY-.207],[.495,headY-.249],[.452,headY-.262],[.415,headY-.223]],zface+.055);
+ }else if(n===17){
+  // Netero elderly crown, white sideburns, tied topknot/back ponytail, mustache and beard.
+  for(const s of [-1,1]){Hair(P.low,s*.63,2.18,-.10,.19,.48,.60,s*.14,box);lock(P.hair,s*.62,2.13,.31,.16,.44,.22,s*2.83,-.1,swept);}
+  Hair(P.low,0,2.63,-.31,.46,.19,.50,.03,box);Hair(P.hair,0,2.77,-.36,.36,.29,.40,0,new T.SphereGeometry(.5,8,5));for(let j=0;j<3;j++)Hair(j%2?P.high:P.hair,(j-1)*.09,2.83,-.36,.14,.21,.28,-.12+j*.12,swept);
+  Hair(P.low,0,2.52,-.70,.30,.26,.30,0,box);for(let k=0;k<4;k++)Hair(k%2?P.hair:P.high,Math.sin(k*.7)*.045,2.31-k*.225,-.69-k*.025,.28-.036*k,.30,.26,Math.PI+.06*k,swept);
+  for(const s of [-1,1]){faceShape(P.high,[[s*.01,mouthY+.015],[s*.19,mouthY+.08],[s*.31,mouthY+.025],[s*.17,mouthY-.027],[s*.04,mouthY-.024]],zface+.055);faceLine(P.shadow,[s*.33,headY-.12],[s*.51,headY-.17],.017);}
+  H(P.hair,0,headY-.47,.53,.20,.34,.20,0,swept);H(P.high,0,headY-.58,.58,.117,.19,.13,Math.PI,spike);
+  for(let k=0;k<2;k++)faceLine(P.shadow,[-.25,headY+.29+k*.075],[.25,headY+.29+k*.075],.018,zface+.022);
+ }else{
+  // Leorio dark, stiff short spike hairstyle; small tinted spectacles with a real bridge.
+  cap(.34);for(let j=-3;j<=3;j++){lock(j%2?P.hair:P.high,j*.19,2.68,.02,.34,.42+.045*(3-Math.abs(j)),.60,-j*.23,-.27,swept);lock(P.low,j*.18,2.57,-.41,.33,.42,.43,-j*.18,-.58);}
+  const lensShape=poly(Array.from({length:12},(_,j)=>[.5*Math.cos(j*Math.PI/6),.5*Math.sin(j*Math.PI/6)]),.19,.012);
+  for(const s of [-1,1]){H(P.low,s*.65,2.27,.22,.16,.37,.35,s*.08,box);H(0x323641,s*.31,yE,zface+.114,.288,.242,.135,0,lensShape,0,0,'metal');H(0x3c4a59,s*.31,yE,zface+.136,.241,.193,.091,0,lensShape);H(0x8396a0,s*.31-.041,yE+.056,zface+.151,.065,.016,.012,-s*.15);H(black,s*.49,yE+.046,.56,.22,.028,.20,s*.08,box);}
+  H(0x292c36,0,yE+.015,zface+.122,.31,.046,.036,0,box,0,0,'metal');
+ }
+ // Full body varies in silhouette while keeping the same six rig attachment buckets.
+ const suit=[0x3c8d48,0xece8e4,0xece7de,0xf2eee5,0xf0ece1,0x253449][n-13],low=[0x396e36,0x333571,0xe9e4d9,0x395c62,0x465887,0x202c3f][n-13],edge=[0xd95036,0x384267,0xe7b24b,0x985d80,0x6c7899,0x4a5d74][n-13];
+ const torsoW=n===16||n===18?1.02:n===17?1:n===14?.98:n===15?.94:.90;
+ B(adult?P.skin:suit,0,1.15,0,torsoW,.91,n===14||n===16||n===17||n===18?.66:.63,0,box);B(low,0,.71,0,.91,.27,.58);
+ for(const s of [-1,1]){
+  const ax=s*.73;
+  Arm(s,adult||n===16||n===17?P.skin:suit,s*.603,n===14?1.36:1.31,.014,n===14?.425:.40,n===14?.30:.47,.49,s*.12,box);
+  Arm(s,n===13&&!adult||n===15||n===18?suit:n===14?0x34416e:P.skin,ax,1.047,.088,.322,.38,.36,s*.14,box);
+  // Chamfered skin palm and individually sculpted fingers/knuckles and thumb.
+  Arm(s,P.skin,s*.769,.821,.169,.282,.256,.30,s*.14,box);
+  for(let k=0;k<4;k++){const x=s*.77+(k-1.5)*.060;Arm(s,P.skin,x,.791+.008*Math.abs(k-1.5),.316,.063,.127,.067,s*.14,box);if(k!==3)Arm(s,P.shadow,x+.031,.79,.35,.009,.084,.008,s*.14);}
+  Arm(s,P.skin,s*.889,.858,.28,.105,.142,.10,-s*.30,box);
+  Leg(s,n===13?0x2d6738:n===14?0x465483:low,s*.265,n===13||n===14?.55:.46,0,.443,n===13||n===14?.30:.61,.47,0,box);
+  if(n!==13&&n!==14)Leg(s,low,s*.29,.204,.045,.46,.36,.54,0,box);
+  if(n!==13&&n!==14){Leg(s,n===15?0x302d36:black,s*.29,.099,.11,.48,.17,.61,0,box);Leg(s,n===15?0x574a40:edge,s*.29,.034,.11,.49,.066,.62,0,box);}
+  if(n===13||n===14){Leg(s,P.skin,s*.266,.318,.02,.36,.25,.42,0,box);}
+ }
+ if(n===13){
+  // Gon outfit: distinctive green high-collared jacket, red piping, green shorts, hiking boots.
+  if(adult){B(P.shadow,0,1.16,.335,.049,.59,.026);B(P.skin,0,1.37,.324,.76,.24,.09,0,box);for(const s of [-1,1]){B(P.shadow,s*.23,1.30,.378,.26,.021,.018,-s*.17);for(let j=0;j<3;j++)B(P.shadow,s*.17,1.03-j*.10,.349,.20,.019,.018,s*.07);B(0x27613a,s*.29,.75,.32,.42,.16,.06,s*.21);}}
+  else {B(0x245e3b,0,1.52,.01,1.01,.25,.69,0,box);B(0xd95338,0,1.45,.354,.79,.072,.042,0,box);B(0xe5bca1,0,1.28,.354,.12,.19,.054,0,box);B(0xe35a3c,0,1.115,.34,.065,.55,.053,0,box);
+   for(const s of [-1,1]){B(0x4c9a4c,s*.30,1.02,.34,.26,.29,.068,-s*.12,box);B(0xdc583b,s*.31,1.08,.388,.25,.033,.028,-s*.12,box);Arm(s,0xdc583b,s*.727,.930,.117,.358,.087,.40,s*.14,box);}}
+  for(let k=0;k<4;k++)B(0xd5b393,0,.93+k*.093,.379,.027,.041,.023);
+  if(!adult){for(const s of [-1,1])B(0x2f773c,s*.34,1.15,-.323,.039,.53,.027,s*.08);B(0xd45036,0,1.48,-.362,.83,.048,.036,0,box);}B(0x304f2f,0,.72,0,.98,.15,.68,0,box);for(const s of [-1,1]){Leg(s,0x2b4430,s*.29,.121,.10,.49,.22,.62,0,box);Leg(s,0xb44d35,s*.29,.028,.11,.495,.051,.63,0,box);for(let j=0;j<3;j++)Leg(s,0xcdac71,s*.29,.18+j*.042,.419,.24,.022,.024,0,box)}
+  // Rock nen orb with concentric facets held near right fist.
+  E(-1,0xeebe4e,-1.025,.865,.333,.35,.35,.35,0,gem,0,0,'glow');E(-1,0xffe6a4,-1.025,.865,.333,.19,.19,.19,0,gem,0,0,'glow');
+  for(let j=0;j<3;j++)E(-1,0xffc75b,-1.025,.865,.333,.46,.46,.46,j*.58,new T.TorusGeometry(.5,.014,4,20),.45+j*.8,j*.71,'glow');
+ }else if(n===14){
+  // Killua white short-sleeved tee over dark indigo turtleneck/long sleeves, blue shorts/boots.
+  B(0x34406a,0,1.50,.02,.56,.21,.55,0,box);for(const s of [-1,1]){B(0xc4c6cb,s*.35,1.14,.347,.033,.29,.023,s*.14);B(0xe1dedc,s*.26,1.06,-.332,.039,.31,.024,s*.13);}
+  for(const s of [-1,1]){Arm(s,0x263155,s*.75,.91,.12,.36,.09,.4,s*.14,box);B(0xc4c8d1,s*.36,1.10,.348,.055,.40,.029,s*.13);Leg(s,0x353768,s*.266,.41,.012,.448,.049,.478,0,box);Leg(s,0x3e4976,s*.29,.123,.10,.49,.19,.62,0,box);Leg(s,cream,s*.29,.051,.112,.50,.071,.64,0,box);B(cream,s*.39,.93,.34,.065,.34,.032,s*.12);}
+  // Godspeed energy branching violet-blue lightning, jointly attached to hand.
+  const bolt=[[-.94,.82,.33],[-1.12,.99,.38],[-1.02,1.14,.39],[-1.26,1.29,.38],[-1.12,1.44,.39]];
+  for(let k=0;k<bolt.length-1;k++){rod('sh'+side(-1),'energy',0x6dc9ff,bolt[k],bolt[k+1],.047,.045,'glow');rod('sh'+side(-1),'energy',0xd5f8ff,bolt[k].map((v,i)=>i===2?v+.020:v),bolt[k+1].map((v,i)=>i===2?v+.02:v),.020,.021,'glow');}
+  rod('sh'+side(-1),'energy',0xb4e4ff,bolt[2],[-.82,1.30,.44],.028,.026,'glow');
+ }else if(n===15){
+  // Kurapika blue tabard, angular gold edging and burgundy geometric lines, ivory undershirt and pants.
+  B(0x315ba6,0,1.08,.334,.71,.83,.10,0,box);B(0xe8b347,0,1.46,.392,.78,.10,.041,0,box);
+  for(const s of [-1,1]){B(0xe8b347,s*.345,1.065,.397,.061,.76,.043,0,box);B(0xb34444,s*.284,1.075,.416,.041,.66,.033,0,box);Arm(s,0xe7b24b,s*.75,.944,.12,.39,.087,.44,s*.14,box);}
+  B(0x315ba6,0,1.075,-.352,.79,.81,.11,0,box);B(0xdcb04c,0,.71,-.419,.78,.075,.037,0,box);for(const s of [-1,1]){B(0xe5b34a,s*.36,1.08,-.425,.047,.68,.034,0,box);B(0x355fa4,s*.406,1.06,.012,.10,.64,.46,s*.02,box);}
+  B(0xd3a84b,0,.72,.393,.78,.090,.046,0,box);B(0x355eaa,0,.60,.35,.78,.19,.10,0,box);
+  for(let j=0;j<4;j++)B(j%2?0xe7b244:0x983c43,0,.88+j*.14,.425,.15,.105,.032,.785,gem);
+  // Physical separate interlocking silver chain rings from right-hand fingers, pendant on terminal link.
+  const b='sh'+side(-1);
+  for(let j=0;j<4;j++)W(-1,0xd9e3e2,-.77+(j-1.5)*.056,.79,.356,.067,.074,.048,.02,tor,Math.PI/2,0,'metal');
+  for(let j=0;j<10;j++){const a=j/9,x=-.93-.44*Math.sin(a*Math.PI*.82),y=.77-.25*Math.sin(a*Math.PI)+.41*a,z=.33+.067*a;W(-1,j%2?0xa5b1bf:0xdce1dc,x,y,z,.103,.133,.075,j*.20,tor,j%2?Math.PI*.47:.1,j%2?.35:0,'metal')}
+  W(-1,scarlet?0xdd4a4b:0xc4cdd2,-1.15,1.15,.40,.13,.17,.12,0,gem,0,0,'metal');
+ }else if(n===16){
+  // Hisoka fitted sleeveless white top, diamond and club patterns, teal scarf/belt, purple cuffs.
+  B(0x335c63,0,.72,.344,.97,.17,.075,0,box);B(0xb16b95,0,.78,.384,.91,.065,.043,0,box);
+  for(const s of [-1,1]){Arm(s,0xab6691,s*.736,.96,.11,.368,.155,.415,s*.14,box);Leg(s,0xa96892,s*.29,.205,.105,.48,.11,.56,0,box);}
+  const heart=poly([[0,-.49],[-.45,.03],[-.46,.27],[-.23,.44],[0,.25],[.23,.44],[.46,.27],[.45,.03]],.15,0);
+  B(0xd94c6a,-.24,1.27,.377,.25,.27,.12,0,heart);B(0x304f68,.24,1.26,.38,.22,.27,.08,.785,gem);
+  B(0xe6d6c9,0,1.51,.02,.67,.20,.61,0,box);B(0xb97598,0,1.50,.355,.57,.058,.038);
+  // Playing cards, physical edges/pips, and translucent-looking solid pink bungee ribbon.
+  for(let j=0;j<3;j++){const x=.96+j*.068,y=.91+j*.04;W(1,0xf5e9d4,x,y,.391,.162,.245,.030,-.28+j*.22,box);W(1,j%2?0xc94361:0x3a3148,x,y,.411,.067,.085,.018,.48+j*.22,gem)}
+  const p=[[.88,.84,.33],[1.12,1.14,.48],[1.27,1.29,.4],[1.12,1.47,.38]];for(let j=0;j<p.length-1;j++)rod('sh'+side(1),'energy',0xd976a2,p[j],p[j+1],.042,.04,'glow');
+ }else if(n===17){
+  // Netero white combat shirt, stylized kanji-heart crest, navy trousers, martial cloth wraps.
+  
+  for(const s of [-1,1]){Arm(s,0xe2dfd3,s*.745,.94,.12,.38,.09,.42,s*.12,box);}
+  B(0x324365,0,.74,.344,.98,.15,.075,0,box);B(0x354465,0,.72,.36,.18,.12,.06,0,box);
+  // Stylized 'heart' chest emblem in black (individual strokes, not a flat texture).
+  for(let j=0;j<3;j++)B(ink,-.18+j*.14,1.29-.025*(j%2),.365,.037,.115,.026,-.3+j*.28);
+  B(ink,0,1.12,.368,.23,.037,.028,-.13);B(ink,.05,1.19,.37,.047,.13,.028,.20);
+  E(-1,0xf7c85c,-1.01,.86,.35,.25,.25,.25,0,gem,0,0,'glow');E(1,0xf7c85c,1.01,.86,.35,.25,.25,.25,0,gem,0,0,'glow');
+  if(guanyin){ // Optional cutscene-only miniature golden bodhisattva motif and many palms.
+   BE(0xe0ab4a,0,2.18,-.63,.99,.99,.36,0,new T.TorusGeometry(.5,.067,6,24),0,0,'glow');
+   for(let j=0;j<9;j++)for(const s of [-1,1]){let a=.26+j*.19,x=s*(.72+.60*Math.sin(a)),y=1.32+j*.145;rod('torso','energy',0xd6a144,[s*.29,1.41,-.63],[x,y,-.63],.12,.12,'glow');BE(0xffd776,x,y,-.57,.19,.29,.13,-s*a,box,0,0,'glow');for(let k=0;k<4;k++)BE(0xfed98a,x+(k-1.5)*.042,y+.15,-.54,.042,.12,.07,-s*a,box,0,0,'glow');}
+   g.userData.cutsceneOnly52=true;
+  }
+ }else{
+  // Leorio navy two-piece business suit, white shirt, blue tie, structured briefcase.
+  B(0xf4e5d8,0,1.34,.349,.38,.52,.09,0,box);
+  const tie=poly([[-.15,.49],[.15,.49],[.22,-.29],[0,-.49],[-.22,-.29]],.11,.012);
+  B(0x4384ac,0,1.18,.405,.29,.49,.35,0,tie);B(0x80a8c2,0,1.43,.41,.14,.105,.044,.785,box);
+  for(const s of [-1,1]){B(0x40526a,s*.30,1.34,.371,.24,.45,.075,-s*.29,box);B(0x171f2e,s*.345,1.20,.396,.045,.33,.031,s*.24);Arm(s,cream,s*.75,.929,.11,.36,.082,.43,s*.14,box);}
+  for(let j=0;j<3;j++)B(0xb1ad9f,0,.90+j*.095,.382,.044,.041,.027,0,box,0,0,'metal');
+  B(0xd8e4e5,-.33,1.295,.39,.139,.043,.028,-.05,box);
+  W(-1,0x372923,-.96,.55,.254,.54,.49,.24,0,box);W(-1,0x6d4a31,-.96,.55,.390,.46,.40,.045,0,box);
+  W(-1,0xb28b52,-.96,.74,.39,.46,.04,.051,0,box,0,0,'metal');W(-1,0xc0a16b,-.96,.59,.419,.122,.081,.036,0,box,0,0,'metal');
+  rod('sh'+side(-1),'weapon',0x342925,[-1.11,.78,.26],[-1.11,.91,.26],.055,.06);rod('sh'+side(-1),'weapon',0x342925,[-1.11,.91,.26],[-.82,.91,.26],.055,.06);rod('sh'+side(-1),'weapon',0x342925,[-.82,.91,.26],[-.82,.78,.26],.055,.06);
+ }
+ g.userData.animeId50=n;g.userData.faceMode50='physical';g.userData.hunterForm52=form;return g;
+}
+function hunterAdult52(A=1){return hunterCostume52(13,A,'adult')}
+function hunterScarlet52(A=1){return hunterCostume52(15,A,'scarlet')}
+function hunterGuanyin52(A=1){return hunterCostume52(17,A,'guanyin')}
+
+function costume49(n,A){return n>=13?hunterCostume52(n,A):n>=5?animeCostume50(n,A):refineClassic50(classicCostume49(n,A),n,A)}
 function classicCostume49(n,A){
  if(n===4)return kaneki49(A);
  const g=new THREE.Group(),mats=new Map(),nar=n===1,sas=n===2,chain=n===3;
@@ -2817,7 +3023,7 @@ function kaneki49(A){
 }
 
 // Trails for the UR trio: ids 120-128, three per character (attack, skill, ultimate).
-const trail49={120:4,121:8,122:8,123:6,124:6,125:8,126:4,127:4,128:6,129:6,130:8,131:8};for(let i=132;i<=155;i++)trail49[i]=i%3===2?8:6;
+const trail49={120:4,121:8,122:8,123:6,124:6,125:8,126:4,127:4,128:6,129:6,130:8,131:8};for(let i=132;i<=173;i++)trail49[i]=i%3===2?8:6;
 function curve49(id,j,n,u,k,i){
  const S1=Math.sin,C=Math.cos,P=Math.PI,tau=P*2,s=j%2?-1:1,h=j*tau/n,on=Math.min(1,k*3.2),out=k>.72?1-(k-.72)/.28:1;
  const bellAt=(size,lift,a)=>{const r=(.2+.36*Math.min(1,u*3)+.46*u*u*u)*size;return [r*C(a),lift+(1.95-1.8*u)*size,r*S1(a)]};
@@ -2835,6 +3041,12 @@ function curve49(id,j,n,u,k,i){
  case 10:return [r*C(sw+h),lift+S1(sw+j)*.8,r*S1(sw+h)];
  case 11:return [u*(mode===2?4.8:3.2),1.15+Math.cos(h+u*tau)*.24*on,Math.sin(h+u*tau)*.24*on];
  case 12:return mode===2?[u*4.6,1.16+.45*S1(a),.45*C(a)]:[r*C(a),.7+r*.35*S1(a),r*S1(a)];
+ case 13:{const f=mode===2?4.6:2.8;return [u*f*on,.86+.28*S1(u*P*2+j)+.19*C(h),S1(h)*(.12+.65*u)*on]}
+ case 14:{const zig=((Math.floor(u*34+j)%2)*2-1)*.22;return [u*(mode===2?4.5:2.7),.96+zig+j*.027,.48*S1(u*P*4+h)+zig];}
+ case 15:{const q=(.24+u*(mode===2?3.0:1.85))*on,t=h+u*tau*(mode===0?1:2);return [q*C(t),.25+u*1.75+.08*S1(u*P*28),q*S1(t)];}
+ case 16:return [(u-.5)*(mode===2?5:3),1.02+.72*S1(u*P+h),.28*S1(u*P*6+h)+j*.035];
+ case 17:{const t=h+(u-.5)*1.1,r2=(mode===2?3.75:2.4)*u*on;return [r2*C(t),1.25+(1-u)*2.4+.28*S1(u*P+j),r2*S1(t)]}
+ case 18:{const q=(mode===2?3.1:1.8)*on*u;return [q*C(h),.12+Math.pow(u,2)*(mode===2?2.7:1.7),q*S1(h)];}
  }
  }
  switch(id){
@@ -2868,7 +3080,13 @@ function burst49(u,at,mode){ // Pooled particles that go with a UR skill or ulti
  else if(n===9){VFX.ring(p,c[0],.15,2.8,.4);VFX.beam(me.clone().setY(me.y+1),p.clone().setY(p.y+1),c[1],.27,.32);VFX.burst(p,c,big?26:13,3.8,.55,2.6)}
  else if(n===10){for(let j=0;j<3;j++){let a=j*2.094,d=new THREE.Vector3(Math.cos(a),.45,Math.sin(a));VFX.beam(p.clone().addScaledVector(d,-2),p.clone().addScaledVector(d,2),c[j],.13,.5)}VFX.ring(p,c[0],.4,3.2,.6)}
  else if(n===11){VFX.beam(me.clone().setY(me.y+1),p.clone().setY(p.y+1),c[0],big?.62:.34,.78);VFX.charge(me,c,26,1.6,.5);VFX.burst(p,c,22,3.2,.7,2.5)}
- else {VFX.pillar(p,c[0],big?8:4,.6,.65);VFX.ring(p,c[1],.25,3.8,.8);VFX.burst(p,c,big?38:20,5,.8,3)}
+ else if(n===12){VFX.pillar(p,c[0],big?8:4,.6,.65);VFX.ring(p,c[1],.25,3.8,.8);VFX.burst(p,c,big?38:20,5,.8,3)}
+ else if(n===13){VFX.charge(me,c,big?34:17,2.1,.72);VFX.beam(me.clone().setY(me.y+1.1),p.clone().setY(p.y+.7),c[1],big?.62:.32,.4);VFX.crack(p,c[0],big?10:6,big?4.5:2.6,.85);VFX.burst(p,c,big?36:18,4.2,.55,2.8);}
+ else if(n===14){for(let j=0;j<(big?9:5);j++){let q=p.clone().add(new THREE.Vector3(Math.sin(j*2.4)*1.55,0,Math.cos(j*2.4)*1.55));VFX.bolt(q.clone().setY(q.y+4),q,c[j%3],.25+j*.02)}VFX.rise(me,c,20,1.7,.66);}
+ else if(n===15){for(let j=0;j<8;j++){const a=j*Math.PI/4, q=p.clone().add(new THREE.Vector3(Math.cos(a)*2,.4,Math.sin(a)*2));VFX.beam(me.clone().setY(me.y+1.2),q,c[0],.055,.65);VFX.ring(q,c[j%2],.18,.36,.48)}VFX.rune(p,c[1],2.5,.85);}
+ else if(n===16){for(let j=0;j<5;j++){const q=p.clone().add(new THREE.Vector3(Math.cos(j*1.256)*1.7,.55,Math.sin(j*1.256)*1.7));VFX.beam(me.clone().setY(me.y+1.05),q,c[j%3],.07,.52)}VFX.vortex(p,c,22,big?3.2:1.9,.8);}
+ else if(n===17){for(let j=0;j<(big?8:5);j++){const a=j*2.399,q=p.clone().add(new THREE.Vector3(Math.cos(a)*2.6,big?3.8:2.4,Math.sin(a)*2.6));VFX.beam(q,p.clone().setY(p.y+.7),c[j%3],.28,.44+j*.025)}VFX.pillar(p,c[0],big?7:4,.83,.72);VFX.rune(me,c[1],2.3,.8);}
+ else if(n===18){VFX.ring(me,c[0],.2,1.4,.52);VFX.ring(p,c[1],.25,2.25,.6);VFX.pillar(p,c[0],big?5:3,.6,.44);VFX.burst(p,c,20,3.0,.48,2.1);}
  
 }
 function both49(f){for(const s of [-1,1])f(s)}
@@ -2924,7 +3142,8 @@ function art51Face(mood,tint,mask,id){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();ART51_FACE.set(key,g);return g
 }
-function art51Refine(obj,id,h,k,look,A){
+function art51Refine(obj,id,h,k,look,A){if(look>=13)return obj; // V52 assets already have independently sculpted details.
+
  if(!obj||obj.userData.art51)return obj;const T=THREE,profile=ART51_PROFILE[id];if(!look&&!profile)return obj;
  obj.userData.art51=true;obj.updateMatrixWorld(true);obj.userData.box49=obj.userData.box49||new T.Box3().setFromObject(obj);
  // Warm skin and geometric jaw sculpt. Preserve exact bounding/rig frame from the base.
@@ -3671,7 +3890,7 @@ let g=new THREE.BufferGeometry();for(let [attr,src] of [['position',a.p],['norma
 cache.set(key,batch)}
 v.g.traverse(o=>{if(o.isMesh&&o.visible)o.visible=false});
 const mat=v.mat||new THREE.MeshPhongMaterial({vertexColors:true,shininess:18});mat.side=THREE.DoubleSide;v.mat=mat;
-for(let [part,g] of Object.entries(cache.get(key))){let o=new THREE.Mesh(g,mat);o.castShadow=true;o.receiveShadow=!(h!=null&&part==='head');o.userData.arm38=part.endsWith('!');o.userData.body38=true;(J[part.replace('!','')]||v.g).add(o)}
+for(let [part,g] of Object.entries(cache.get(key))){let o=new THREE.Mesh(g,mat);o.castShadow=true;o.receiveShadow=look<13&&!(h!=null&&part==='head');o.userData.arm38=part.endsWith('!');o.userData.body38=true;(J[part.replace('!','')]||v.g).add(o)}
 // Retain the neutral joint frames so changing gear mid-swing keeps its grip.
 if(h!=null&&v.J){
  v.g.updateWorldMatrix(true,true);v.bind39={};
@@ -3887,6 +4106,12 @@ function skill(u,en,t){ATK=u;if(u?.vm)u.vm.pulse48=performance.now();snd(cue51(u
     case 10:u.spin=1;[.18,.32,.46].forEach(d=>after(d,()=>near(here,4.5).forEach(f=>dmg(f,.78))));break;
     case 11:{const d=p.clone().sub(here).setY(0);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();after(.40,()=>live().forEach(f=>{const v=f.pos.clone().sub(here).setY(0),l=v.dot(d);if(l>=-.4&&l<9&&v.addScaledVector(d,-l).length()<1.65)dmg(f,2.7)}));break}
     case 12:after(.44,()=>near(p,4.5).forEach(f=>{dmg(f,2.5);stun(f,.5)}));break;
+    case 13:u.lunge=1;after(.40,()=>{dmg(t,2.85);near(p,2.6).filter(f=>f!==t).forEach(f=>{dmg(f,.9);stun(f,.35)});if(t?.alive)stun(t,.75)});break;
+    case 14:u.lunge=1;[.12,.24,.36,.48].forEach(d=>after(d,()=>{dmg(t,.74);if(t?.alive)stun(t,.3)}));break;
+    case 15:after(.28,()=>{dmg(t,2.05);if(t?.alive){stun(t,1.65);t.curse=Math.max(t.curse||0,3)}near(p,2.4).filter(f=>f!==t).forEach(f=>dmg(f,.62))});break;
+    case 16:after(.18,()=>{dmg(t,1.1);if(t?.alive)stun(t,.5)});after(.47,()=>near(p,3.25).forEach(f=>{dmg(f,1.48);if(f.alive)f.curse=Math.max(f.curse||0,1.5)}));break;
+    case 17:u.spin=1;[.16,.31,.46].forEach(d=>after(d,()=>near(p,4.1).forEach(f=>{dmg(f,.84);if(f.alive)stun(f,.18)})));break;
+    case 18:after(.32,()=>{dmg(t,2.15);near(p,2.5).filter(f=>f!==t).forEach(f=>dmg(f,.65));if(u.alive)alive(heroes).forEach(h=>heal(h,A*1.2))});break;
    }
   }
   if(u.cls==='knight')alive(heroes).forEach(h=>h.shield=Math.max(h.shield||0,3.5));
@@ -5408,6 +5633,20 @@ function end42(){
  if(!reel42)return;
  reel42=null;view.classList.remove('reeling');slate42.style.display='none';
 }
+// V52 transformation visuals are temporary children, never save state or battle collision.
+function showHunterForm52(u){
+ const vm=u?.vm,n=vm?.look49|0;
+ if(!vm?.t||!vm.g||!u.alive||!S.gfx.fx||reduced42.matches||!S.gfx.reel42||![13,15,17].includes(n)||vm.hunterActive52)return;
+ const make=n===13?(typeof hunterAdult52==='function'?hunterAdult52:null):n===15?(typeof hunterScarlet52==='function'?hunterScarlet52:null):(typeof hunterGuanyin52==='function'?hunterGuanyin52:null);
+ if(!make)return;
+ const raw=make(vm.J.shA?.position.x>0?1:-1);raw.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(raw),height=b.max.y-b.min.y;
+ if(!Number.isFinite(height)||height<.05)return;
+ const sc=n===13?vm.h*1.62/height:vm.h/height;
+ raw.scale.setScalar(sc);raw.position.y=-b.min.y*sc;raw.name='V52 cutscene alternate form';
+ const visible=vm.g.visible;vm.g.visible=false;vm.t.add(raw);vm.hunterActive52=raw;
+ const dispose=()=>{if(vm.hunterActive52!==raw)return;vm.t.remove(raw);vm.hunterActive52=null;vm.g.visible=visible;const geos=new Set(),mats=new Set();raw.traverse(o=>{if(o.isMesh){if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material)}});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());};
+ after(n===13?1.76:n===17?1.65:1.55,dispose);
+}
 function begin42(u,t,k,name,pat,C){
  if(CUT||PAUSED||reel42||S.gfx.reel42===0||reduced42.matches||TAB!=='world')return;
  const hero=u.side==='h';
@@ -5465,7 +5704,7 @@ function ultFire(u,forceTarget){const k=u.side==='h'?HEROES[u.i].id:u.kind,D=ULT
  let tgt=forceTarget||nearest(foesOf(),u.pos);if(!tgt&&!(pat==='holy'))return false;
  u.ulting=1;ULTBUSY++;if(hero)snd(cue51(u,'ult','ult_'+k),null,{pri:4,duck:.55});else if(BIG(k)){snd(k+'_roar',null,{pri:5,duck:.4});}else{snd('charge',u,{gap:.3,vol:.7});snd(k+'_attack',u,{rate:.85});}ATK=u;const P=()=>u.root.position.clone(),TP=()=>(tgt&&tgt.alive?tgt.root.position:P()).clone();
  if(hero&&tgt)faceTo(u,tgt.pos);
- begin42(u,tgt,k,name,pat,C);if(ur)runeLink50(u,tgt,2);
+ begin42(u,tgt,k,name,pat,C);if(ur)runeLink50(u,tgt,2);if([13,15,17].includes(look))showHunterForm52(u);
  // PREP + CHARGE
  u.skT=1;banner((hero?'⚡ ':'⚠ ')+name,hero?1:0);if(!hero&&!reduced42.matches)VFX.flash('#ff3a3a');
  VFX.rune(P(),C[0],hero?2.6:3.4,1.6);VFX.charge(P(),C,40,2.4,.6);VFX.rise(P(),C,16,1.2,1);
@@ -5672,7 +5911,7 @@ function update45(dt,list=pool45){
    for(let i=0;i<=steps;i++){
     let u=i/steps,v=Math.max(0,Math.min(1,k*1.55-.55*(1-u))),l=S1(P*v),w=S1(P*u),ang=h+v*tau,rad=v*2.1;
     let x=0,y=1,z=0,beam=false;
-    if(id>=120&&id<=155)[x,y,z]=curve49(id,j,n,u,k,i);else switch(id){
+    if(id>=120&&id<=173)[x,y,z]=curve49(id,j,n,u,k,i);else switch(id){
      case 0:x=-.55+C(3*v-1.5);y+=s*(.86-v);z=s*(1.32-2*v);break;
      case 1:x=v*2-1;y=.18+v*2;z=m*(1-v)*.9+S1(v*19)*.12;break;
      case 2:x=.54*S1(P*v);y=.25+1.7*v;z=-1.55+3.1*v;break;
@@ -6111,7 +6350,7 @@ window.world46=NomadWorld.install({THREE,scene,S,L,BOX,STONE:V29_TERRAIN,TOWNS,p
  };
  setInterval(()=>{try{
   if(document.hidden)return;const s=window.soundScene46();A.music(s.m,s.p);A.ambience(s.a);
-  if(!started&&A.debug().unlocked){started=true;A.preload(['weapon','monster','skill','ult','ur51'])}
+  if(!started&&A.debug().unlocked){started=true;A.preload(['weapon','monster','skill','ult','ur51','hunter52'])}
   if(s.boss!==boss){boss=s.boss;if(boss){A.preload(['boss','ult']);snd(boss.kind+'_roar',null,{pri:5,duck:.35,gap:2})}}
   if(boss)bossAt=performance.now();else if(bossAt&&performance.now()-bossAt>60000){bossAt=0;A.unload('boss')}
   if(!CUT&&!choosing&&avgLv()>=4&&started)A.preload('ult');
@@ -6693,7 +6932,7 @@ function summon(){
  ${results.length?'<div class="draws">'+results.map((i,j)=>button('h'+i,portrait(i)+HEROES[i].rar+' '+(GNEW[j]?'ใหม่':G37[j]?'+3 ◆':'+1 ★'),HEROES[i].rar)).join('')+'</div>':''}
  <small>ครั้งละ ${fmt(cost)} ทองเท่ากันทุกครั้ง · สุ่ม 10 ครั้ง ได้ SR ขึ้นไปอย่างน้อย 1 ตัว</small>
  <div class="flex">${button('one','อัญเชิญ ×1<small>🪙 '+fmt(cost)+'</small>','red',S.gold<cost)}${button('ten','อัญเชิญ ×10<small>🪙 '+fmt(gachaCost(10))+'</small>','purple',S.gold<gachaCost(10))}</div>
- <div class="flex">${button('ur','แท่นอัญเชิญ UR<small>'+(!urLeft49().length?'ได้รับร่างอนิเมะครบแล้ว':urCost49()?'ครั้งละ '+fmt(UR_GOLD49)+' ทอง · ไม่ซ้ำ':'ครั้งแรกฟรี · มี 12 ตัว ไม่ซ้ำ')+'</small>','gold')}</div>
+ <div class="flex">${button('ur','แท่นอัญเชิญ UR<small>'+(!urLeft49().length?'ได้รับร่างอนิเมะครบแล้ว':urCost49()?'ครั้งละ '+fmt(UR_GOLD49)+' ทอง · ไม่ซ้ำ':'ครั้งแรกฟรี · มี '+UR_IDS50.length+' ตัว ไม่ซ้ำ')+'</small>','gold')}</div>
  <div class="flex">${button('f4','ปลุกผู้พิทักษ์')}${button('f5','บูชายัญ')}${button('gacha','ใช้ตั๋ว')}</div>`
 }
 function paint(keep=false){
