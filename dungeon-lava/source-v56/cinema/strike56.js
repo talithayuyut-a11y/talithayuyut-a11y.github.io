@@ -1,0 +1,5 @@
+// V56 strike clock. Seconds from release to the first real damage or heal, measured from the V55 combat code.
+// Only pictures move: release, damage, healing and scene length are untouched.
+const STRIKE56={"knight": 0.22, "berserker": 0.26, "rogue": 0.14, "archer": 0.52, "mage": 0.52, "cleric": 0.01, "hx_spear": 0.22, "hx_brawler": 0.27, "hx_thief": 0.17, "hx_hunter": 0.42, "hx_apprentice": 0.57, "hx_nun": 0.01, "hx_samurai": 0.17, "hx_paladin": 0.22, "hx_gunner": 0.42, "hx_druid": 0.01, "hx_valkyrie": 0.27, "hx_archmage": 0.57, "hy_lancer": 0.22, "hy_berserker": 0.32, "hy_gunner": 0.21, "hy_alchemist": 0.47, "hy_engineer": 0.02, "hy_healer": 0.01, "hy_dragonknight": 0.32, "hy_icemage": 0.47, "hy_shadow": 0.12, "hy_holypriest": 0.01, "hy_dragonlord": 0.22, "hy_archangel": 0.47};
+const STRIKE56_UR=[0, 0.37, 0.24, 0.34, 0.17, 0.42, 0.16, 0.37, 0.17, 0.17, 0.19, 0.42, 0.46, 0.42, 0.14, 0.29, 0.19, 0.17, 0.34];
+function strike56(k,look,mode,hero){return !hero?.25:mode!=='skill'?.32:look?STRIKE56_UR[look]??.2:STRIKE56[k]??.2}
