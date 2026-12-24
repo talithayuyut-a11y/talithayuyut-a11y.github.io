@@ -20,7 +20,7 @@ function graph(){
  if(ctx||!AC)return;
  try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(x){return fail('context',x)}}
  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.18;
- bus.master=ctx.createGain();bus.master.connect(lim);lim.connect(ctx.destination);bus.out=lim;
+ bus.master=ctx.createGain();bus.master.connect(lim);const headroom=ctx.createGain();headroom.gain.value=.72;lim.connect(headroom);headroom.connect(ctx.destination);bus.out=headroom;
  for(const k of ['music','sfx','ambience']){bus[k]=ctx.createGain();bus[k].connect(bus.master)}
  bus.duck=ctx.createGain();bus.duck.connect(bus.music);levels(0);
 }
@@ -43,7 +43,7 @@ function load(file){
  if((bad.get(file)||0)>Date.now())return Promise.reject(Error('retry later'));
  const p=fetch(BASE+file+'.mp3'+(file==='s_hunter52'?'?v=52':fresh51(file)?'?v=51':V)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{
   // decode below the phone's 48 kHz: effects need 24 kHz, music its own 32 kHz
-  let d=ctx;try{d=new OAC(1,1,file[0]==='s'?24000:32000)}catch(e){}const q=d.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no)
+  let d=ctx;try{d=new OAC(1,1,file[0]==='s'?24000:file[0]==='a'?22050:32000)}catch(e){}const q=d.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no)
  })).then(b=>{pend.delete(file);buf.set(file,b);return b},e=>{pend.delete(file);bad.set(file,Date.now()+30000);fail(file,e);throw e});
  pend.set(file,p);return p;
 }
@@ -113,7 +113,7 @@ async function pump(){
    if(want&&want.name===w.name&&start()){
     const old=cur,t=ctx.currentTime+.06,c={name:w.name,phase:-1,n:bs.map((b,i)=>loopNode(b,man.music[files[i]],t,bus.duck))};
     const boss=files.length>1,fade=boss?.5:/battle/.test(w.name)?.8:2.2;cur=c;mix(c,want.phase,fade);if(old)old.n.forEach(n=>drop(n,boss?.7:fade));
-    const keep=new Set(files.map(f=>'m_'+f));const songs=[...buf.keys()].filter(k=>k[0]==='m'&&!keep.has(k));while(songs.length>1)buf.delete(songs.shift());
+    const keep=new Set(files.map(f=>'m_'+f));const songs=[...buf.keys()].filter(k=>k[0]==='m'&&!keep.has(k));while(songs.length)buf.delete(songs.shift());
    }
   }
  }catch(e){if(!/retry later/.test(e.message))fail('music',e)}
@@ -123,7 +123,11 @@ function mix(c,ph,t){c.phase=ph;if(c.n.length<2)return ramp(c.n[0].g.gain,1,t);r
 function ambience(m){wantAmb=m||{};if(!start())return;
  for(const [k,a] of amb)if(!wantAmb[k]){amb.delete(k);if(a.n)drop(a.n,2);buf.delete('a_'+k)}
  for(const k in wantAmb){const v=wantAmb[k];let a=amb.get(k);if(a){if(a.n&&a.v!==v){a.v=v;ramp(a.n.g.gain,v,1.5)}continue}
-  a={v,n:null};amb.set(k,a);manifest().then(()=>load('a_'+k)).then(b=>{if(amb.get(k)!==a||!start())return amb.get(k)===a&&amb.delete(k);a.n=loopNode(b,man.ambience[k],ctx.currentTime+.03,bus.ambience);ramp(a.n.g.gain,wantAmb[k]||0,2)}).catch(()=>{if(amb.get(k)===a)setTimeout(()=>{if(amb.get(k)===a)amb.delete(k)},30000)})}
+  a={v,n:null};amb.set(k,a);manifest().then(()=>amb.get(k)===a&&wantAmb[k]?load('a_'+k):null).then(b=>{
+   if(!b)return;
+   if(amb.get(k)!==a){if(!amb.has(k)&&!wantAmb[k])buf.delete('a_'+k);return;}
+   if(!start()){amb.delete(k);if(!wantAmb[k])buf.delete('a_'+k);return;}
+   a.n=loopNode(b,man.ambience[k],ctx.currentTime+.03,bus.ambience);ramp(a.n.g.gain,wantAmb[k]||0,2)}).catch(()=>{if(amb.get(k)===a)setTimeout(()=>{if(amb.get(k)===a)amb.delete(k)},30000)})}
 }
 // ---- lifecycle: iOS only allows sound after a touch, and interrupts it for calls ----
 function resume(){if(ctx&&unlocked&&!hidden&&ctx.state!=='running')Promise.resolve(ctx.resume()).then(()=>{pump();ambience(wantAmb)}).catch(e=>fail('resume',e))}

@@ -106,8 +106,12 @@
 
     // Target frame interval. Phones start at 32fps and are allowed up to 40
     // once the device proves it can hold the pace.
-    const baseInterval = 1000 / (mobile ? 32 : 60);
-    let interval = baseInterval, nextDraw = 0;
+    // Even pacing: draw every n-th display refresh. The former 32-40 fps timer landed
+    // between refreshes of a 60 Hz screen and alternated short and long frames.
+    let refresh = 1000 / 60, beats = [], beat = 0, drawnAt = -1e9;
+    let every = mobile ? 2 : 1, retryAt = 0, wait = 45000, calm = 0, work = 0, draws = 0;
+    const slow = () => Math.max(1, Math.round((mobile ? 33.3 : 16.7) / refresh));
+    const fast = () => Math.max(1, Math.round(16.7 / refresh));
 
     // ---- camera-locked rim light ----
     let rim = null;
@@ -145,8 +149,8 @@
       if (!grade) return originalRender.call(renderer, scene, camera);
 
       const now = performance.now();
-      if (now + 0.6 < nextDraw) return;
-      nextDraw = Math.max(nextDraw + interval, now + interval * 0.5);
+      if (now - drawnAt < (every - 0.5) * refresh) return;
+      drawnAt = now;
 
       const oldExposure = renderer.toneMappingExposure;
       const frameGrade = scene.userData?.cine54 ? CINE54 : G;
@@ -182,6 +186,7 @@
         }
         return originalRender.call(renderer, scene, camera);
       } finally {
+        work += performance.now() - now; draws++;
         renderer.toneMappingExposure = oldExposure;
         if (bg) bg.copy(bgOld);
         if (fogCol) fogCol.copy(fogOld);
@@ -212,7 +217,7 @@
       warm.setAttribute('aria-hidden', 'true');
       warm.style.cssText = [
         'position:absolute', 'inset:0', 'pointer-events:none', 'z-index:3',
-        'background:linear-gradient(to top,rgba(255,96,24,.14) 0%,rgba(255,96,24,0) 26%),' +
+        'background:linear-gradient(to top,rgba(255,96,24,.06) 0%,rgba(255,96,24,0) 26%),' +
         'linear-gradient(to bottom,rgba(118,126,196,.12) 0%,rgba(118,126,196,0) 30%)'
       ].join(';');
       canvas.parentNode.appendChild(overlay);
@@ -228,6 +233,15 @@
       if (document.hidden) { last = 0; frames = 0; }
       else if (!last) last = time;
       frames++;
+      const step = time - beat; beat = time;
+      if (step > 5 && step < 45 && beats.length < 90) {
+        beats.push(step);
+        if (beats.length === 90) {
+          const hz = 1000 / beats.slice().sort((a, b) => a - b)[30];
+          refresh = 1000 / [30, 60, 90, 120, 144].reduce((a, b) => Math.abs(b - hz) < Math.abs(a - hz) ? b : a);
+          every = slow();
+        }
+      }
       const elapsed = time - last;
       if (last && elapsed >= 4500) {
         const fps = frames * 1000 / elapsed;
@@ -236,12 +250,16 @@
           dpr = next; renderer.setPixelRatio(dpr);
           if (typeof onResize === 'function') onResize();
         }
-        // Let a phone that is coasting draw a few more frames; pull straight
-        // back the moment it struggles, so the grade never costs playability.
-        if (mobile) {
-          if (fps > 30 && dpr >= floor) interval = Math.max(1000 / 40, interval - 1.5);
-          else if (fps < 26) interval = Math.min(1000 / 26, interval + 3);
+        // A phone that coasts for 9 s may draw every refresh (60 fps). It drops straight
+        // back when it cannot hold that, and waits longer before each new try.
+        if (mobile && beats.length === 90) {
+          const cost = work / Math.max(1, draws), full = 1000 / refresh;
+          if (every > fast()) {
+            calm = fps > full * 0.94 && cost < 7 && dpr >= floor ? calm + 1 : 0;
+            if (calm >= 2 && time > retryAt) { every = fast(); calm = 0; }
+          } else if (every < slow() && (fps < 52 || cost > 11)) { every = slow(); retryAt = time + wait; wait = Math.min(600000, wait * 2); }
         }
+        work = 0; draws = 0;
         last = time; frames = 0;
       }
       raf = requestAnimationFrame(tick);
