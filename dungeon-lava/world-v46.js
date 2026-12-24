@@ -61,14 +61,14 @@ function install(G){
  function batch(cx,cy,cz){
   const root=new THREE.Group(),lists=[[],[]],o=new THREE.Object3D();root.position.set(cx,cy,cz);
   const at=(px,pz,yaw)=>(x,y,z,w,h,d,col,lit,tilt=0,turn=0)=>{const c=Math.cos(yaw),s=Math.sin(yaw);o.position.set(px+x*c+z*s,y,pz-x*s+z*c);o.rotation.set(0,yaw+turn,tilt);o.scale.set(w,h,d);o.updateMatrix();lists[lit?1:0].push([o.matrix.clone(),col])};
-  return{root,at,done(){lists.forEach((l,i)=>{if(!l.length)return;const m=new THREE.InstancedMesh(G.BOX,i?new THREE.MeshBasicMaterial():new THREE.MeshLambertMaterial({map:G.STONE}),l.length),c=new THREE.Color();l.forEach(([mx,col],k)=>{m.setMatrixAt(k,mx);m.setColorAt(k,c.setHex(col))});m.castShadow=!i;m.receiveShadow=!i;m.frustumCulled=false;root.add(m)});scene.add(root);groups.push({root,x:cx,z:cz})}};
+  return{root,at,done(){lists.forEach((l,i)=>{if(!l.length)return;const m=new THREE.InstancedMesh(!i&&G.NR5?G.NR5.batch(G.BOX,l):G.BOX,i?new THREE.MeshBasicMaterial():G.NR5?G.NR5.material(new THREE.MeshLambertMaterial(),'instance',1.2):new THREE.MeshLambertMaterial({map:G.STONE}),l.length),c=new THREE.Color();l.forEach(([mx,col],k)=>{m.setMatrixAt(k,mx);m.setColorAt(k,c.setHex(col))});m.castShadow=!i;m.receiveShadow=!i;m.frustumCulled=false;root.add(m)});scene.add(root);groups.push({root,x:cx,z:cz})}};
  }
  function label(icon,text,sub,color,x,y,z,w=3.4){
   const c=document.createElement('canvas');c.width=512;c.height=150;const g=c.getContext('2d'),hex='#'+color.toString(16).padStart(6,'0');
   g.fillStyle='rgba(16,11,20,.88)';g.strokeStyle=hex;g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(5,5,502,140,22);else g.rect(5,5,502,140);g.fill();g.stroke();
   g.textBaseline='middle';g.font='64px system-ui';g.textAlign='center';g.fillText(icon,62,76);g.textAlign='left';g.fillStyle='#fff3dc';let fs=44;do{g.font='700 '+fs+'px "Noto Sans Thai",system-ui,sans-serif'}while(g.measureText(text).width>380&&--fs>22);g.fillText(text,114,sub?54:76);
   if(sub){g.fillStyle=hex;g.font='600 32px "Noto Sans Thai",system-ui,sans-serif';g.fillText(sub,114,106)}
-  const t=new THREE.CanvasTexture(c),s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(w,w*150/512,1);s.position.set(x,y,z);s.renderOrder=5;scene.add(s);labels.push(s);return s;
+  w*=1.18;const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapNearestFilter;t.anisotropy=4;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(w,w*150/512,1);s.position.set(x,y,z);s.renderOrder=5;scene.add(s);labels.push(s);return s;
  }
  const ROCK=0x776e84,DARK=0x4b4456,GOLD=0xe0ad4c,FIRE=0xff7a22,WOOD=0x7d5538,PALE=0xc9c0b4;
  // -------- the Citadel --------
