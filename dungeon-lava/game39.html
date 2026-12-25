@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R5.3 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R6 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -8424,7 +8424,12 @@ function cineFit54(r,mix,p,q,formH,toward){
  const dir=cam.position.clone().sub(focus).normalize();if(!Number.isFinite(dir.x)||dir.lengthSq()<.01)return;
  let dist=cam.position.distanceTo(focus);const points=[p.clone().add(cineVec53(0,.08,0)),p.clone().add(cineVec53(0,formH,0))];
  if(end&&!r.support54){points.push(q.clone().add(cineVec53(0,.08,0)),q.clone().add(cineVec53(0,Math.min(4.0,r.t?.top||1.65),0)))}
- if(!end&&r.art)points.push(p.clone().addScaledVector(r.dir,-2.4).add(cineVec53(0,2.20,0)));
+ // Support close-up: since the apparition anchor formerly disappeared at release-.08,
+ // the fitted camera distance could change discontinuously. Move that same constraint
+ // continuously into the caster over the impact; retain the original entry/exit blends.
+ if(r.art){const settle=cineSmooth53((r.age-r.release+.08)/.34);
+  if(settle<1)points.push(p.clone().addScaledVector(r.dir,-2.4).add(cineVec53(0,2.20,0)).lerp(subject,settle));
+ }
  // Start with the current orbit, centre the two actual actors, then retreat only as much as needed.
  for(let j=0;j<3;j++){cam.position.copy(focus).addScaledVector(dir,dist);cam.lookAt(focus);cam.updateMatrixWorld(true);let ratio=1;for(const pt of points){const sc=pt.clone().project(cam);if(sc.z>1||sc.z< -1)ratio=Math.max(ratio,1.35);ratio=Math.max(ratio,Math.abs(sc.x)/.78,Math.abs(sc.y)/.69)}if(ratio<1.015)break;dist*=Math.min(1.65,ratio*1.04)}
  r.aim.copy(focus);
@@ -8490,6 +8495,70 @@ function cineArt53(type,C,ult){
 }
 // NOMAD R5 VFX. Ephemeral 3D actors, existing profile identity and timeline. No gameplay state mutation.
 const CINE_R5_NATIVE={dragon:['berserker','dragon'],waterdragon:['berserker','waterdragon'],thunderbird:['archer','hawk'],thunderbeast:['knight','thunderbeast'],fox:['rogue','fox']};
+// R5.4 apparition-only spectral body. It is lit from within, not a re-painted opaque pet.
+// Stable world-space bands, dimensional silhouette and controlled alpha (no additive washout).
+function cineHoloMaterial54(src,hasColors,isEye,palette){
+ const tint=palette.clone(),source=src.color?src.color.clone():new THREE.Color(1,1,1);
+ const m=new THREE.ShaderMaterial({
+  uniforms:{uTint:{value:tint},uSource:{value:source},uFade:{value:1},uTime:{value:0},uEye:{value:isEye?1:0}},
+  vertexColors:hasColors,transparent:true,depthWrite:true,depthTest:true,side:THREE.FrontSide,blending:THREE.NormalBlending,toneMapped:false,
+  vertexShader:`
+  uniform vec3 uSource;
+  varying vec3 vHoloSource,vHoloNormal,vHoloView;
+  varying float vHoloY;
+  void main(){
+   vHoloSource=uSource;
+   #ifdef USE_COLOR
+   vHoloSource=color;
+   #endif
+   vec4 mv=modelViewMatrix*vec4(position,1.0);
+   vHoloView=-mv.xyz;vHoloNormal=normalize(normalMatrix*normal);
+   vHoloY=(modelMatrix*vec4(position,1.0)).y;
+   gl_Position=projectionMatrix*mv;
+  }`,
+  fragmentShader:`
+  uniform vec3 uTint;
+  uniform float uFade,uTime,uEye;
+  varying vec3 vHoloSource,vHoloNormal,vHoloView;
+  varying float vHoloY;
+  void main(){
+   vec3 N=normalize(vHoloNormal),V=normalize(vHoloView);
+   float rim=pow(1.0-clamp(abs(dot(N,V)),0.0,1.0),1.65);
+   float lum=dot(vHoloSource,vec3(.2126,.7152,.0722));
+   vec3 t=uTint/max(.22,max(uTint.r,max(uTint.g,uTint.b)));
+   float detail=smoothstep(.014,.46,lum);
+   float bands=smoothstep(.62,.96,cos((vHoloY*1.65-uTime*.62)*6.2831853));
+   float fill=.22+.49*detail;
+   vec3 core=t*fill+vHoloSource*.095;
+   vec3 light=mix(t,vec3(.94,.96,1.0),.22);
+   float edge=clamp(.08+rim*.52+bands*.095,0.0,.72);
+   vec3 ink=mix(core,light,edge);
+   // Eye white and pupil contrast are retained so the apparition reads as an animal,
+   // not as a bright abstract blob. Rim falls away on the eyes.
+   vec3 eye=mix(vHoloSource*.75+t*.012,t*.45+vHoloSource*.64,detail*.75);
+   ink=mix(ink,eye,uEye*.86);
+   float opacity=mix(.73+rim*.17+bands*.032,.94,uEye);
+   gl_FragColor=vec4(clamp(ink,0.,1.),opacity*uFade);
+   #include <encodings_fragment>
+  }`
+ });
+ m.userData.holo54=true;
+ return m;
+}
+function cineHoloBody54(body,mats,tint){
+ const variants=new Map();
+ body.traverse(o=>{if(!o.isMesh)return;const src=o.material,eye=/G55 eyes |iris|pupil|eye-white|eye-mask|fox-nose|jaw seam/.test(o.name),vc=!!o.geometry.attributes.color,key=src.uuid+'/'+vc+'/'+eye;
+  if(!variants.has(key)){const m=cineHoloMaterial54(src,vc,eye,tint);variants.set(key,m);mats.push(m)}
+  o.material=variants.get(key);
+ });
+}
+function cineSpiritTail54(T,P,R){
+ const curve=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p))),steps=16,sides=8,pos=[],idx=[],frames=curve.computeFrenetFrames(steps,false);
+ for(let i=0;i<=steps;i++){const u=i/steps,k=Math.min(R.length-2,Math.floor(u*(R.length-1))),f=u*(R.length-1)-k,rad=T.MathUtils.lerp(R[k],R[k+1],f),C=curve.getPointAt(u);for(let j=0;j<sides;j++){const a=j*2*Math.PI/sides,v=C.clone().addScaledVector(frames.normals[i],Math.cos(a)*rad).addScaledVector(frames.binormals[i],Math.sin(a)*rad*.82);pos.push(v.x,v.y,v.z)}}
+ for(let i=0;i<steps;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides,c=b+sides,d=a+sides;idx.push(a,b,d,b,c,d)}
+ for(let j=1;j<sides-1;j++){idx.push(0,j+1,j);let a=steps*sides;idx.push(a,a+j,a+j+1)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();geo.computeBoundingSphere();return geo;
+}
 function cineCreature57(r,k){
  const type=r.profile?.[0];if(!type)return null;
  const C=type==='fox'?[0xdd5916,0xf79127,0xffd49a]:r.C,root=new THREE.Group(),body=new THREE.Group(),mats=[],groups=[],parts=[];
@@ -8516,6 +8585,7 @@ function cineCreature57(r,k){
  const isNative=!!CINE_R5_NATIVE[type];let native=null,nativeGroups=null,kind=type;
  if(isNative){
   let [id,key]=CINE_R5_NATIVE[type];if(type==='thunderbird'&&['hx_valkyrie','hy_archangel'].includes(k)){id='cleric';key='phoenix'}if(type==='waterdragon'&&k==='hx_druid')id='mage',key='serpent';
+  if(type==='thunderbird'&&r.ur===8&&r.mode==='ult'){id='berserker';key='dragon'}
   native=guardian53(HIDS.indexOf(id),{rank:0,d:0,v:0},true,false);native.name='R5 recognizable '+key;body.add(native);kind=key;
   const hsl={},c=new THREE.Color(),tint=col(type==='dragon'&&!r.ur?0:1),hh={};tint.getHSL(hh);const tgt=hh.h;
   native.traverse(o=>{if(!o.isMesh)return;const m=o.material;mats.push(m);m.opacity=1;m.transparent=false;m.depthWrite=true;const v=o.geometry.attributes.color;if(v){for(let j=0;j<v.count;j++){c.setRGB(v.getX(j),v.getY(j),v.getZ(j));c.getHSL(hsl);if(hsl.s>.29&&hsl.l>(type==='fox'?.016:.055)&&hsl.l<.75&&!(type==='dragon'&&!r.ur)){let hue=hsl.h;let shift=((tgt-hue+1.5)%1)-.5; // preserve warm gold/ivory anchors; body hue follows spell.
@@ -8526,10 +8596,80 @@ function cineCreature57(r,k){
   if(['dragon','waterdragon','hawk','phoenix'].includes(key)){nativeGroups.wl?.scale.multiplyScalar(1.11);nativeGroups.wr?.scale.multiplyScalar(1.11);}
   // Convex, slanting brow feathers/scutes reveal the fierce gaze with small sculpted forms.
   if(nativeGroups.head&&['hawk','phoenix','dragon','waterdragon','thunderbeast','fox'].includes(key)){const hp=nativeGroups.head,x=['hawk','phoenix'].includes(key)?.24:.285,z=['hawk','phoenix'].includes(key)?.526:key==='fox'?.54:.586,y=key==='thunderbeast'?.14:.18;for(const side of [-1,1]){const q=ell(hp,'angular brow ridge '+side,[side*x,y,z],[.21,.062,.071],key==='fox'?accent:dark,1);q.rotation.z=-side*.26;}}
-  // Native spectral fox has 3 tails: add 6 sculpted flowing spirit tails for nine-tail profile, separate named branches.
-  if(type==='fox')for(let j=0;j<6;j++){const a=group('spirit tail '+j,nativeGroups.tail),side=(j<3?-1:1),n=j%3;let P=[[0,0,-.08],[side*(.27+.12*n),.18,-.37],[side*(.56+.18*n),.43+n*.12,-.72],[side*(.78+.22*n),.77+n*.17,-1.08],[side*(.96+.24*n),1.10+n*.20,-1.23]];for(let v=0;v<P.length-1;v++)rod(a,'tapered tail section '+v,P[v],P[v+1],.17*(1-v/4)+.05,.17*(1-(v+1)/4)+.025,v%2?accent:base);ell(a,'tail tip',P.at(-1),[.07,.12,.08],edge,0);}
+  // Nine separately animated continuous ribbons, rooted at the original tail pivot.
+  if(type==='fox'){
+   const pivot=nativeGroups.tail;for(const o of [...pivot.children]){pivot.remove(o);if(o.geometry)o.geometry.dispose()}
+   for(let j=0;j<9;j++){
+    const a=group('spirit tail '+j,pivot),f=(j-4)/4,w=Math.abs(f),lift=1.10-.46*w+.065*(j%2);
+    const P=[[f*.085,-.012,.035],[f*.27,.14,-.29],[f*.58,.37+.085*(1-w),-.65],[f*.91,.68+.22*(1-w),-1.04],[f*1.05,.96+.25*(1-w),-1.23],[f*.93,lift+.27,-1.33]];
+    a.position.set(0,0,.014*(j%2));mesh(a,'continuous nine-tail strand '+j,cineSpiritTail54(THREE,P,[.105,.15,.17,.145,.082,.009]),j%2?accent:base);
+   }
+   const h=nativeGroups.head,eyes=nativeGroups.eyes;for(const o of [...h.children])if(o!==eyes){h.remove(o);if(o.geometry)o.geometry.dispose()}
+   for(const o of [...eyes.children]){eyes.remove(o);if(o.geometry)o.geometry.dispose()}
+   // Nine-tail spirit is a low fox silhouette with four narrow legs, not a pendant mascot.
+   for(const o of [...native.children])if(o.isMesh){native.remove(o);o.geometry.dispose()}
+   for(const g of [nativeGroups.fl,nativeGroups.fr])for(const o of [...g.children]){g.remove(o);if(o.geometry)o.geometry.dispose()}
+   ell(native,'fox rib cage',[0,-.08,-.11],[.36,.34,.57],base,1);
+   ell(native,'fox hindquarters',[0,-.12,-.56],[.32,.29,.36],base,1);
+   ell(native,'fox chest',[0,.13,.24],[.31,.40,.33],accent,1);
+   ell(native,'fox neck',[0,.31,.29],[.28,.34,.31],base,1);
+   for(const side of [-1,1]){
+    const paw=side<0?nativeGroups.fl:nativeGroups.fr;
+    const fore=[[side*.235,.015,.25],[side*.245,-.26,.28],[side*.215,-.48,.36],[side*.21,-.59,.40]];
+    const rear=[[side*.25,-.04,-.49],[side*.315,-.23,-.54],[side*.265,-.44,-.62],[side*.24,-.58,-.52]];
+    mesh(paw,'fox front leg '+side,cineSpiritTail54(THREE,fore,[.123,.108,.074,.051]),base);
+    mesh(paw,'fox rear leg '+side,cineSpiritTail54(THREE,rear,[.15,.122,.079,.052]),base);
+    ell(paw,'fox front paw '+side,[side*.21,-.61,.46],[.107,.068,.14],accent,1);
+    ell(paw,'fox rear paw '+side,[side*.24,-.60,-.46],[.11,.075,.14],accent,1);
+   }
+   h.position.y-=.075;
+
+   eyes.position.set(0,0,0);
+   ell(h,'fox sculpted cranium',[0,.02,-.08],[.54,.41,.46],base,1);
+   ell(h,'fox long muzzle',[0,-.135,.47],[.34,.22,.46],accent,1);
+   ell(h,'fox lower jaw',[0,-.275,.45],[.30,.13,.37],base,1);
+   ell(h,'fox-nose',[0,-.055,.87],[.13,.075,.105],dark,1);
+   const seam=plate(h,'jaw seam',[[-.27,-.015],[.27,-.015],[.16,.015],[-.16,.015]],.012,dark,[0,-.25,.72],.001);
+   for(const side of [-1,1]){
+    const sym=P=>P.map(([x,y])=>[side*x,y]);
+    plate(h,'pointed fox ear '+side,sym([[.28,.22],[.59,.30],[.60,.94],[.39,.72],[.27,.46]]),.17,base,[0,0,-.10],.018);
+    plate(h,'ear inner '+side,sym([[.35,.35],[.52,.40],[.54,.79],[.43,.66]]),.055,dark,[0,0,.015],.006);
+    const P=[[side*.42,.02,.16],[side*.58,-.07,.08],[side*.67,-.18,-.05],[side*.52,-.30,-.14]];mesh(h,'tapered jaw ruff '+side,cineSpiritTail54(THREE,P,[.14,.16,.10,.008]),base);
+    plate(eyes,'fox eye-mask '+side,sym([[.06,.10],[.38,.26],[.48,.19],[.43,.07],[.16,-.025],[.065,.03]]),.02,dark,[0,0,.382],.004);
+    plate(eyes,'fox eye-white '+side,sym([[.105,.105],[.38,.205],[.43,.16],[.37,.085],[.17,.03]]),.022,edge,[0,0,.405],.004);
+    plate(eyes,'fox pupil '+side,sym([[.245,.15],[.285,.165],[.273,.075],[.247,.066]]),.017,dark,[0,0,.429],.002);
+    for(let k=0;k<2;k++)plate(h,'fox eye-mask cheek stripe '+side+' '+k,sym([[.33,-.065-k*.064],[.53,-.115-k*.062],[.48,-.14-k*.058],[.30,-.092-k*.065]]),.016,dark,[0,0,.40-k*.025],.002);
+   }
+   h.scale.z*=1.10;
+
+  }
+  // Eastern dragon projection for the anime-linked signature forms. No bat wings,
+  // ornamented mascot torso or stumpy feet: the head leads one continuous S-shaped body.
+  const animeDragon=(type==='dragon'&&r.ur===2)||(type==='thunderbird'&&r.ur===8&&r.mode==='ult')||(type==='waterdragon'&&r.ur===7);
+  if(animeDragon){
+   for(const W of [nativeGroups.wl,nativeGroups.wr,nativeGroups.fl,nativeGroups.fr,nativeGroups.tail])for(const o of [...W.children]){W.remove(o);if(o.geometry)o.geometry.dispose()}
+   for(const o of [...native.children])if(o.isMesh){native.remove(o);o.geometry.dispose()}
+   const h=nativeGroups.head;for(const o of [...h.children])if(o.isMesh&&/ (metal|glow)$/.test(o.name)){h.remove(o);o.geometry.dispose()}
+   h.scale.set(h.scale.x*.86,h.scale.y*.91,h.scale.z*1.34);
+   const water=r.ur===7,a=group('serpentine dragon tail',native),P=water?[[0,.35,.23],[-.08,.19,-.12],[-.28,-.10,-.47],[-.67,-.32,-.80],[-1.08,-.09,-1.15],[-.87,.42,-1.48],[-.26,.68,-1.85],[.42,.43,-2.10],[.67,.12,-2.35]]:[[0,.35,.23],[.23,.09,-.13],[.59,-.15,-.38],[1.12,-.34,-.63],[1.46,-.08,-.83],[1.30,.50,-1.01],[.72,.77,-1.29],[-.03,.56,-1.56],[-.55,.08,-1.84]];
+   if(r.ur===8)P.forEach((p,i)=>{p[0]*=-1;p[1]+=.13*Math.sin(Math.PI*i/(P.length-1))});
+   mesh(a,'continuous airborne dragon spine',cineSpiritTail54(THREE,P,[.25,.27,.263,.24,.205,.158,.117,.065,.007]),base);
+   for(let j=1;j<P.length-2;j++){
+    const [x,y,z]=P[j],sp=group('dragon dorsal flare '+j,a);sp.position.set(x,y,z);sp.rotation.y=water?-.23:.37;
+    const ht=(water?.28:.31)*(1-.07*j);
+    plate(sp,'tapered dorsal fin',[[0,-.02],[-.065,.14],[.07,ht],[.12,.04]],.055,edge,[0,.17-.016*j,0],.006);
+    if(water){for(const side of [-1,1]){const Q=group('rolling water fin',sp);Q.rotation.z=-side*.75;plate(Q,'water crest',[[0,0],[side*.09,.24],[side*.23,.28],[side*.17,.08]],.045,accent,[side*.09,.03,0],.005)}}
+   }
+   for(const side of [-1,1]){
+    const P0=[[side*.43,.32,-.06],[side*.59,.57,-.12],[side*.73,.84,-.29],[side*.67,1.08,-.46]];
+    mesh(h,'swept spectral dragon horn '+side,cineSpiritTail54(THREE,P0,[.10,.075,.045,.005]),edge);
+    if(!water){const fork=[[side*.59,.57,-.12],[side*.82,.68,-.16],[side*.96,.83,-.22]];mesh(h,'lightning side prong '+side,cineSpiritTail54(THREE,fork,[.059,.037,.005]),accent)}
+    const whisker=[[side*.29,-.15,.62],[side*.54,-.08,.73],[side*.79,.16,.46],[side*.93,.38,.15]];
+    mesh(h,'flowing dragon whisker '+side,cineSpiritTail54(THREE,whisker,[.035,.025,.017,.004]),edge);
+   }
+  }
   // Water variant: long tapered wave tail and fins, locally parented in correct native scale.
-  if(type==='waterdragon'&&key!=='serpent'){const a=group('flowing water tail',nativeGroups.tail),P=[[0,.05,0],[.16,.23,-.3],[.45,.44,-.65],[.65,.38,-1.14],[.40,.69,-1.60],[.12,.75,-1.98]];for(let j=0;j<P.length-1;j++){rod(a,'water dragon segmented '+j,P[j],P[j+1],.20-j*.026,.174-j*.03,base);plate(a,'water fin '+j,[[0,0],[-.11,.26],[.03,.38],[.14,0]],.043,accent,P[j],.008)}}
+  if(type==='waterdragon'&&key!=='serpent'&&!animeDragon){const a=group('flowing water tail',nativeGroups.tail),P=[[0,.05,0],[.16,.23,-.3],[.45,.44,-.65],[.65,.38,-1.14],[.40,.69,-1.60],[.12,.75,-1.98]];for(let j=0;j<P.length-1;j++){rod(a,'water dragon segmented '+j,P[j],P[j+1],.20-j*.026,.174-j*.03,base);plate(a,'water fin '+j,[[0,0],[-.11,.26],[.03,.38],[.14,0]],.043,accent,P[j],.008)}}
   // Thunder beast: lion silhouette gains spectral crystalline mane spines, not a generic glow.
   if(type==='thunderbeast'){const head=nativeGroups.head;for(let j=0;j<7;j++){const ang=Math.PI*j/6,x=.69*Math.cos(ang),y=.23+.56*Math.sin(ang);const sp=crystal(head,'mane crystal '+j,[x,y,-.03],.23+.03*(j%2),edge);sp.rotation.z=-ang+Math.PI/2}}
  }else if(type==='guardian'){
@@ -8561,6 +8701,10 @@ function cineCreature57(r,k){
   // Spell's original elemental energy: sculpted faceted crystal core+structured orbital shards, not a fake animal.
   let n=type==='orbit'?2:1;for(let j=0;j<n;j++){let a=group('element core '+j);a.position.x=(j-(n-1)/2)*.86;{const cg=new THREE.IcosahedronGeometry(1,1);cg.computeVertexNormals();mesh(a,'dense faceted core',cg,base,[0,0,0],[.49,.56,.49])}crystal(a,'central nexus',[0,0,.37],.23,edge);for(let v=0;v<6;v++){let ang=v*Math.PI/3;const z=type==='beam'?-.23:0;const o=crystal(a,'polar shard '+v,[Math.cos(ang)*.65,Math.sin(ang)*.65,z],.22,accent);o.rotation.z=ang-Math.PI/2;}if(type==='beam')for(let j=0;j<3;j++)tor(a,'collimator '+j,[0,0,-.25-j*.16],.47-j*.065,.035,steel);}
  }
+ cineSignatureR6(r,body,mats,groups);
+ if(isNative)cineHoloBody54(body,mats,col(1));
+ else if(r.ur===5&&body.userData.sigR6){const q=body.userData.sigR6;cineHoloBody54(q.blue,mats,lin56(0x286dff));cineHoloBody54(q.red,mats,lin56(0xff3857));cineHoloBody54(q.purple,mats,lin56(0xae58ff));}
+ else cineHoloBody54(body,mats,r.ur===10?lin56(0x9965ed):r.ur===17?lin56(0xffc54e):r.ur===4?lin56(0xe22c59):col(1));
  body.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(body),size=b.getSize(new THREE.Vector3()),gain=(isNative?2.85:2.05)/Math.max(size.x,size.y,size.z,.1);
  const original=groups.map(g=>({g,p:g.position.clone(),q:g.quaternion.clone(),scale:g.scale.clone()}));root.userData={mats:[...new Set(mats)],floor:[],creature57:{type,key:kind,native,beast:body,groups:nativeGroups,custom:original,mats:[...new Set(mats)],gain,parts:native?.userData.parts55||parts.length,meshes:[],box:new THREE.Box3(),point:new THREE.Vector3(),corners:Array.from({length:8},()=>new THREE.Vector3()),offset:new THREE.Vector3(),right:new THREE.Vector3(),up:new THREE.Vector3()}};
  root.traverse(o=>{if(o.isMesh)root.userData.creature57.meshes.push(o)});return root;
@@ -8579,15 +8723,16 @@ function cineCreaturePose57(r,p,q){
  art.rotation.set(0,yaw+delta*((d.key==='fox'?.43:.68)*(1-fly)+.30*fly),0);
  d.beast.scale.setScalar(d.gain*(r.mode==='skill'?.85:1)*(.76+.24*fadeIn)*(1-.12*out));d.beast.rotation.set(0,0,0);
  for(const x of d.custom){x.g.position.copy(x.p);x.g.quaternion.copy(x.q);x.g.scale.copy(x.scale)}
- if(d.native){const n=d.native,g=d.groups;n.userData.pose48(a,charge*.24+strike*.38);if(g.eyes)g.eyes.scale.y*=d.key==='serpent'?.92:.82;n.rotation.set(-.08+(wing?.36:.18)*strike,0,wing?-.10*strike:0);if(g.wl&&g.wr&&wing){g.wl.rotation.z=-.30-.38*beat+.28*strike;g.wr.rotation.z=.30+.38*beat-.28*strike;g.wl.rotation.y=-.19*strike;g.wr.rotation.y=.19*strike}if(g.head)g.head.rotation.x-=.15*charge;if(g.tail)g.tail.rotation.y+=.24*Math.sin(a*5);for(const x of d.custom)if(/tail/.test(x.g.name))x.g.rotation.z+=Math.sin(a*5+x.p.x)*.10;
+ if(d.native){const n=d.native,g=d.groups;n.userData.pose48(a,charge*.24+strike*.38);if(g.eyes)g.eyes.scale.y*=d.key==='serpent'?.92:((r.ur===2||r.ur===7||(r.ur===8&&r.mode==='ult'))?.68:.82);n.rotation.set(-.08+(wing?.36:.18)*strike,0,wing?-.10*strike:0);if(g.wl&&g.wr&&wing){g.wl.rotation.z=-.30-.38*beat+.28*strike;g.wr.rotation.z=.30+.38*beat-.28*strike;g.wl.rotation.y=-.19*strike;g.wr.rotation.y=.19*strike}if(g.head)g.head.rotation.x-=.15*charge;if(g.tail)g.tail.rotation.y+=.24*Math.sin(a*5);for(const x of d.custom)if(/tail/.test(x.g.name))x.g.rotation.z+=Math.sin(a*5+x.p.x)*.10;
  }else if(d.type==='chain'||d.type==='chainsilver'){d.custom.forEach((x,i)=>{x.g.position.y+=Math.sin(i*.70+a*5)*.2*(1-fly);x.g.position.x*=1+.34*fly;x.g.rotation.z+=Math.cos(i*.6+a*4)*.25*(1-fly)});d.beast.rotation.y=.4*(1-fly);}
  else if(['blades','talons','cards'].includes(d.type)){d.custom.filter(x=>x.g.parent===d.beast).forEach((x,i)=>{x.g.rotation.z+=(i%2?1:-1)*.50*strike;x.g.position.x*=1+.3*charge-.26*fly;});d.beast.rotation.x=-1.1*strike;}
  else if(['fist','fistgold','portal'].includes(d.type)){d.beast.rotation.x=-1.15*strike;d.beast.rotation.z=.12*Math.sin(a*7)*(1-fly);}
  else if(hands){d.custom.filter(x=>x.g.parent===d.beast).forEach((x,i)=>{x.g.position.x*=1+.25*charge;x.g.rotation.z+=(i-1.5)*.18*Math.sin(Math.PI*charge);});}
  else if(!shield&&d.type!=='shrine'){d.beast.rotation.y=a*.60;d.custom.filter(x=>x.g.parent===d.beast).forEach((x,i)=>x.g.rotation.y+=a*(i%2?-.60:.60));}
+ cineSignaturePoseR6(d,r,charge,fly,out);
  place51(r,d,p,q,fly,out,fadeIn);
- const alpha=Math.max(0,Math.min(1,fadeIn*fadeOut));for(const m of d.mats){const transparent=alpha<.985;if(m.transparent!==transparent){m.transparent=transparent;m.depthWrite=!transparent;m.needsUpdate=true}m.opacity=alpha;}
- art.visible=alpha>.005;if(art.visible)cineCreatureFit57(r,d);
+ const alpha=Math.max(0,Math.min(1,fadeIn*fadeOut));for(const m of d.mats){m.opacity=alpha;if(m.userData.holo54){m.uniforms.uFade.value=alpha;m.uniforms.uTime.value=a;continue}const transparent=alpha<.985;if(m.transparent!==transparent){m.transparent=transparent;m.depthWrite=!transparent;m.needsUpdate=true}}
+ art.visible=alpha>.005;if(art.visible){cineCreatureFit57(r,d);cineProjectionLinkR6(r,d,p,fly,fadeIn,fadeOut);}
 }
 function cineCreatureFit57(r,d){
  const art=r.art;cam.updateMatrixWorld(true);const mx=.90,my=.87,proj=cam.projectionMatrix.elements;
@@ -8618,6 +8763,98 @@ function cineDispose53(r){
 const STRIKE56={"knight": 0.22, "berserker": 0.26, "rogue": 0.14, "archer": 0.52, "mage": 0.52, "cleric": 0.01, "hx_spear": 0.22, "hx_brawler": 0.27, "hx_thief": 0.17, "hx_hunter": 0.42, "hx_apprentice": 0.57, "hx_nun": 0.01, "hx_samurai": 0.17, "hx_paladin": 0.22, "hx_gunner": 0.42, "hx_druid": 0.01, "hx_valkyrie": 0.27, "hx_archmage": 0.57, "hy_lancer": 0.22, "hy_berserker": 0.32, "hy_gunner": 0.21, "hy_alchemist": 0.47, "hy_engineer": 0.02, "hy_healer": 0.01, "hy_dragonknight": 0.32, "hy_icemage": 0.47, "hy_shadow": 0.12, "hy_holypriest": 0.01, "hy_dragonlord": 0.22, "hy_archangel": 0.47};
 const STRIKE56_UR=[0, 0.37, 0.24, 0.34, 0.17, 0.42, 0.16, 0.37, 0.17, 0.17, 0.19, 0.42, 0.46, 0.42, 0.14, 0.29, 0.19, 0.17, 0.34];
 function strike56(k,look,mode,hero){return !hero?.25:mode!=='skill'?.32:look?STRIKE56_UR[look]??.2:STRIKE56[k]??.2}
+// R6 anime-derived signature projections: separate from gameplay and saved models.
+// No forced animal on a technique whose iconic shape is not an animal.
+// R6 anime-derived signature projections: separate from gameplay and saved models.
+// No forced animal on a technique whose iconic shape is not an animal.
+function cineSignatureR6(r,body,mats,groups){
+ const id=r.ur;if(![4,5,10,17].includes(id))return;
+ const T=THREE,V=x=>new T.Vector3(...x),col=x=>lin56(x);
+ body.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()});body.clear();groups.length=0;
+ const M=(x,rough=.45)=>{const m=new T.MeshStandardMaterial({color:col(x),roughness:rough,metalness:.12,emissive:col(x),emissiveIntensity:.22});mats.push(m);return m};
+ const group=(n,p=body)=>{const g=new T.Group();g.name='R6 '+n;p.add(g);groups.push(g);return g};
+ const mesh=(p,n,g,m,pos=[0,0,0],sc=[1,1,1])=>{const o=new T.Mesh(g,m);o.name='R6 '+n;o.position.set(...pos);o.scale.set(...sc);p.add(o);return o};
+ const ell=(p,n,pos,sz,m,dt=1)=>mesh(p,n,new T.IcosahedronGeometry(1,dt),m,pos,sz);
+ const box=(p,n,pos,sz,m)=>mesh(p,n,new T.BoxGeometry(...sz),m,pos);
+ const rod=(p,n,a,b,ra,rb,m)=>{let x=V(a),y=V(b),o=mesh(p,n,new T.CylinderGeometry(rb,ra,x.distanceTo(y),8),m,x.clone().lerp(y,.5).toArray());o.quaternion.setFromUnitVectors(V([0,1,0]),y.sub(x).normalize());return o;};
+ const ring=(p,n,pos,rad,th,m,s=[1,1,1])=>mesh(p,n,new T.TorusGeometry(rad,th,6,32),m,pos,s);
+ const plate=(p,n,pts,depth,m,pos=[0,0,0])=>{const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:.014,bevelSize:.014,bevelSegments:1,steps:1,curveSegments:1});g.translate(0,0,-depth*.5);return mesh(p,n,g,m,pos);};
+ // Watertight tapered loft around a parallel-transport spline; continuous organic silhouette.
+ const tendril=(p,n,points,rad,m)=>{const curve=new T.CatmullRomCurve3(points.map(V),false,'centripetal'),N=24,S=9,fr=curve.computeFrenetFrames(N,false),a=[],idx=[];
+  for(let i=0;i<=N;i++){const t=i/N,c=curve.getPointAt(t),rr=rad*(1-.88*Math.pow(t,1.65))*(.88+.20*Math.sin(Math.PI*t));for(let j=0;j<S;j++){let th=j*Math.PI*2/S;const q=c.clone().addScaledVector(fr.normals[i],Math.cos(th)*rr).addScaledVector(fr.binormals[i],Math.sin(th)*rr*.71);a.push(...q.toArray())}}
+  for(let i=0;i<N;i++)for(let j=0;j<S;j++){let A=i*S+j,B=i*S+(j+1)%S;idx.push(A,B,A+S,B,B+S,A+S)}
+  for(let j=1;j<S-1;j++){idx.push(0,j+1,j);idx.push(N*S,N*S+j,N*S+j+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.setIndex(idx);g.computeVertexNormals();return mesh(p,n,g,m);
+ };
+ if(id===4){
+  const blood=M(0xb71949),bright=M(0xff526c),shade=M(0x541437),root=group('rinkaku core');
+  ell(root,'central kagune base',[0,-.27,0],[.24,.20,.24],shade);
+  for(let j=0;j<4;j++){const sign=j<2?-1:1,k=j%2,g=group('kagune '+j);
+   const P=k?[[sign*.10,-.35,0],[sign*.31,.02,-.23],[sign*.65,.46,-.25],[sign*.84,.95,.04],[sign*.77,1.43,.39],[sign*.44,1.28,.79]]:[[sign*.11,-.35,.03],[sign*.44,-.23,.13],[sign*.88,-.21,.19],[sign*1.34,.04,.26],[sign*1.45,.36,.51],[sign*1.16,.45,.79]];
+   tendril(g,'tapered living kagune',P,.19,blood);
+   const I=P.map(([x,y,z],i)=>[x*.99,y+.045,z+.085*(1-i/5)]);tendril(g,'inner energy vein',I,.039,bright);
+  }
+ }else if(id===5){
+  const blue=M(0x237bff),red=M(0xff4262),purple=M(0xb256ff),white=M(0xe5c5ff);
+  function core(n,m,x){const o=group(n);o.position.x=x;ell(o,'smooth energized nucleus',[0,0,0],[.36,.36,.36],m,2);
+   for(let j=0;j<3;j++){let z=ring(o,'field orbit '+j,[0,0,0],.48+j*.054,.022,j===2?white:m);z.rotation.set(j*.62,.25+j*.69,j*.7)}
+   return o;}
+  const a=core('Blue attraction',blue,-.73),b=core('Red repulsion',red,.73),c=core('Hollow Purple',purple,0);c.scale.setScalar(.04);
+  body.userData.sigR6={kind:'purple',blue:a,red:b,purple:c};
+ }else if(id===10){
+  const spectral=M(0x4c167d),accent=M(0x9c71ee),blade=M(0xd8d3ff),dark=M(0x271641),gold=M(0xf3b96b);
+  const weapon=(g,x,y,rot)=>{const w=group('sword apparition',g);w.position.set(x,y,-.15);w.rotation.z=rot;w.scale.setScalar(.78);
+   plate(w,'narrow beveled blade',[[-.055,-.13],[-.047,1.10],[0,1.31],[.049,1.10],[.059,-.13]],.052,blade);box(w,'guard',[0,-.15,0],[.28,.059,.14],gold);rod(w,'grip',[0,-.39,0],[0,-.18,0],.041,.041,dark);return w;};
+  for(let j=0;j<3;j++){const g=group('Ashura spectral figure '+j);g.position.set((j-1)*.69,Math.abs(j-1)*-.08,Math.abs(j-1)*-.18);
+   const size=j===1?1:.87;g.scale.setScalar(size);ell(g,'armored shoulders',[0,-.41,0],[.56,.34,.25],spectral);ell(g,'face',[0,.09,.04],[.25,.29,.23],accent);
+   plate(g,'angular brow',[[-.23,.13],[-.08,.19],[0,.08],[.08,.19],[.23,.13],[.19,.02],[.04,.015],[0,-.04],[-.04,.015],[-.19,.02]],.04,dark,[0,0,.22]);
+   box(g,'headband',[0,.245,.02],[.49,.10,.40],dark);for(const side of [-1,1]){const brow=plate(g,'iris shadow slit '+side,[[-.075,.008],[.066,.022],[.061,-.016],[-.068,-.018]],.010,dark,[side*.105,.105,.234]);brow.rotation.z=side*.20;const gleam=plate(g,'iris narrow gleam '+side,[[-.038,-.006],[.045,.007],[.042,-.016],[-.036,-.016]],.008,accent,[side*.105,.098,.242]);gleam.rotation.z=side*.20;}ell(g,'bridge',[0,.035,.241],[.036,.078,.034],accent,0);tendril(g,'mouth seam',[[-.08,-.075,.215],[0,-.085,.239],[.08,-.075,.215]],.012,dark);
+   for(let k=0;k<3;k++)weapon(g,(k-1)*.27,-.72,(k-1)*.85+(j-1)*.30);
+  }
+ }else if(id===17){
+  const gold=M(0xe9a333),soft=M(0xffd273),lit=M(0xfff1c5),dark=M(0x8e5428);
+  const statue=group('Guanyin central celestial form');
+  ell(statue,'seated robe',[0,-.78,0],[.56,.30,.40],gold);ell(statue,'torso',[0,-.34,0],[.39,.51,.24],soft);
+  ell(statue,'head',[0,.42,.01],[.26,.31,.21],lit,2);for(const side of [-1,1]){tendril(statue,'iris serene eyelid',[[side*.035,.43,.208],[side*.085,.442,.214],[side*.16,.427,.184]],.014,dark);tendril(statue,'arched brow',[[side*.035,.50,.208],[side*.088,.519,.204],[side*.163,.50,.174]],.017,gold);}ell(statue,'nose',[0,.390,.213],[.037,.070,.034],soft);tendril(statue,'iris still lips',[[-.071,.305,.179],[0,.298,.209],[.071,.305,.179]],.010,dark);ell(statue,'crown volume',[0,.72,0],[.22,.21,.19],gold);
+  for(let j=0;j<5;j++){const x=(j-2)*.085;ell(statue,'crown ornament '+j,[x,.82-.06*Math.abs(j-2),.015],[.056,.13,.045],soft);}
+  ring(statue,'radiant circular halo',[0,.36,-.31],.54,.036,soft);ring(statue,'inner halo',[0,.36,-.32],.47,.019,lit);
+  // Paired fan arms evoke the many-armed form without a false literal count claim.
+  const palm=(g,pos,angle)=>{const a=group('open hand',g);a.position.set(...pos);a.rotation.z=angle;
+    ell(a,'palm',[0,0,0],[.11,.145,.063],lit);
+    for(let j=0;j<4;j++){const x=(j-1.5)*.050,L=.15-.026*Math.abs(j-1.5);rod(a,'finger '+j,[x,.071,0],[x,.071+L,.01],.026,.018,soft);}
+    rod(a,'thumb',[-.075,-.015,0],[-.15,.065,.018],.027,.016,soft);return a;};
+  for(const side of [-1,1])for(let j=0;j<5;j++){const a=group('radiant arm '+side+' '+j),ang=(.18+j*.29)*Math.PI/2,x=side*(.63+.58*Math.cos(ang)),y=-.30+.90*Math.sin(ang),z=-.10-.06*j;
+   tendril(a,'flowing arm',[[side*.25,-.37,-.15],[side*.56,-.41+.23*j,-.20],[x*.82,y-.13,z],[x,y,z]],.080,gold);palm(a,[x,y,z],-side*(.17+j*.13));}
+  for(const side of [-1,1]){tendril(statue,'front blessing arm',[[side*.35,-.36,0],[side*.43,-.27,.12],[side*.25,-.21,.28],[side*.12,-.16,.31]],.105,soft);palm(statue,[side*.11,-.10,.31],side*.16);tendril(statue,'diagonal mantle fold',[[side*.24,.02,.13],[side*.30,-.19,.22],[side*.19,-.53,.21]],.039,gold);}
+  for(let j=0;j<10;j++){const a=j*Math.PI*2/10;ell(statue,'lotus petal '+j,[Math.cos(a)*.43,-.94,Math.sin(a)*.31],[.23,.075,.16],dark);}
+ }
+}
+function cineSignaturePoseR6(d,r,charge,fly,out){
+ const q=d.beast.userData.sigR6;if(!q)return;
+ // Keep distinct poles during wind-up; coalesce into the purple emission during release.
+ const t=cineSmooth53((charge-.42)/.58),f=cineSmooth53(fly),mix=Math.max(t,f);
+ q.blue.position.x=-.72*(1-mix);q.red.position.x=.72*(1-mix);
+ q.blue.scale.setScalar(.96*(1-mix)+.045);q.red.scale.setScalar(.96*(1-mix)+.045);
+ q.purple.scale.setScalar(.05+mix*(1.08-.17*out));
+ q.purple.rotation.y=r.age*.6;
+}
+
+// A fine projected emission path establishes the hologram as energy from the caster,
+// then dissolves as the apparition makes its actual strike. No gameplay geometry.
+function cineProjectionLinkR6(r,d,p,fly,fadeIn,fadeOut){
+ if(!d||!r.art||!r.art.visible||!d.beast)return;
+ const T=THREE,art=r.art,turn=r.s54holoLink||(r.s54holoLink={});
+ if(!turn.path){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(19*3),3));const m=new T.LineBasicMaterial({color:lin56(r.C[1]),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});const line=new T.Line(g,m);line.name='R6 quiet hologram emission';line.frustumCulled=false;art.add(line);art.userData.mats.push(m);turn.path=line;
+  const ar=[];for(let j=0;j<40;j++){const q=j*Math.PI*2/40;ar.push(Math.cos(q),0,Math.sin(q));}const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(ar,3));const rm=new T.LineBasicMaterial({color:lin56(r.C[2]),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});turn.ring=new T.LineLoop(rg,rm);turn.ring.name='R6 spectral projection base';turn.ring.frustumCulled=false;art.add(turn.ring);art.userData.mats.push(rm);turn.a=new T.Vector3();turn.b=new T.Vector3();turn.c=new T.Vector3();turn.box=new T.Box3();turn.size=new T.Vector3();}
+ art.updateMatrixWorld(true);const box=turn.box.setFromObject(d.beast),size=box.getSize(turn.size);if(box.isEmpty())return;
+ const bottom=box.getCenter(turn.b);bottom.y=box.min.y+.04;
+ const radius=T.MathUtils.clamp(Math.min(size.x,size.z)*.40,.19,.76);
+ turn.ring.position.copy(art.worldToLocal(turn.c.copy(bottom)));turn.ring.scale.set(radius,1,radius);turn.ring.material.opacity=.42*fadeIn*fadeOut;
+ const start=turn.a.copy(p);start.y+=Math.max(1.25,r.u.vm?.h||1.9)*.68;start.addScaledVector(r.dir,-.06);
+ const arr=turn.path.geometry.attributes.position;for(let j=0;j<19;j++){const t=j/18,sm=t*t*(3-2*t);turn.c.copy(start).lerp(bottom,sm);turn.c.y+=Math.sin(Math.PI*t)*.09;art.worldToLocal(turn.c);arr.setXYZ(j,turn.c.x,turn.c.y,turn.c.z)}arr.needsUpdate=true;
+ const tether=fadeIn*fadeOut*(r.support54?1:1-cineSmooth53(fly*1.3));turn.path.material.opacity=.44*tether;turn.path.visible=tether>.012;
+}
+
 function cineStart53(u,t,k,name,pat,C,mode){SEE57.value.w=0;
  if(CUT||PAUSED||dlgOn||pend||reel42||S.gfx.reel42===0||reduced42.matches||TAB!=='world'||!u?.alive)return false;
  const hero=u.side==='h',look=hero?u.vm?.look49|0:0,ur=UR49[look];if(!hero&&!BIG(k))return false;
