@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R7.3 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R7.4 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -10133,7 +10133,7 @@ const UR_CINE_CHOREO_R7=[
  // Sasuke: lightning chamber in one hand, opposite arm held back, rapid strike.
  [[-.37,.46,-.18,.38,.44,.13,-.12,-.15,.20,.035],[-1.55,.27,-.48,.79,-.30,.24,-.10,-.28,.14,.075],[-.88,.42,-.15,.44,-.15,.06,-.04,-.08,.04,0]],
  // Chain swordsman: wide shoulder wind-up and heavy sweeping cut.
- [[-1.37,.78,-.70,.64,.65,-.11,-.08,-.12,.20,.01],[-.73,.98,-1.03,.34,-.63,.26,-.09,-.28,.12,.025],[-.36,.60,-.49,.45,-.32,.09,-.04,-.09,.05,0]],
+ [[.23,.95,-.29,.52,.64,-.08,-.07,-.17,.20,0],[-1.12,.90,-.48,.68,-.61,.27,-.09,-.23,.13,.02],[-.38,.65,-.26,.44,-.26,.09,-.03,-.08,.05,0]],
  // Kaneki: low predatory stance, torso unfolds with outstretched attack.
  [[-.25,.52,-.17,.40,.24,.25,-.14,-.24,.22,0],[-1.06,.81,-.91,.73,-.18,.32,-.09,-.22,.24,.035],[-.49,.45,-.41,.42,-.11,.14,-.05,-.12,.10,0]],
  // Gojo: separate poles; dominant hand extends, other is relaxed.
@@ -10165,11 +10165,11 @@ const UR_CINE_CHOREO_R7=[
  // Leorio: briefcase shoulder A stays low; dominant B fist thrusts forward.
  [[-.12,.25,.10,.55,-.50,.13,-.06,-.19,.13,0],[-.39,.32,-1.52,.17,.35,.28,-.11,-.15,.28,.025],[-.19,.23,-.68,.30,.14,.08,-.04,-.05,.08,0]]
 ];
-const UR_CINE_ALLOW_R71=Object.freeze({"knight":[256,0],"berserker":[65,65],"rogue":[2,0],"archer":[512,0],"mage":[1024,1024],"cleric":[8,0],"hx_spear":[2,2],"hx_brawler":[128,128],"hx_thief":[2,0],"hx_hunter":[0,32768],"hx_apprentice":[4096,0],"hx_nun":[0,8],"hx_samurai":[16384,0],"hx_paladin":[0,8192],"hx_gunner":[0,131072],"hx_druid":[2,0],"hx_valkyrie":[2048,2048],"hx_archmage":[65536,0],"hy_lancer":[256,0],"hy_berserker":[16,0],"hy_gunner":[0,128],"hy_alchemist":[0,8],"hy_engineer":[512,0],"hy_healer":[32,0],"hy_dragonknight":[2,0],"hy_icemage":[2,0],"hy_shadow":[0,128],"hy_holypriest":[16,0],"hy_dragonlord":[0,32],"hy_archangel":[256,0]});
+const UR_CINE_ALLOW_R71=Object.freeze({"knight":[256,4],"berserker":[65,65],"rogue":[6,0],"archer":[516,0],"mage":[1024,1024],"cleric":[8,4],"hx_spear":[2,2],"hx_brawler":[128,128],"hx_thief":[2,0],"hx_hunter":[0,32768],"hx_apprentice":[4096,0],"hx_nun":[0,8],"hx_samurai":[16384,0],"hx_paladin":[0,8192],"hx_gunner":[0,131072],"hx_druid":[2,0],"hx_valkyrie":[2048,2048],"hx_archmage":[65536,0],"hy_lancer":[256,0],"hy_berserker":[16,0],"hy_gunner":[0,128],"hy_alchemist":[0,8],"hy_engineer":[512,0],"hy_healer":[32,0],"hy_dragonknight":[2,0],"hy_icemage":[2,0],"hy_shadow":[0,128],"hy_holypriest":[16,0],"hy_dragonlord":[0,32],"hy_archangel":[256,0]});
 function cineActorChoreoR7(r){
  const allow=UR_CINE_ALLOW_R71[r.u?.kind],bit=1<<(r.ur-1);if(!(allow?.[r.mode==='skill'?0:1]&bit))return;
  const v=r.u?.vm,P=UR_CINE_CHOREO_R7[r.ur];if(!r.hero||!P||!v?.J||v.hunterActive52||!r.u.alive||([13,15,17].includes(r.ur)&&r.mode!=='skill'))return;
- const a=r.age,J=v.J,prep=cineSmooth53(a/Math.max(.16,r.launch)),strike=cineSmooth53((a-r.launch)/Math.max(.015,r.impact-r.launch)),recover=cineSmooth53((a-r.impact)/.40),exit=cineSmooth53((a-(r.duration-.50))/.42),w=cineSmooth53(a/.12)*(1-exit);
+ const a=r.age,J=v.J,prep=cineSmooth53(a/Math.max(.16,r.launch)),strike=cineSmooth53((a-r.launch)/Math.max(.015,r.impact-r.launch)),recover=cineSmooth53((a-r.impact)/.40),exit=cineSmooth53((a-(r.duration-.50))/.42),w=cineSmooth53(a/.12)*(1-exit)*(r.ur===3?cineSmooth53((a-r.impact+.12)/.09)*(1-cineSmooth53((a-r.impact-.27)/.12)):1);
  const T=(i)=>((P[0][i]*(1-strike)+P[1][i]*strike)*(1-recover)+P[2][i]*recover)*(a<r.launch?.62+.38*prep:1);
  const set=(o,k,x)=>{o.rotation[k]+=(x-o.rotation[k])*w},A=Math.sign(J.shA.position.x)||-1,B=Math.sign(J.shB.position.x)||1;
  const rest=cineSmooth53((a-r.impact-.34)/Math.max(.23,r.duration-r.impact-.72)),am=1-.78*rest;
