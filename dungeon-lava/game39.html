@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R7 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R7.1 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -3705,7 +3705,109 @@ function ur55Sculpt(obj,id,form='base'){
   Object.assign(o.userData,{partId:o.name,category,sculpt55:method,originalBone:bone,sourcePart:seq});
   stats.rebuilt++;
  }
- obj.userData.ur55={asset,stats};obj.userData.box49=oldBox;obj.name=asset;return nomadURSurface5(obj,id,form);
+ obj.userData.ur55={asset,stats};obj.userData.box49=oldBox;obj.name=asset;return weaponPolishR71(nomadURSurface5(obj,id,form),null,id);
+}
+
+// R7.1 modular weapon sculpt: local-space geometry only, no rig, combat or item edits.
+// Existing signature arrangement/pose and colour identity stay authoritative.
+function weaponPolishR71(obj,id,look=0){
+ if(!obj||obj.userData.weaponPolishR71)return obj;
+ const T=THREE,V=T.Vector3,clamp=T.MathUtils.clamp,stats={tested:0,finished:0,lofts:0,arcane:0,parts:[],tri0:0,tri1:0};
+ const physical=[2,3,7,8,10,15,16,18].includes(look),isGun=!look&&['hx_gunner','hy_gunner'].includes(id);
+ obj.updateMatrixWorld(true);
+ function trueBox(g,b){if((g.index?.count||g.attributes.position.count)!==36)return false;const p=g.attributes.position,S=b.getSize(new V());if(Math.min(S.x,S.y,S.z)<1e-5)return false;for(let j=0;j<p.count;j++)for(let a=0;a<3;a++){const x=p.array[j*3+a],lo=b.min.getComponent(a),hi=b.max.getComponent(a);if(Math.min(Math.abs(x-lo),Math.abs(x-hi))>1e-5)return false}return true}
+ // Closed, eight-sided cross section. Interior rows retain old local envelope and all cap locations.
+ // A controlled blade ridge is created by bevel-plane transitions, not by an added floating mesh.
+ function loft(b,mode,sign=1){
+  const ctr=b.getCenter(new V()),S=b.getSize(new V()),side=mode==='blade'||mode==='point',cut=side?.24:.17;
+  const marks=side?[[-1,.96,.66],[-.89,1,.88],[0,1,1],[.66,.99,.90],[1,mode==='point'?.15:.92,mode==='point'?.22:.66]]:[[-1,.86,.86],[-.84,1,1],[.84,1,1],[1,.86,.86]];
+  let rings=[],p=[],tri=[];
+  const rs=[[-1+cut,-1],[1-cut,-1],[1,-1+cut],[1,1-cut],[1-cut,1],[-1+cut,1],[-1,1-cut],[-1,-1+cut]];
+  for(let a of marks){let [y,wx,wz]=a;if(sign<0)y=-y;rings.push(rs.map(([x,z])=>[ctr.x+x*S.x*.5*wx,ctr.y+y*S.y*.5,ctr.z+z*S.z*.5*wz]))}
+  if(sign<0)rings.reverse();
+  for(let i=0;i<rings.length;i++){const r=rings[i];p.push(...r.flat())}
+  for(let i=1;i<rings.length;i++)for(let j=0;j<8;j++){const a=(i-1)*8+j,b=(i-1)*8+(j+1)%8,c=b+8,d=a+8;tri.push(a,c,b,a,d,c)}
+  for(let k=1;k<7;k++){tri.push(0,k,k+1);const q=(rings.length-1)*8;tri.push(q,q+k+1,q+k)}
+  const g=new T.BufferGeometry(),out=[],uv=[];
+  for(let j of tri){const x=p[j*3],y=p[j*3+1],z=p[j*3+2];out.push(x,y,z);uv.push((x-b.min.x)/Math.max(1e-8,S.x),(y-b.min.y)/Math.max(1e-8,S.y))}
+  g.setAttribute('position',new T.Float32BufferAttribute(out,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return g
+ }
+ // Re-section original authored weapon lofts using their own measured profile rings.
+ // Four/six tiny major rings retain the silhouette and end/mount extent. The new edge planes
+ // are inset in each section, presenting a clear sharp facet without lengthening a weapon.
+ function sectionLoft(raw,b,kind){
+  const P=raw.attributes.position,tab=new Map(),out=[],uv=[],S=b.getSize(new V()),Y=Math.max(1e-6,S.y);
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=y.toFixed(5);if(!tab.has(k))tab.set(k,[y,x,x,z,z]);else{const a=tab.get(k);a[1]=Math.min(a[1],x);a[2]=Math.max(a[2],x);a[3]=Math.min(a[3],z);a[4]=Math.max(a[4],z)}}
+  const rows=[...tab.values()].sort((a,b)=>a[0]-b[0]);
+  if(rows.length<3||rows.length>9||rows.some(a=>a[2]-a[1]<.002||a[4]-a[3]<.002))return null;
+  const r=kind==='edge'?[[-.36,-1],[.36,-1],[1,-.15],[1,.15],[.36,1],[-.36,1],[-1,.15],[-1,-.15]]:[[-.78,-1],[.78,-1],[1,-.72],[1,.72],[.78,1],[-.78,1],[-1,.72],[-1,-.72]];
+  const rings=rows.map(([y,x0,x1,z0,z1])=>r.map(([x,z])=>[(x0+x1)/2+x*(x1-x0)/2,y,(z0+z1)/2+z*(z1-z0)/2]));
+  const add=v=>{out.push(...v);uv.push((v[0]-b.min.x)/Math.max(S.x,1e-6),(v[1]-b.min.y)/Y)};
+  for(let i=1;i<rings.length;i++)for(let j=0;j<8;j++){const k=(j+1)%8;[rings[i-1][j],rings[i][k],rings[i-1][k],rings[i-1][j],rings[i][j],rings[i][k]].forEach(add)}
+  for(let k=1;k<7;k++){[rings[0][0],rings[0][k],rings[0][k+1],rings.at(-1)[0],rings.at(-1)[k+1],rings.at(-1)[k]].forEach(add)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(out,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return g
+ }
+ const parts=[];obj.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes.position||!o.material?.color)return;const c=o.userData.category||o.userData.component49||'';if(o.userData.arm38||o.userData.weaponR71Candidate||look&&['weapon','chain','energy'].includes(c))parts.push(o)});
+ for(const o of parts){
+  const old=o.geometry;if(!old.boundingBox)old.computeBoundingBox();
+  const b=old.boundingBox,span=b.getSize(new V()),S=span.clone().multiply(new V(Math.abs(o.scale.x),Math.abs(o.scale.y),Math.abs(o.scale.z))),B=new T.Box3().setFromObject(o),cen=B.getCenter(new V()),tri0=(old.index?.count||old.attributes.position.count)/3;
+  stats.tested++;stats.tri0+=tri0;
+  const c=o.userData.category||o.userData.component49||'',role=o.userData.weaponR71Candidate||'',src=o.userData.sourcePart||0,isArcane=look&&(!physical||c==='energy'||o.userData.ur49Vfx||look===2&&role===''&&o.userData.bone47!=='torso');
+  const min=Math.min(S.x,S.y,S.z),max=Math.max(S.x,S.y,S.z);
+  // Preserve contact wraps, blade collision silhouette, chain-link hole, translucent effects,
+  // paper-thin original decorations and any imported open VFX as authored.
+  if(isArcane){stats.arcane++;stats.tri1+=tri0;continue}
+  if(min<.014||max<.07){stats.tri1+=tri0;continue}
+  const nearGrip=!look&&cen.y>.45&&cen.y<1.10&&Math.abs(cen.x)>.45&&Math.abs(cen.x)<1.05&&S.y<.75,
+        grip=nearGrip||/wrap|grip|handle|cuff|collar|pommel/.test(o.name)||role==='wrap';
+  let mode=null,sgn=1;
+  if(look&&trueBox(old,b)&&!grip&&!isGun&&min>.030){
+   // Tanjiro and Zenitsu explicitly use adjoining upper tips; Zoro uses two matching raised bevel planes.
+   if((look===7&&[203,204,205].includes(src))||(look===8&&[183,184,185].includes(src))||(look===10&&[128,129].includes(src))){
+    mode=[205,185,128,129].includes(src)?'point':'blade';
+    // Source rods are directed from handle at local -Y toward tip at local +Y.
+   }else if(look===10&&[112,119].includes(src))mode='scabbard';
+   else if(role==='scabbard'||role==='guard'||role==='hilt'||look===3&&src===136)mode='hardware';
+  }
+  let geo=null;
+  if(!look&&!isGun){
+   const num=Number((o.name.match(/-weapon-(\d+)$/)||[])[1]),edge=(
+    id==='knight'&&num===5||['berserker','rogue','hx_thief','hx_samurai','hx_paladin','hx_valkyrie','hy_archangel','hy_shadow'].includes(id)&&[3,7].includes(num)&&S.y>.60&&S.x>.18&&S.x<.58||['hx_spear','hy_lancer'].includes(id)&&num===4),
+    forged=['hx_brawler','hy_dragonknight','hy_dragonlord'].includes(id)&&[1,5,9,13].includes(num)||['hy_berserker','hy_engineer'].includes(id)&&num===2||id==='hx_paladin'&&[5,6].includes(num);
+   if((edge||forged)&&!grip&&tri0>=40&&min>.08){geo=sectionLoft(old,b,edge?'edge':'plate');if(geo)mode=edge?'section-edge':'section-plate';}
+  }
+  if(!geo)geo=mode?loft(b,mode,sgn):old.clone();
+  const q=geo.attributes.position,n=geo.attributes.normal;
+  const inherited=old.attributes.color&&(o.userData.urSurface5||o.userData.skinTone51||o.userData.hairTone53||o.userData.npcSurfaceR5||o.userData.creatureSurfaceR5);
+  const base=o.material.color.clone(),oldCol=old.attributes.color,oldPos=old.attributes.position,oldNormals=old.attributes.normal,raw=geo.attributes.color,colors=[];
+  // Recreate the existing vertex color of replaced rods from original face normal + source palette.
+  // The controlled bevel plane catches a narrow bright edge; the body stays darker for legibility.
+  const prior=(i)=>{
+   if(!inherited)return base;
+   if(!mode&&raw&&raw.count===q.count)return new T.Color(raw.getX(i),raw.getY(i),raw.getZ(i));
+   let near=0,best=Infinity;
+   for(let j=0;j<oldPos.count;j++){const dx=q.getX(i)-oldPos.getX(j),dy=q.getY(i)-oldPos.getY(j),dz=q.getZ(i)-oldPos.getZ(j),dif=dx*dx+dy*dy+dz*dz+(oldNormals?(.08*(1-(n.getX(i)*oldNormals.getX(j)+n.getY(i)*oldNormals.getY(j)+n.getZ(i)*oldNormals.getZ(j)))):0);if(dif<best){best=dif;near=j}}
+   return new T.Color(oldCol.getX(near),oldCol.getY(near),oldCol.getZ(near));
+  };
+  const ctr=b.getCenter(new V()),hx=span.x*.5,hy=span.y*.5,hz=span.z*.5;
+  // Keep native shader material and baked palette. On metal, high-contrast broad facets and a small
+  // edge band avoid blowing everything into white. On timber/leather, darker inset and cap grain.
+  for(let i=0;i<q.count;i++){
+   const x=clamp((q.getX(i)-ctr.x)/Math.max(hx,1e-6),-1,1),y=clamp((q.getY(i)-ctr.y)/Math.max(hy,1e-6),-1,1),z=clamp((q.getZ(i)-ctr.z)/Math.max(hz,1e-6),-1,1),col=prior(i).clone();
+   const edge=Math.max(Math.abs(x),Math.abs(z)),f=(n?Math.abs(n.getX(i))*Math.abs(n.getZ(i))*2:0),light=Math.max(0,n?.getY(i)||0),H=col.clone().convertLinearToSRGB().getHSL({}),neutral=H.s<.28,metal=neutral||o.material.metalness>.25||H.h<.16&&H.l>.57,matte=grip||H.l<.25||H.h>.015&&H.h<.12&&H.s>.45&&H.l<.48;
+   let shade=matte?.88+.09*edge+.05*Math.cos((y+.06*x)*Math.PI):metal?.80+.16*Math.abs(x)+.16*f+.08*light:.89+.12*edge+.05*light;
+   if(c==='chain')shade=.78+.17*Math.abs(n?.getZ(i)||0)+.18*light;
+   if(isGun)shade=.94+.06*edge; // decorative material only on fantasy gun-shaped props.
+   if(mode==='blade'||mode==='point'||mode==='section-edge')shade=.71+.20*edge+.23*f+.06*light;
+   if(matte&&role==='scabbard')shade=.78+.21*edge+.04*light;
+   col.multiplyScalar(shade);if(mode&&metal&&!matte&&!isGun){const t=Math.min(.13,.10*f+.025*light);col.lerp(new T.Color(.88,.92,1),t)}
+   colors.push(clamp(col.r,0,1.15),clamp(col.g,0,1.15),clamp(col.b,0,1.15))
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeBoundingSphere();
+  const mat=o.material.clone();mat.color.setHex(0xffffff);mat.vertexColors=true;o.geometry=geo;o.material=mat;o.userData.weaponR71={kind:mode||'facet-finish',originalTriangles:tri0};
+  stats.finished++;stats.lofts+=!!mode;stats.tri1+=(geo.index?.count||q.count)/3;stats.parts.push(o.name)
+ }
+ obj.userData.weaponPolishR71=stats;return obj
 }
 
 function costume49(n,A){return n>=13?hunterCostume52(n,A):n>=5?animeCostume50(n,A):refineClassic50(classicCostume49(n,A),n,A)}
@@ -3829,8 +3931,8 @@ function classicCostume49(n,A){
   T(0x9f78db,0,.741,.509,.241,.283,.155,.785);for(let a of [-1,1]){let r=part('torso',0x8a61bb,a*.32,.74,.49,.47,.32,.11,a*.24,new THREE.TorusGeometry(.44,.18,5,12));r.rotation.z=a*.44;}
   T(0xb0172b,0,1.15,-.339,.422,.336,.08,0,gem);T(white,0,1.008,-.343,.159,.192,.085);
   // Back-mounted katana, not a generic handheld blade.
-  T(ink,-.24,.89,-.45,.18,1.44,.17,-.46);T(grey,-.60,1.54,-.47,.33,.075,.21,-.46);T(ink,-.72,1.83,-.47,.15,.56,.16,-.46);
-  for(let j=0;j<6;j++)T(0x5a536d,-.63-.034*j,1.65+.064*j,-.365,.1,.037,.025,-.46);
+  T(ink,-.24,.89,-.45,.18,1.44,.17,-.46).userData.weaponR71Candidate='scabbard';T(grey,-.60,1.54,-.47,.33,.075,.21,-.46).userData.weaponR71Candidate='guard';T(ink,-.72,1.83,-.47,.15,.56,.16,-.46).userData.weaponR71Candidate='hilt';
+  for(let j=0;j<6;j++)T(0x5a536d,-.63-.034*j,1.65+.064*j,-.365,.1,.037,.025,-.46).userData.weaponR71Candidate='wrap';
   // Lightning branches, attached to right hand and supported by distinct skill VFX.
   for(let j=0;j<8;j++){let a=.7*j,r=.13+.026*j;let o=part(arm(1),j%2?0x9ecaff:0xcbb0ff,.98+Math.cos(a)*r,.82+Math.sin(a)*r,.55+(j%3)*.09,.045,.23,.045,a+.4);o.userData.ur49Vfx=true;o.userData.component49='weapon'}
   for(let a of [-1,1]){T(0x27213d,a*.36,.50,.326,.36,.40,.17,-a*.28);T(0x37304f,a*.25,.44,.435,.25,.34,.10,-a*.16)}
@@ -6921,7 +7023,7 @@ if(!v?.g||!v.h)return v;
 const J=v.J||{},key=id+'-'+v.h+'-'+(look?'UR'+look:skin47);v.look49=look;v.hoodClearR52=!look&&['archer','cleric','hx_druid','hx_nun','hy_healer'].includes(id)?(id==='hy_healer'?2:1):0;
 if(!cache.has(key)){
 let obj=look?costume49(look,J.shA?.position.x>0?1:-1):h!=null?hero(h,id):figure(e!=null?25+e:n);if(h==null&&MONSTER54_IDS.includes(id))obj=monster54Build(id,obj,J.shA?.position.x>0?1:-1,!!J.torso);if(h!=null&&!look){hair53Prepare(obj,id,h);regalia47(obj,h,id,skin47);hair53Refine(obj,id,h);}if(h!=null)art51Refine(obj,id,h,skin47,look,J.shA?.position.x>0?1:-1);else if(e==null&&n!=null&&!MONSTER54_IDS.includes(id)){if(NPC55_IDS.includes(id)){obj=npc55Build(id,obj,n,J.shA?.position.x>0?1:-1,v);npc51(obj,id)}else art51Citizen(obj,id,n,J.shA?.position.x>0?1:-1);}
-if(h!=null&&!look){const A=J.shA?.position.x>0?1:-1;hero55Assemble(obj,id,h,skin47,A);hero56Refine(obj,id,h,skin47,A);fringe57(obj,id);crown57(obj,id,skin47);heroSurfaceR5(obj,id,skin47);hero42(obj,id,skin47);hero51(obj,id,skin47)}
+if(h!=null&&!look){const A=J.shA?.position.x>0?1:-1;hero55Assemble(obj,id,h,skin47,A);hero56Refine(obj,id,h,skin47,A);fringe57(obj,id);crown57(obj,id,skin47);heroSurfaceR5(obj,id,skin47);hero42(obj,id,skin47);hero51(obj,id,skin47);weaponPolishR71(obj,id,0)}
 if(look)ur55Sculpt(obj,look);
 obj.updateMatrixWorld(true);
 let b=obj.userData.box49||new THREE.Box3().setFromObject(obj),scale=v.h/(b.max.y-b.min.y),parts={};if(obj.userData.grip56){const [x,y,z]=obj.userData.grip56;GRIP56.set(key,[x*scale,(y-b.min.y)*scale,z*scale])}
@@ -6947,7 +7049,7 @@ let m=inv.clone().multiply(joint.matrixWorld).invert().multiply(new THREE.Matrix
 let N=new THREE.Matrix3().getNormalMatrix(m),a=parts[part+(o.userData.arm38?"!":"")]||(parts[part+(o.userData.arm38?"!":"")]={p:[],n:[],c:[],f:[]}),c=o.material.color,f51=look?0:fam51(o,id,MONSTER54_IDS.includes(id)?'mon':h!=null?'hero':'npc');
 for(let k=0;k<geo.attributes.position.count;k++){
 p.fromBufferAttribute(geo.attributes.position,k).applyMatrix4(m);norm.fromBufferAttribute(geo.attributes.normal,k).applyMatrix3(N).normalize();
-a.p.push(p.x,p.y,p.z);a.f.push(f51);a.n.push(norm.x,norm.y,norm.z);const q57=h!=null&&!look&&(o.userData.component49==='hair'||o.userData.component49==='headwear')?1-.30*Math.max(0,norm.y)*Math.max(0,norm.y):1;if((o.userData.skinTone51||o.userData.hairTone53||o.userData.npcSurfaceR5||o.userData.urSurface5||o.userData.creatureSurfaceR5)&&geo.attributes.color){let cc=geo.attributes.color;a.c.push(cc.getX(k)*q57,cc.getY(k)*q57,cc.getZ(k)*q57)}else a.c.push(c.r*q57,c.g*q57,c.b*q57)}
+a.p.push(p.x,p.y,p.z);a.f.push(f51);a.n.push(norm.x,norm.y,norm.z);const q57=h!=null&&!look&&(o.userData.component49==='hair'||o.userData.component49==='headwear')?1-.30*Math.max(0,norm.y)*Math.max(0,norm.y):1;if((o.userData.skinTone51||o.userData.hairTone53||o.userData.npcSurfaceR5||o.userData.urSurface5||o.userData.creatureSurfaceR5||o.userData.weaponR71)&&geo.attributes.color){let cc=geo.attributes.color;a.c.push(cc.getX(k)*q57,cc.getY(k)*q57,cc.getZ(k)*q57)}else a.c.push(c.r*q57,c.g*q57,c.b*q57)}
 });
 let batch={};for(let [k,a] of Object.entries(parts)){if(!look)tidy51(a);
 let g=new THREE.BufferGeometry();for(let [attr,src] of [['position',a.p],['normal',a.n],['color',a.c]])g.setAttribute(attr,new THREE.Float32BufferAttribute(src,3));g.setAttribute('s51',new THREE.Float32BufferAttribute(a.f,1));g.computeBoundingSphere();batch[k]=g}
@@ -7332,7 +7434,7 @@ function update(dt){
  if(mx||mz){const c=Math.cos(CAMYAW),s=Math.sin(CAMYAW);[mx,mz]=[mx*c+mz*s,-mx*s+mz*c];}
  if(mx||mz){tapT=null;marker.visible=false;goal={x:L.x+mx*3,z:L.z+mz*3};huntT=null;}
  else if(tapT){goal=tapT;if(dist2(L,tapT)<.4){tapT=null;marker.visible=false;}}
- else if(S.auto&&!combat&&party.length){
+ else if(S.auto&&!combat&&party.length&&!window.NomadMiningR71?.busy()){
   const ch=chests.find(c=>!c.open&&dist2(c,L)<16);
   const story=storyPack();
   if(story){huntT=story;goal=story.home;}
@@ -7347,6 +7449,7 @@ function update(dt){
  const fx_=Math.cos(Lface),fz_=-Math.sin(Lface),rx=Math.sin(Lface),rz=Math.cos(Lface);
  for(const h of heroes){if(!h.alive)continue;h.shield=Math.max(0,h.shield-dt);h.pcd=(h.pcd||0)-dt;
   if(combat&&h.hp<h.max*.35&&S.inv.red>0&&h.pcd<=0){S.inv.red--;snd('potion',h,{gap:.25,pri:3});h.pcd=6;heal(h,h.max*.45);num(h,'ยาแดง','h',ICON.red);invUI();}if(h.stun>0){h.stun-=dt;continue;}
+  if(window.NomadMiningR71?.stepActor(h,dt))continue;
   // Keep the entire arena reachable even at the far side of the entrance.
   const gap44=dist2(h.pos,L);
   const tether44=aggro.some(m=>arenaPack(m.pack)&&dist2(m.pack.home,L)<=10)?16:10;
@@ -7483,7 +7586,7 @@ function anim(dt,time){
     v.weaponLight.distance=tier>=10?1.6:0;
     }
    }
-   RIG.pose(v,st);if(v.hunterActive52)formPoseR7(v);v.t.position.y=(u.side==='e'&&!u.alive&&u.deadT>.8)?-(u.deadT-.8)*3:0;continue;}
+   RIG.pose(v,st);if(v.hunterActive52)formPoseR7(v);window.NomadMiningR71?.pose(u,st);v.t.position.y=(u.side==='e'&&!u.alive&&u.deadT>.8)?-(u.deadT-.8)*3:0;continue;}
   if(u.vm){const v=u.vm;let dr=u.face-r.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r.rotation.y+=dr*Math.min(1,dt*12);
    if(u.alive){const wk=Math.sin(u.walk*1.3);v.legL.rotation.x=wk*.7;v.legR.rotation.x=-wk*.7;v.t.position.y=Math.abs(wk)*.07+Math.sin(time*3+u.ph)*.01+(u.kind==='wraith'?.35+Math.sin(time*2+u.ph)*.15:0);if(u.side==='e'&&!HIDS.includes(u.kind)){v.g.scale.y=1+Math.sin(time*4+u.ph)*.025;}
     let lean=0;if(u.swing>0){u.swing=Math.max(0,u.swing-dt/.4);lean=Math.sin(Math.PI*(1-u.swing))*.38;}
@@ -7725,7 +7828,7 @@ function animDrops(dt){
  for(let i=drops.length-1;i>=0;i--){const d=drops[i],g=d.g;d.t+=dt;g.rotation.y+=dt*4;
   if(d.t<1){d.vy-=14*dt;g.position.y=Math.max(d.gy+.35,g.position.y+d.vy*dt);}
   else{const ty=gY(L.x,L.z)+1.2,k=Math.min(1,dt*6);g.position.x+=(L.x-g.position.x)*k;g.position.z+=(L.z-g.position.z)*k;g.position.y+=(ty-g.position.y)*k;
-   if(Math.hypot(g.position.x-L.x,g.position.z-L.z)<.7||d.t>3){scene.remove(g);drops.splice(i,1);collect(d.kind,d.n);}}}
+   if(Math.hypot(g.position.x-L.x,g.position.z-L.z)<.7||d.t>3){scene.remove(g);drops.splice(i,1);collect(d.kind,d.n,d.mine71Id);}}}
  for(const c of chests){const s=c.g.children[0];if(c.open){s.material.opacity=Math.max(0,s.material.opacity-dt*1.5);c.g.position.y+=dt*.6*(s.material.opacity>0?1:0);}else s.position.y=Math.abs(Math.sin(performance.now()/500+c.id))*.12;c.g.visible=s.material.opacity>0;}}
 function toast(k,t){{const x=String(t);snd(/ไม่พอ|ไม่มี|ไม่สำเร็จ/.test(x)?'error':x.startsWith('ซื้อ')?'buy':/คราฟต์/.test(x)?'craft':/แลก/.test(x)?'sell':'notify',null,{vol:.6,gap:/^(ซื้อ|คราฟต์)/.test(x)?.1:1.2,pri:2});}const d=document.createElement('div');d.className='toast';const i=document.createElement('img');i.src=(IMG['it_'+k]||IMG['it_'+(k==='gold'?'coin':k)]||[ICON.gold])[0];i.alt='';d.append(i,t);$('#toasts').appendChild(d);setTimeout(()=>d.remove(),2300);}
 function collect(k,n){snd(k==='coin'?'coin':k==='gem'?'gem':k==='chest'?'chest':'pickup',null,{vol:k==='coin'?.4:.7,gap:.12});if(k==='coin')return;
@@ -8611,6 +8714,7 @@ function renderCodex(B){$('#shT').textContent='สารานุกรมตั
 // ---- inventory grid with equip preview ----
 let ISEL=null,IHERO=null;
 const ITEMS=()=>{const L=[];for(const k of['horn','rune','gem'])L.push({k,cat:'วัสดุ',n:S.inv[k]||0,img:IMG['it_'+k][0],name:ITN[k],desc:ITD[k]});for(const k of['red','blue'])L.push({k,cat:'ยา',n:S.inv[k]||0,img:IMG['it_'+k][0],name:ITN[k],desc:ITD[k]});
+ if(window.NomadMiningR71)L.push(...window.NomadMiningR71.items());
  for(const k of Object.keys(EQ).filter(k=>!EQ[k].use))L.push({k,cat:'อุปกรณ์',eq:1,n:S.eq[k]||0,img:ART2.it[k],name:EQ[k].n,desc:(EQ[k].t==='w'?'ATK +':'HP +')+Math.round(EQ[k].v*100)+'% · ฮีโร่ละ 1 ชิ้น'});
  L.push({k:'ticket',cat:'ตั๋ว',n:S.ticket||0,img:ART2.it.portal,name:'ตั๋วอัญเชิญ ×10',desc:'ใช้อัญเชิญ 10 ครั้งฟรีที่หน้ากาชา'});return L;};
 let ICAT='ทั้งหมด';
@@ -10627,7 +10731,7 @@ const hudSignsR4=(()=>{
  }
 })();
 function loop(now){requestAnimationFrame(loop);if(document.hidden){prev=now;return}if(choosing){prev=now;return;}recruit();const dt=Math.min(.05,(now-prev)/1000);prev=now;if(typeof SLOWT!=='undefined'&&SLOWT>0)SLOWT-=dt;const sd=PAUSED?0:reel42?dt:dt*S.speed*((typeof SLOWT!=='undefined'&&SLOWT>0)?.35:1);
- if(CUT)cutStep(dt);else if(!PAUSED&&((reel42&&reel42.hero)||(!pend&&(!dlgOn||S.auto)))){update(sd);if(typeof ultTick==='function')ultTick(sd);}motionTime+=CUT?dt:sd;anim(CUT?dt:sd,motionTime);if(typeof VFX!=='undefined')VFX.tick(CUT?dt:sd,dt);signatureTick(CUT?dt:sd);tick38(PAUSED?now/1000:motionTime,CUT||pend||dlgOn?0:sd);shot42(dt);if(CUT)cull46(0,0,Infinity);else cull46(L.x,L.z,26+18*Math.ceil(zoom*4)/4);hudSignsR4(now);cineRender53();if(!CUT)overlay(dt);}
+ if(CUT)cutStep(dt);else if(!PAUSED&&((reel42&&reel42.hero)||(!pend&&(!dlgOn||S.auto)))){update(sd);if(typeof ultTick==='function')ultTick(sd);}window.NomadMiningR71?.tick(dt);motionTime+=CUT?dt:sd;anim(CUT?dt:sd,motionTime);if(typeof VFX!=='undefined')VFX.tick(CUT?dt:sd,dt);signatureTick(CUT?dt:sd);tick38(PAUSED?now/1000:motionTime,CUT||pend||dlgOn?0:sd);shot42(dt);if(CUT)cull46(0,0,Infinity);else cull46(L.x,L.z,26+18*Math.ceil(zoom*4)/4);hudSignsR4(now);cineRender53();if(!CUT)overlay(dt);}
 (()=>{
  const css=document.createElement('style');css.textContent="#summon37{color:#fff5e1;font-size:13px;max-width:560px;margin:auto;padding-bottom:12px}#summon37 .wallet,#summon37 .promise{display:flex;align-items:center;justify-content:center;gap:8px}#summon37 .wallet{font-weight:700;font-variant-numeric:tabular-nums}#summon37 .wallet>*:not(:first-child){margin-left:10px}#summon37 .promise{margin:9px 0;padding:8px 4px;border:1px solid #8253b7;border-radius:14px;background:radial-gradient(circle at 14%,#663199,#211337 72%)}#summon37 .promise img{width:54px;height:54px;object-fit:contain}#summon37 strong{color:#ffdb81;font-size:clamp(12px,3.5vw,16px)}#summon37 small{display:block;font-size:11px;color:#e4d9fc}#summon37 .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}#summon37 button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 1px;min-height:79px;gap:3px;border-radius:12px;background:linear-gradient(#503180,#2c1a4b);color:white;border:1px solid #9867d3;font-size:13px;cursor:pointer}#summon37 button[data-pull=\"10\"]{color:#351a08;background:linear-gradient(#ffe28a,#ec922c);border-color:#ffe69a}#summon37 button[data-pull=\"10\"] small{color:#401d08}#summon37 button:disabled{filter:grayscale(.85);opacity:.58;cursor:default}#summon37 button:active:enabled{transform:scale(.96)}#summon37 button span{font-size:18px;line-height:20px}#summon37 button *{pointer-events:none}#summon37 summary{padding:12px 2px;border-top:1px solid #634378;cursor:pointer}#summon37 .rewards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:10px}.v37card{border:1px solid var(--tone);background:#160d26;border-radius:9px;text-align:center;padding:4px 1px;font-size:10px;min-width:0;overflow-wrap:anywhere}.v37card b{color:var(--tone)}.v37card img{width:100%;height:46px;object-fit:contain;display:block}.v37card em{display:block;color:#ffda7d;font-style:normal}.v37card:only-child{grid-column:2/5;font-size:13px}.v37card:only-child img{height:78px}\n#tabs button,body button.dlTile{flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.2!important;gap:3px!important;font-size:11px!important;text-align:center!important;white-space:normal!important}\nbody button.dlTile:not([hidden]){display:inline-flex!important;min-width:40px;min-height:46px!important;height:auto!important;padding:4px 6px!important}\nbody button.dlTile::before{content:attr(data-symbol);font-size:18px;font-weight:bold;color:#ffe2a1;line-height:20px}\nbody button.dlTile img,body button.dlTile .bico{display:none!important}\nbody button.dlTile>*{pointer-events:none}#tabs button{display:flex!important}\nbody button.dlTile small{display:block;font-size:10px;line-height:1.22;color:inherit}body button[hidden]{display:none!important}\n@media(max-width:390px){#tabs button,body button.dlTile{font-size:10px!important}#summon37 button small{font-size:10px}#summon37 .promise img{width:40px;height:40px}}";document.head.append(css);
  const ids={autoBtn:'⚔',shopBtn:'🛒',homeBtn:'⌂',sideBtn:'⚑',teamBtn:'♟',blueBtn:'⚗',objGo:'➜',askBtn:'✦',offBtn:'🎁',cutGo:'▶',cutSkip:'⏭',cutAgain:'↻',offTest:'◷',npcBtn:'💬',mapHome:'⌂',shX:'×',sideClose:'×',shopClose:'×',trade29close:'×',setX:'×',mapX:'×',v3x:'×'};
@@ -11515,6 +11619,239 @@ function swap38(h,t,key){snd('equip',null,{pri:3});
  if(old){S.eq[old]=(S.eq[old]||0)+1;(levels[old]||(levels[old]=[])).push(h[t+'l']||0)}
  h[t]=key;h[t+'l']=0;if(key){S.eq[key]--;h[t+'l']=levels[key]?.sort((a,b)=>a-b).pop()||0}
 }
+// NOMAD R7.1 — optional mining and smithing. All persistent additions are
+// namespaced and existing gold/gem/horn paths remain available untouched.
+const mining71=(()=>{
+ const T=THREE,ORE=Object.freeze({
+  ore_iron71:{name:'แร่เหล็ก',desc:'แร่สีเงินจากศิลาธรรมดา ใช้ตีอาวุธระยะแรก',lvl:1,n:2,cd:75000,col:0xc9c9d3,stone:0x5e5660,edge:0x8c8792},
+  ore_crystal71:{name:'ผลึกแร่ฟ้า',desc:'ผลึกจากทุ่งและหุบเขาหนาว ใช้ตีอาวุธระดับกลาง',lvl:5,n:2,cd:105000,col:0x65d8ed,stone:0x46586f,edge:0x8daec4},
+  ore_obsidian71:{name:'แร่ออบซิเดียน',desc:'แร่ภูเขาไฟดำประกายทอง ใช้ตีอาวุธระดับสูง',lvl:10,n:1,cd:140000,col:0xffa258,stone:0x342c3b,edge:0x69483e}
+ });
+ const oreKeys=Object.keys(ORE),I=oreKeys[0],C=oreKeys[1],O=oreKeys[2],nodes=[],byId=new Map();
+ const icon=(k)=>{const m=ORE[k],col='#'+m.col.toString(16).padStart(6,'0'),bg='#'+m.stone.toString(16).padStart(6,'0');
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="96" rx="12" fill="#21192a"/><path d="M16 63 27 35 58 28 79 46 76 72 51 83 25 76Z" fill="'+bg+'" stroke="#14111b" stroke-width="4"/><path d="M29 62 36 39 49 29 58 42 56 65 41 69Z M51 47 60 21 71 34 70 55 58 65Z" fill="'+col+'" stroke="#3b3344" stroke-width="2" stroke-linejoin="round"/><path d="m36 40 12-6-7 16m19-24 7 11-7 12M26 72l25 5 20-9" fill="none" stroke="#faf4e7" stroke-width="2" opacity=".7" stroke-linecap="round"/></svg>');
+ };
+ for(const k of oreKeys){ITN[k]=ORE[k].name;ITD[k]=ORE[k].desc;IMG['it_'+k]=[icon(k),96,96]}
+ const amount=k=>Math.max(0,Math.floor(Number(S.inv[k])||0));
+ const heroLevel=()=>Math.max(1,...S.team.map(i=>Number(S.heroes[i]?.lv)||1));
+ const readyAt=n=>{const x=S.mine71?.ready?.[n.id];return Number.isFinite(x)&&x>0?x:0};
+ const available=n=>!n.pending&&Date.now()>=readyAt(n);
+ const loc=(x,z)=>({x,z});
+ const requested=[
+  ['sak.1',I,-63,-48],['sak.2',I,-48,-63],['sak.3',I,-59,-60],
+  ['sun.1',I,-43,-14],['sun.2',I,-23,-23],['sun.3',C,-30,7],
+  ['pump.1',I,-5,-27],['pump.2',C,8,-29],['pump.3',C,19,-15],
+  ['crys.1',C,28,-3],['crys.2',C,30,9],['crys.3',O,23,24],
+  ['lava.1',O,41,39],['lava.2',O,58,37],
+  ['bloom.1',I,-86,-39,'frontier.bloom'],['bloom.2',I,-76,-34,'frontier.bloom'],
+  ['hive.1',I,-42,-87,'frontier.hive'],['hive.2',C,-48,-77,'frontier.hive'],
+  ['dusk.1',C,11,-87,'frontier.dusk'],['dusk.2',C,5,-76,'frontier.dusk'],
+  ['ice.1',C,56,-87,'frontier.ice'],['ice.2',O,51,-76,'frontier.ice'],
+  ['ash.1',O,87,31,'frontier.ash'],['ash.2',O,75,33,'frontier.ash']
+ ];
+ const oldSpots=world46.spots.slice();
+ const fixedPacks=packs.filter(p=>p.guard||p.boss||p.camp||p.frontier).map(p=>p.home);
+ const trees=PQ.filter(p=>/^t_|^h[0-3]$|^tower$|^wall$|^shrine$|^pillar$|^altar$|^lantern$/.test(p[0]));
+ const valid=(x,z,region)=>{
+  if(Math.abs(x)>EDGE-2||Math.abs(z)>EDGE-2)return false;
+  if(region){if(NomadWorld.frontierAt(x,z)?.id!==region)return false;const f=NomadWorld.data.frontiers.find(f=>f.id===region);if(Math.hypot(x-f.x,z-f.z)<4.7)return false}
+  else if(Math.abs(x)>=BASE_HALF-1||Math.abs(z)>=BASE_HALF-1)return false;
+  if(NomadWorld.inHub(x,z,3)||TOWNS.some(t=>Math.hypot(x-t.x,z-t.z)<12.8)||fixedPacks.some(p=>Math.hypot(x-p.x,z-p.z)<9.5))return false;
+  if(world46.gates.some(g=>Math.hypot(x-g.x,z-g.z)<5)||oldSpots.some(s=>Math.hypot(x-s.x,z-s.z)<4.5)||chests.some(c=>Math.hypot(x-c.x,z-c.z)<4.2)||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<5.5))return false;
+  if(trees.some(p=>Math.hypot(x-p[1],z-p[3])<(/^h|tower|wall/.test(p[0])?2.8:1.7)*(p[5]||1)))return false;
+  const h=gY(x,z);for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(dx*dx+dz*dz<=4&&(LV[cell(x+dx,z+dz)]||Math.abs(gY(x+dx,z+dz)-h)>1))return false;
+  return true;
+ };
+ function choose(x,z,region){
+  const rows=[];for(let a=-7;a<=7;a++)for(let b=-7;b<=7;b++)if(a*a+b*b<=49)rows.push([x+a,z+b,a*a+b*b,hash(x+a+.41,z+b+.71)]);
+  rows.sort((a,b)=>a[2]-b[2]||a[3]-b[3]);
+  const p=rows.find(r=>valid(r[0],r[1],region));return p?{x:p[0],z:p[1]}:null;
+ }
+ // Small closed-volume rock, ore and tool parts with a baked vertex palette.
+ // Geometry is shared by tier; the rest position, yaw and scale are stable.
+ function batch(parts){
+  const ap=[],an=[],ac=[],obj=new T.Object3D();
+  for(const [geo,pos,scale,rotation,col] of parts){
+   const q=geo.index?geo.toNonIndexed():geo.clone();obj.position.set(...pos);obj.scale.set(...scale);obj.rotation.set(...rotation);obj.updateMatrix();q.applyMatrix4(obj.matrix);
+   const a=q.attributes.position,n=q.attributes.normal,c=new T.Color(col).convertSRGBToLinear(),c2=c.clone();if(!n)q.computeVertexNormals();
+   const nn=q.attributes.normal;
+   for(let j=0;j<a.count;j++){ap.push(a.getX(j),a.getY(j),a.getZ(j));an.push(nn.getX(j),nn.getY(j),nn.getZ(j));c2.copy(c).multiplyScalar(.92+.12*Math.max(0,nn.getY(j))+.04*Math.abs(nn.getX(j)));ac.push(c2.r,c2.g,c2.b)}
+   q.dispose();geo.dispose();
+  }
+  const g=new T.BufferGeometry();for(const [k,a] of [['position',ap],['normal',an],['color',ac]])g.setAttribute(k,new T.Float32BufferAttribute(a,3));g.computeBoundingSphere();g.computeBoundingBox();return g;
+ }
+ const poly=()=>new T.DodecahedronGeometry(1,0),shard=()=>new T.OctahedronGeometry(1);
+ const M={};
+ for(const k of oreKeys){
+  const q=ORE[k],base=[
+   [poly(),[0,.35,0],[.64,.47,.57],[.18,.38,.09],q.stone],
+   [poly(),[-.42,.18,.20],[.36,.28,.40],[.16,-.28,-.10],q.edge],
+   [poly(),[.38,.18,.14],[.33,.26,.33],[-.10,.43,.16],q.stone],
+   [poly(),[.18,.23,-.40],[.34,.29,.36],[.28,.20,-.13],q.edge],
+   [poly(),[-.18,.53,-.08],[.35,.32,.39],[.33,.16,-.18],q.stone]
+  ];
+  const ore=[];
+  if(k===I){for(const [x,y,z,s] of [[-.20,.65,.32,-.45],[.14,.61,.29,.45],[.37,.43,.37,.40],[-.31,.32,.38,-.6],[.12,.70,-.11,.25]])ore.push([shard(),[x,y,z],[.16,.13,.083],[.38,s,.24],q.col])}
+  else{const tall=k===C?.43:.31;
+   for(const [x,y,z,s,h] of [[-.18,.74,.08,-.25,1],[.18,.69,.19,.30,.79],[-.30,.48,.31,-.35,.62],[.38,.38,-.02,.40,.59],[.04,.56,-.27,-.16,.67]])ore.push([shard(),[x,y,z],[.14,tall*h,.12],[s,.38,s*.7],q.col]);
+  }
+  const rockMat=new T.MeshLambertMaterial({vertexColors:true}),oreMat=new T.MeshPhongMaterial({vertexColors:true,shininess:42,emissive:new T.Color(q.col).multiplyScalar(.075),emissiveIntensity:.55});
+  M[k]={rock:batch(base),ore:batch(ore),rockMat,oreMat};
+  const p= batch([[poly(),[0,.12,0],[.20,.16,.17],[.22,.33,.1],q.stone],
+   [shard(),[0,.25,.06],[.13,.22,.13],[.2,.5,.14],q.col],[shard(),[.10,.16,.10],[.085,.13,.08],[.3,.2,-.3],q.col]]);
+  const a='i_'+k;VOX[a]={glow:0};GEO[a+'|0']={body:p,h:.6};
+ }
+ for(const [id,k,x,z,region] of requested){
+  const pos=choose(x,z,region);if(!pos)continue;const n={id,k,x:pos.x,z:pos.z,y:gY(pos.x,pos.z),region:region||'legacy',pending:false,jolt:0};
+  const spec=M[k],root=new T.Group(),rock=new T.Mesh(spec.rock,spec.rockMat),ore=new T.Mesh(spec.ore,spec.oreMat);root.name='mine71.'+id;rock.name='matrix-stone';ore.name='ore-veins';rock.castShadow=true;rock.receiveShadow=true;ore.castShadow=true;ore.receiveShadow=true;
+  root.add(rock,ore);root.position.set(n.x,n.y,n.z);root.rotation.y=hash(n.x,n.z)*Math.PI*2;root.scale.setScalar(.91+.14*hash(n.z+4,n.x+4));root.visible=false;scene.add(root);n.root=root;n.ore=ore;
+  const spot={id:'mine71.'+id,x:n.x,z:n.z,r:2.55,text:'⛏ ขุด'+ORE[k].name+'  · Lv '+ORE[k].lvl,go:()=>begin(n)};
+  n.spot=spot;world46.spots.push(spot);nodes.push(n);byId.set(id,n);
+ }
+ const pickGeo=batch([
+  [new T.CylinderGeometry(.025,.030,.80,8),[0,.22,0],[1,1,1],[0,0,0],0x784b2b],
+  [new T.CylinderGeometry(.035,.035,.23,8),[0,-.105,0],[1,1,1],[0,0,0],0x3e3032],
+  [poly(),[0,.64,0],[.075,.065,.055],[0,0,0],0xa7a0ac],
+  [new T.BoxGeometry(.31,.068,.071),[0,.655,0],[1,1,1],[0,0,.04],0x8993a0],
+  [new T.ConeGeometry(.057,.22,5),[-.23,.60,0],[1,1,1],[0,0,1.9],0xc9d4df],
+  [new T.ConeGeometry(.05,.20,5),[.22,.61,0],[1,1,1],[0,0,-1.92],0xc9d4df]
+ ]),pickMat=new T.MeshPhongMaterial({vertexColors:true,shininess:42});
+ let active=null,forgeOpen=false,selected=null;
+ function setSpot(n){n.spot.r=available(n)?2.55:0;if(!active||active.n!==n)n.spot.text='⛏ ขุด'+ORE[n.k].name+'  · Lv '+ORE[n.k].lvl}
+ function stop(reason=''){
+  const a=active;if(!a)return;active=null;
+  a.tool?.parent?.remove(a.tool);for(const [o,vis] of a.hidden)if(o.parent)o.visible=vis;
+  setSpot(a.n);if(reason)toast('rune',reason);
+ }
+ function begin(n){
+  if(active){stop('ยกเลิกการขุดแร่แล้ว');return false}
+  if(!available(n)||dist2(n,L)>2.62||combat||CH||CUT||choosing||PAUSED||dlgOn||reel42?.hero){toast('rune','ต้องอยู่ใกล้สายแร่และไม่อยู่ระหว่างต่อสู้');return false}
+  const m=ORE[n.k];if(heroLevel()<m.lvl){toast(n.k,'ต้องมีฮีโร่ Lv '+m.lvl+' ก่อนขุดแร่ชนิดนี้');return false}
+  const a=heroes.filter(h=>h.alive).sort((a,b)=>dist2(a.pos,n)-dist2(b.pos,n))[0];if(!a)return false;
+  let dx=a.pos.x-n.x,dz=a.pos.z-n.z,d=Math.hypot(dx,dz);if(d<.1){dx=L.x-n.x;dz=L.z-n.z;d=Math.hypot(dx,dz)}if(d<.1){dx=1;dz=0;d=1}
+  const work=loc(n.x+dx/d*1.27,n.z+dz/d*1.27),hidden=[],v=a.vm,socket=v?.J?.wrA;
+  let tool=null;if(socket){
+   const blade=v.grip56?.blade||v.bound39?.find(o=>o.userData.equipment55);
+   v.g.traverse(o=>{if(o.isMesh&&(o.userData.equipment55||o.userData.arm38)&&o.visible){hidden.push([o,true]);o.visible=false}});
+   tool=new T.Mesh(pickGeo,pickMat);tool.name='mine71.pickaxe';tool.scale.setScalar(v.h);tool.castShadow=true;
+   tool.position.copy(blade?.position||new T.Vector3(-.025*v.h,-.017*v.h,.158*v.h));
+   if(blade)tool.quaternion.copy(blade.quaternion);else tool.rotation.set(.56,0,.22);socket.add(tool);
+  }
+  tapT=null;huntT=null;marker.visible=false;active={n,a,v,tool,hidden,work,elapsed:0,approach:0,strikes:0,started:false};
+  n.spot.text='⛏ เดินเข้าหาสายแร่ · แตะยกเลิก';toast(n.k,'เริ่มขุด'+m.name+' · 3 ครั้ง');return true;
+ }
+ function busy(){return !!active}
+ function stepActor(h,dt){
+  const a=active;if(!a||a.a!==h||combat||!h.alive)return false;
+  if(dist2(h.pos,a.work)>.14)stepTo(h,a.work,3.5,dt);faceTo(h,a.n);return true
+ }
+ function pose(u,s){
+  const a=active;if(!a||a.a!==u||!a.started||!u.vm?.J||!u.alive)return;
+  const J=u.vm.J,t=(a.elapsed%0.67)/.67,e=x=>x*x*(3-2*x),lerp=(a,b,t)=>a+(b-a)*t;
+  let pitch,w;
+  if(t<.52){w=e(t/.52);pitch=lerp(-.7,-2.16,w)}
+  else if(t<.70){w=1-e((t-.52)/.18);pitch=lerp(-.24,-2.16,w)}
+  else{w=0;pitch=lerp(-.24,-.7,e(Math.min(1,(t-.70)/.30)))}
+  J.shA.rotation.x=pitch;J.shA.rotation.z=-.13;J.elA.rotation.x=-.46-.48*w;
+  J.wrA.rotation.x=.14+.22*w;J.shB.rotation.x=-.57-.35*w;J.elB.rotation.x=-.64;
+  J.torso.rotation.x=.08+.14*Math.sin(Math.PI*t);J.head.rotation.x=.13;
+ }
+ function tick(dt){
+  for(const n of nodes){
+   const dist=Math.hypot(L.x-n.x,L.z-n.z);
+   n.root.visible=dist<34&&!CUT;const ok=available(n);n.ore.visible=ok&&!n.pending;n.jolt=Math.max(0,n.jolt-dt*5);
+   if(n.jolt>0){n.root.position.x=n.x+Math.sin(n.jolt*17)*.035*n.jolt;n.root.position.z=n.z+Math.cos(n.jolt*14)*.035*n.jolt}else{n.root.position.x=n.x;n.root.position.z=n.z}
+   if(!active||active.n!==n)setSpot(n);
+  }
+  const a=active;if(!a)return;
+  const moving=!!(keys.w||keys.a||keys.s||keys.d||keys.arrowleft||keys.arrowright||keys.arrowup||keys.arrowdown||(JOY.on&&Math.hypot(JOY.x,JOY.y)>.12)||tapT);
+  if(combat||CH||CUT||PAUSED||dlgOn||reel42?.hero||!a.a.alive||a.v!==a.a.vm||dist2(L,a.n)>2.9||moving||document.querySelector('#mapM')?.classList.contains('on')){stop('หยุดขุดแร่ · ไม่เสียแร่หรือทอง');return}
+  a.approach+=dt;if(!a.started){if(dist2(a.a.pos,a.work)>.20){if(a.approach>2.8)stop('เข้าใกล้สายแร่แล้วลองใหม่');return}a.started=true}
+  a.elapsed+=dt;
+  const strikes=[.46,1.13,1.80],n=a.n,m=ORE[n.k];
+  while(a.strikes<3&&a.elapsed>=strikes[a.strikes]){
+   a.strikes++;n.jolt=1;snd('hit_stone',{x:n.x,y:n.y,z:n.z},{vol:.65,gap:.1});burst(new T.Vector3(n.x,n.y-.42,n.z),m.col,8+2*a.strikes);
+  }
+  n.spot.text='⛏ ขุด'+m.name+' '+a.strikes+'/3 · แตะยกเลิก';
+  if(a.strikes===3&&a.elapsed>=2.01){
+   n.pending=true;n.ore.visible=false;n.spot.r=0;
+   // Actual native loot object and pickup physics, not just a balance animation.
+   drop(n.k,new T.Vector3(n.x,n.y+.10,n.z),m.n);drops[drops.length-1].mine71Id=n.id;
+   burst(new T.Vector3(n.x,n.y-.35,n.z),m.col,14);stop();n.spot.r=0;
+   toast(n.k,'สายแร่แตกแล้ว · กำลังเก็บผลผลิต');
+  }
+ }
+ // Commit depletion and inventory together through the real native pickup path.
+ const nativeCollect=collect;
+ collect=function(k,n,source){
+  if(!ORE[k])return nativeCollect(k,n);
+  const p=byId.get(source);if(!p||!p.pending||p.k!==k||n!==ORE[k].n)return;
+  p.pending=false;S.mine71=S.mine71&&typeof S.mine71==='object'&&!Array.isArray(S.mine71)?S.mine71:{v:1};
+  if(!S.mine71.ready||typeof S.mine71.ready!=='object'||Array.isArray(S.mine71.ready))S.mine71.ready={};
+  S.mine71.v=1;S.mine71.ready[p.id]=Date.now()+ORE[k].cd;
+  nativeCollect(k,n);setSpot(p);save();
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop()});
+ // Mining activities appear as native map markers plus a nearest eligible
+ // waypoint, without adding 24 individual buttons to a crowded map menu.
+ const draw=world46.drawMap;
+ world46.drawMap=(ctx,P,k,big)=>{
+  draw(ctx,P,k,big);
+  for(const n of nodes){if(!big&&dist2(n,L)>22)continue;const [x,z]=P(n.x,n.z),s=big?2.9:1.5,m=ORE[n.k];
+   ctx.beginPath();ctx.moveTo(x,z-s);ctx.lineTo(x+s,z);ctx.lineTo(x,z+s);ctx.lineTo(x-s,z);ctx.closePath();
+   ctx.fillStyle=available(n)?'#'+m.col.toString(16).padStart(6,'0'):'#45404b';ctx.fill();ctx.strokeStyle='#151018';ctx.lineWidth=big?.9:.5;ctx.stroke();
+  }
+ };
+ const nearBtn=document.createElement('button');nearBtn.type='button';nearBtn.textContent='⛏ แหล่งแร่ใกล้สุด';nearBtn.id='mineNearest71';
+ const strip=document.getElementById('way46');strip?.insertBefore(nearBtn,strip.lastElementChild);
+ nearBtn.onclick=()=>{const n=nodes.filter(n=>available(n)&&heroLevel()>=ORE[n.k].lvl).sort((a,b)=>dist2(a,L)-dist2(b,L))[0];if(!n){toast('rune','ยังไม่มีแหล่งแร่ที่ขุดได้');return}world46.setWaypoint({x:n.x,z:n.z,t:'แหล่ง'+ORE[n.k].name,s:'แหล่งแร่ที่ปักไว้'});closeMap();toast(n.k,'ปักหมุดแหล่ง'+ORE[n.k].name)};
+ const leg=document.createElement('span');leg.innerHTML='<i style="background:#65d8ed"></i>สายแร่ ⛏';document.getElementById('mapL')?.append(leg);
+ function items(){return oreKeys.map(k=>({k,cat:'วัสดุ',n:amount(k),img:IMG['it_'+k][0],name:ITN[k],desc:ITD[k]}))}
+ const tier=l=>l<5?I:l<10?C:O;
+ function recipe(i,kind){
+  const h=S.heroes[i];if(!h?.owned)return null;
+  const equipped=kind==='equipped';if(kind!=='base'&&!equipped)return null;
+  if(equipped&&(!h.ew||EQ[h.ew]?.t!=='w'))return null;
+  const level=equipped?(h.ewl||0):h.gear;
+  if(!Number.isInteger(level)||level<0||(equipped&&level>=15))return null;
+  const c=equipped?enhCost(level):{g:gearCost(level),p:1};
+  if(!Number.isFinite(c.g)||c.g<0)return null;
+  const k=tier(level),n=equipped?Math.max(2,c.gem*3):Math.max(2,matCost(level)+1);
+  return {k,n,g:c.g,p:c.p,level,kind,i,key:equipped?h.ew:null}
+ }
+ const possible=r=>!!r&&Number.isFinite(S.gold)&&S.gold>=r.g&&amount(r.k)>=r.n;
+ function forge(i,kind){
+  const r=recipe(i,kind);if(!possible(r)){toast('rune','แร่หรือทองไม่พอ หรืออาวุธถึงระดับสูงสุด');return false}
+  const h=S.heroes[i];S.gold-=r.g;S.inv[r.k]=amount(r.k)-r.n;
+  const success=r.p>=1||Math.random()<r.p;
+  if(success){if(r.kind==='base')h.gear=r.level+1;else h.ewl=r.level+1;
+   const u=heroes.find(u=>u.i===i);if(u){refresh(u);sparks(u,ORE[r.k].col,15);num(u,'ตีแร่ +'+(r.level+1),'s')}
+   snd('craft',null,{pri:3});toast(r.k,'ตีอาวุธด้วยแร่สำเร็จ +'+(r.level+1));
+  }else toast('rune','ตีบวกไม่สำเร็จ · ระดับอาวุธเดิม');
+  dailyInc('up');invUI();cards();save();return success
+ }
+ function smith(B){
+  let own=HEROES.map((_,i)=>i).filter(i=>S.heroes[i].owned);if(!own.length)return;if(!own.includes(selected))selected=S.team.find(i=>own.includes(i))??own[0];
+  const box=document.createElement('details');box.className='mineForge71';box.id='mineForge71';box.open=forgeOpen;
+  const res=oreKeys.map(k=>'<span><img src="'+IMG['it_'+k][0]+'" alt="">'+ITN[k]+' '+amount(k)+'</span>').join('');
+  box.innerHTML='<summary>⛏ โรงตีเหล็ก · ตีอาวุธด้วยแร่</summary><p class="mineOre71">'+res+'</p><p>ขุดสายแร่ในแผนที่ · ทางเลือกแทนวัสดุเดิม ส่วนราคาทองและพลังที่เพิ่มเท่าเดิม</p><label>ฮีโร่ <select data-minehero71="">'+own.map(i=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+NM[HEROES[i].id]+'</option>').join('')+'</select></label>';
+  for(const [kind,name] of [['base','อาวุธพื้นฐาน'],['equipped','อาวุธเสริมที่สวมอยู่']]){
+   const r=recipe(selected,kind),row=document.createElement('div');row.className='mineRow71';
+   if(r)row.innerHTML='<b>'+name+' +'+r.level+' → +'+(r.level+1)+'</b><small>'+ITN[r.k]+' ×'+r.n+' · '+fmt(r.g)+' ทอง · โอกาสสำเร็จ '+Math.round(100*r.p)+'%</small><button class="up" data-mineforge71="'+kind+'" '+(possible(r)?'':'disabled')+'>ตีด้วยแร่</button>';
+   else row.innerHTML='<b>'+name+'</b><small>ยังไม่ได้ใส่อาวุธเสริมหรือถึงระดับสูงสุดแล้ว</small>';
+   box.append(row);
+  }
+  box.addEventListener('toggle',()=>{if(box.isConnected)forgeOpen=box.open});
+  box.addEventListener('change',e=>{if(e.target.hasAttribute('data-minehero71')){selected=+e.target.value;forgeOpen=true;render()}});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-mineforge71]');if(!b)return;e.stopPropagation();forge(selected,b.dataset.mineforge71);forgeOpen=true;render()});
+  B.prepend(box);
+ }
+ const oldBag=renderBag;renderBag=function(B){oldBag(B);smith(B)};
+ document.head.insertAdjacentHTML('beforeend',`<style>.mineForge71{border:1px solid #886647;background:#211b28;color:#ffedce;border-radius:10px;padding:9px;margin:0 0 9px;font-size:13px}.mineForge71 summary{font:bold 15px system-ui;cursor:pointer;color:#ffd99a}.mineForge71 p{margin:5px 0;line-height:1.4}.mineOre71{display:flex;gap:5px;flex-wrap:wrap}.mineOre71 span{background:#302938;border-radius:5px;padding:4px 6px;display:inline-flex;align-items:center;gap:4px;font-size:12px}.mineOre71 img{width:22px;height:22px}.mineForge71 label{display:flex;align-items:center;gap:7px;margin:5px 0}.mineForge71 select{flex:1;min-width:0;min-height:38px;background:#30283e;color:#ffedce;border-radius:6px}.mineRow71{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 7px;align-items:center;padding:7px;border-top:1px solid #4d3d41}.mineRow71 b,.mineRow71 small{grid-column:1}.mineRow71 small{color:#cabbaf;display:block}.mineRow71 button{grid-row:1/3;grid-column:2;min-height:44px;min-width:82px;border-radius:8px}</style>`);
+ window.NomadMiningR71={busy,stepActor,pose,tick,items,recipe,forge,nodes,byId,ore:ORE,start:begin,cancel:stop,can:possible,available,readyAt};
+ return window.NomadMiningR71;
+})();
+
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -11954,6 +12291,7 @@ html.dl-ui49 body #setB button{min-height:44px!important;min-width:44px!importan
  #dlUI49menu .dl-scroll{padding:8px 14px 14px}
  #dlUI49menu h3{margin-top:8px}
 }
+@media(min-width:700px) and (max-width:999px){html.dl-ui49 body #sheet.on{transform:none!important}}
 @media(min-width:1000px){html.dl-ui49 body #sheet.on{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(900px,calc(100vw - 32px))!important}}
 @media(max-width:350px){#dlUI49menu .dl-grid{gap:5px}#dlUI49menu .dl-scroll{padding:10px}#dlUI49menu button{font-size:12px;padding:8px}}
 /* Avoid corner overlaps at short heights and ensure hidden tabpanels stay hidden. */
