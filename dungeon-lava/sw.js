@@ -1,8 +1,8 @@
-const C='lava-v56-r75-test';
+const C='lava-v56-r76-test';
 const HOME='./index.html';
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./',HOME,'nomad-final-polish.css','login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','game39.html?v=582','lava39.css','visual-quality-v30.js','visual-quality-v54.js','audio-v46.js','audio-v51.js','audio-v52.js','audio-v54.js','audio/s_ur51.mp3?v=51','audio/manifest-v51.json?v=51','audio/s_hunter52.mp3?v=52','audio/manifest-v52.json?v=52','world-v46.js','audio/manifest.json','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'].map(url=>c.add(url)))));
+  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./',HOME,'nomad-final-polish.css','login39.jpg','soul39.jpg','lands39.jpg','hall39.webp','game39.html','game39.html?v=583','lava39.css','visual-quality-v30.js','visual-quality-v54.js','audio-v46.js','audio-v51.js','audio-v52.js','audio-v54.js','audio/s_ur51.mp3?v=51','audio/manifest-v51.json?v=51','audio/s_hunter52.mp3?v=52','audio/manifest-v52.json?v=52','world-v46.js','audio/manifest.json','icon.png','manifest.json','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'].map(url=>c.add(url)))));
 });
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
