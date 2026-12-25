@@ -34,12 +34,17 @@ checks={
 sw=(root/"sw.js").read_text(encoding="utf-8")
 audio=json.loads((root/"audio/manifest.json").read_text(encoding="utf-8"))
 files=[f"m_{k}.mp3" for k in audio["music"]]+[f"a_{k}.mp3" for k in audio["ambience"]]+[f"s_{k}.mp3" for k in audio["sfx"]]
-version=re.search(r"Dungeon Lava · (V\d+(?: R\d+(?:\.\d+)?)?)(?: TEST)?</small>",index)
+version=re.search(r"Dungeon Lava · (V\d+(?: R\d+(?:\.\d+)?)?(?: P\d+)?)(?: TEST)?</small>",index)
 frame=re.search(r"frame\.src='\./game39\.html\?v=(\d+)'",index)
 cache=re.search(r"const C='(lava-[^']+)'",sw)
 cache_key=("lava-"+version.group(1).lower().replace(" ","-").replace(".","")) if version else ""
+def module_cached(module):
+    """Verify the on-disk module and exact versioned load URL are precached."""
+    source=re.search(r'src="(' + re.escape(module) + r'(?:\?v=\d+)?)"',game)
+    return bool((root/module).is_file() and source and ("'"+source.group(1)+"'") in sw)
+
 checks.update({
- "Current visual, audio and world modules present, loaded and cached offline": all((root/f).is_file() and f'src="{f}"' in game and f in sw for f in ["visual-quality-v30.js","visual-quality-v54.js","audio-v54.js","world-v46.js"]) and all((root/f).is_file() and f in sw for f in ["audio-v46.js","audio-v51.js","audio-v52.js"]),
+ "Current visual, audio and world modules present, loaded and cached offline": all(module_cached(f) for f in ["visual-quality-v30.js","visual-quality-v54.js","audio-v54.js","world-v46.js"]) and all((root/f).is_file() and f in sw for f in ["audio-v46.js","audio-v51.js","audio-v52.js"]),
  "Every audio file in the manifest exists": all((root/"audio"/f).is_file() for f in files),
  "Launcher, game title and service worker versions agree": bool(version and frame and cache and re.search(r"<title>Dungeon Lava "+re.escape(version.group(1))+r"(?: TEST)? ·",game) and cache.group(1) in (cache_key,cache_key+"-test") and ("game39.html?v="+frame.group(1)) in sw),
  "V49 outfits, UR banner and fixed 500 gold": all(x in game for x in ["DUNGEON_LAVA_V49_ART","DUNGEON_LAVA_V49_UR","const UR_GOLD49=500"]),

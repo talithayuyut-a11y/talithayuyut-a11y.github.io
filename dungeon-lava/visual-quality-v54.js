@@ -87,10 +87,11 @@
   function attach(renderer, onResize, mainScene, mainCamera) {
     if (!renderer || typeof renderer.setPixelRatio !== 'function') return () => {};
     const mobile = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
-    const cap = mobile ? 1 : 1.25;
-    const floor = mobile ? 0.8 : 1;
-    const native = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
-    let dpr = Math.min(native, cap), frames = 0, last = 0, active = true, raf = 0;
+    const native = typeof devicePixelRatio === 'number' && Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
+    // Start conservatively; allow sharper rendering only as measured headroom permits.
+    const cap = Math.min(native, mobile ? 1.5 : 1.75);
+    const floor = Math.min(cap, mobile ? 0.8 : 1);
+    let dpr = Math.min(cap, mobile ? 1.05 : 1.25), frames = 0, last = 0, active = true, raf = 0;
     renderer.setPixelRatio(dpr);
 
     // Shadows stay on everywhere. Phones get a cheaper map instead of none.
@@ -109,7 +110,7 @@
     // Even pacing: draw every n-th display refresh. The former 32-40 fps timer landed
     // between refreshes of a 60 Hz screen and alternated short and long frames.
     let refresh = 1000 / 60, beats = [], beat = 0, drawnAt = -1e9;
-    let every = mobile ? 2 : 1, retryAt = 0, wait = 45000, calm = 0, work = 0, draws = 0;
+    let every = mobile ? 2 : 1, retryAt = 0, wait = 45000, calm = 0, work = 0, draws = 0, slowWindows = 0;
     const slow = () => Math.max(1, Math.round((mobile ? 33.3 : 16.7) / refresh));
     const fast = () => Math.max(1, Math.round(16.7 / refresh));
 
@@ -245,7 +246,11 @@
       const elapsed = time - last;
       if (last && elapsed >= 4500) {
         const fps = frames * 1000 / elapsed;
-        const next = clamp(dpr + (fps < 28 ? -0.15 : fps > 52 ? 0.1 : 0), floor, Math.min(native, cap));
+        const drawCost = work / Math.max(1, draws);
+        const targetFPS = Math.min(60, 1000 / refresh);
+        // Let the existing 3-second FX quality watchdog reduce particles first.
+        slowWindows = fps < 28 ? slowWindows + 1 : 0;
+        const next = clamp(dpr + (slowWindows >= 2 ? -0.15 : (draws > 0 && fps > targetFPS * 0.9 && drawCost < (mobile ? 7 : 10)) ? 0.1 : 0), floor, cap);
         if (Math.abs(next - dpr) > 0.04) {
           dpr = next; renderer.setPixelRatio(dpr);
           if (typeof onResize === 'function') onResize();
