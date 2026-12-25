@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R7.7 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R7.7 P1 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -797,7 +797,7 @@ header p{margin:0;color:var(--dim);font-size:14px}
 
 </script>
 <script src="visual-quality-v30.js"></script>
-<script src="visual-quality-v54.js"></script>
+<script src="visual-quality-v54.js?v=585"></script>
 <script src="audio-v54.js"></script>
 <script src="world-v46.js"></script>
 <script>
@@ -9491,7 +9491,7 @@ const VFX=(()=>{const QK=()=>[.35,.7,1][S.gfx.q|0];
  function emit(x,y,z,vx,vy,vz,col,life,kind,ang,rad){const i=pi;pi=(pi+1)%PN;pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz;const c=hc(col);pc[i*3]=c[0];pc[i*3+1]=c[1];pc[i*3+2]=c[2];pl[i]=life;pm[i]=life;pk[i]=kind||0;pa[i*2]=ang||0;pa[i*2+1]=rad||0;}
  const cols=c=>Array.isArray(c)?c:[c],pick=c=>{const a=cols(c);return a[(Math.random()*a.length)|0];};
  // kinds: 0 ballistic, 1 rising float, 2 falling (snow/petal), 3 spiral-in (charge), 4 vortex around centre
- const api={};
+ const api={},pendingRain=new Set();let fxWasOn=!!S.gfx.fx;
  api.burst=(p,c,n,sp=4,life=.8,up=2)=>{n=Math.round(n*QK());for(let i=0;i<n;i++){const a=Math.random()*6.283,s=sp*(.4+Math.random()*.8),e=Math.random()*1.2;emit(p.x,p.y+.4,p.z,Math.cos(a)*s*Math.cos(e),up+Math.sin(e)*s,Math.sin(a)*s*Math.cos(e),pick(c),life*(.6+Math.random()*.6),0);}};
  api.rise=(p,c,n,r=1.5,life=1.6)=>{n=Math.round(n*QK());for(let i=0;i<n;i++){const a=Math.random()*6.283,rr=Math.random()*r;emit(p.x+Math.cos(a)*rr,p.y+Math.random()*.4,p.z+Math.sin(a)*rr,(Math.random()-.5)*.3,1.2+Math.random()*1.5,(Math.random()-.5)*.3,pick(c),life*(.6+Math.random()*.7),1);}};
  api.fall=(p,c,n,r=4,life=1.8)=>{n=Math.round(n*QK());for(let i=0;i<n;i++){const a=Math.random()*6.283,rr=Math.random()*r;emit(p.x+Math.cos(a)*rr,p.y+3+Math.random()*3,p.z+Math.sin(a)*rr,(Math.random()-.5)*.6,-1.5-Math.random(),(Math.random()-.5)*.6,pick(c),life,2);}};
@@ -9514,13 +9514,15 @@ const VFX=(()=>{const QK=()=>[.35,.7,1][S.gfx.q|0];
  api.beam=(a,bp,c,r=.35,d=.6)=>{const b=take(PILS);b.d=d;b.h=0;b.r=r;b.m.material.color.setHex(c).convertSRGBToLinear();const mid=a.clone().add(bp).multiplyScalar(.5),len=a.distanceTo(bp);b.m.position.copy(mid);b.m.scale.set(r,len,r);b.m.lookAt(bp);b.m.rotateX(Math.PI/2);b.beam=1;};
  api.rune=(p,c,r=3,d=1.2)=>{const b=take(RUNES);b.d=d;b.r=r;b.m.material.color.setHex(c).convertSRGBToLinear();b.m.position.set(p.x,p.y+.08,p.z);b.m.scale.setScalar(r/2);};
  api.shard=(from,to,c,d=.5)=>{const b=take(SHARDS);b.c56=c;b.d=d;b.f=from.clone();b.to=to.clone();b.m.material.color.setHex(c).convertSRGBToLinear();b.m.position.copy(from);b.m.lookAt(to);};
- api.rain=(p,c,n,r=3.5,d=.55)=>{n=Math.max(3,Math.round(n*QK()));for(let i=0;i<n;i++){const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*r,to=new THREE.Vector3(p.x+Math.cos(a)*rr,p.y,p.z+Math.sin(a)*rr),from=to.clone().add(new THREE.Vector3(-1.5+Math.random(),7+Math.random()*2,-1.5+Math.random()));setTimeout(()=>api.shard(from,to,c,d),Math.random()*350);}};
+ api.rain=(p,c,n,r=3.5,d=.55)=>{n=Math.max(3,Math.round(n*QK()));for(let i=0;i<n;i++){const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*r,to=new THREE.Vector3(p.x+Math.cos(a)*rr,p.y,p.z+Math.sin(a)*rr),from=to.clone().add(new THREE.Vector3(-1.5+Math.random(),7+Math.random()*2,-1.5+Math.random()));const timer=setTimeout(()=>{pendingRain.delete(timer);api.shard(from,to,c,d)},Math.random()*350);pendingRain.add(timer);}};
  api.bolt=(a,bp,c,d=.3)=>{const b=take(BOLTS);b.d=d;b.m.material.color.setHex(c).convertSRGBToLinear();const P=b.m.geometry.attributes.position.array;for(let i=0;i<12;i++){const k=i/11;P[i*3]=a.x+(bp.x-a.x)*k+(i&&i<11?(Math.random()-.5)*.8:0);P[i*3+1]=a.y+(bp.y-a.y)*k+(i&&i<11?(Math.random()-.5)*.8:0);P[i*3+2]=a.z+(bp.z-a.z)*k+(i&&i<11?(Math.random()-.5)*.8:0);}b.m.geometry.attributes.position.needsUpdate=true;};
  api.crack=(p,c,n=7,len=4,d=1.6)=>{for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.4,e=p.clone().add(new THREE.Vector3(Math.cos(a)*len*(.6+Math.random()*.5),0,Math.sin(a)*len*(.6+Math.random()*.5)));api.bolt(p.clone().setY(p.y+.1),e.setY(p.y+.1),c,d);}};
  api.flash=(c)=>{if(S.gfx.cam&&!reduced42.matches)flash(c);};
  api.shake=(v)=>{if(S.gfx.cam&&!reduced42.matches)shake=Math.max(shake,v);};
  let fpsT=0,fpsN=0,slow=0;
+ api.clear=()=>{for(const timer of pendingRain)clearTimeout(timer);pendingRain.clear();pl.fill(0);for(let i=0;i<PN;i++)pp[i*3+1]=-999;pg.attributes.position.needsUpdate=true;PTS.visible=false;for(const pool of [RINGS,PILS,RUNES,SHARDS,BOLTS])for(const b of pool){b.on=false;b.m.visible=false;b.beam=0}fpsT=0;fpsN=0;};
  api.tick=(dt,rdt)=>{// particles
+  if(!S.gfx.fx){if(fxWasOn||PTS.visible||pendingRain.size)api.clear();fxWasOn=false;return;}fxWasOn=true;
   for(let i=0;i<PN;i++){if(pl[i]<=0){if(pp[i*3+1]>-900)pp[i*3+1]=-999;continue;}pl[i]-=dt;const k=pk[i];
    if(k===0){pv[i*3+1]-=9*dt;}else if(k===1){pv[i*3]*=.98;pv[i*3+2]*=.98;}else if(k===3){const t=1-pl[i]/pm[i],r=pa[i*2+1]*(1-t);pa[i*2]+=dt*5;pp[i*3]+=0;const cx=pp[i*3]-Math.cos(pa[i*2]-dt*5)*pa[i*2+1]*(1-t+dt/pm[i]),cz=pp[i*3+2]-Math.sin(pa[i*2]-dt*5)*pa[i*2+1]*(1-t+dt/pm[i]);pp[i*3]=cx+Math.cos(pa[i*2])*r;pp[i*3+2]=cz+Math.sin(pa[i*2])*r;pp[i*3+1]+=dt*.6;continue;}
    else if(k===4){pa[i*2]+=dt*(4+3/Math.max(.3,pa[i*2+1]));pa[i*2+1]*=.992;pp[i*3]=pv[i*3]+Math.cos(pa[i*2])*pa[i*2+1];pp[i*3+2]=pv[i*3+2]+Math.sin(pa[i*2])*pa[i*2+1];pp[i*3+1]+=dt*.8;continue;}
@@ -9533,7 +9535,7 @@ const VFX=(()=>{const QK=()=>[.35,.7,1][S.gfx.q|0];
   for(const b of BOLTS)if(b.on){b.t+=dt;const k=b.t/b.d;if(k>=1){b.on=false;b.m.visible=false;continue;}b.m.material.opacity=1-k;}
   // auto quality: if the frame rate stays low, step down
   fpsT+=rdt;fpsN++;if(fpsT>3){const fps=fpsN/fpsT;if(fps<26&&S.gfx.q>0){S.gfx.q--;toast('gem','ลดคุณภาพเอฟเฟกต์อัตโนมัติ ('+['ต่ำ','กลาง','สูง'][S.gfx.q]+')');}fpsT=0;fpsN=0;}};
- for(const k in api){const f=api[k];if(k==='tick')continue;api[k]=(...a)=>{try{return f(...a);}catch(e){if(!api._w){api._w=1;console.warn('VFX',k,e);}}};}
+ for(const k in api){const f=api[k];if(k==='tick'||k==='clear')continue;api[k]=(...a)=>{if(!S.gfx.fx)return;try{return f(...a);}catch(e){if(!api._w){api._w=1;console.warn('VFX',k,e);}}};}
  return api;})();
 // ---- ultimate definitions: name, pattern, element colours, damage multiplier, radius, cooldown ----
 const EC={fire:[0xff5a1a,0xffb02a,0xffe066],water:[0x2a9aff,0x8ad8ff,0xffffff],ice:[0x9ae6ff,0xe8faff,0x4ab0ff],wind:[0x7aff8a,0xd8ffd0,0x3ac06a],light:[0xfff2a0,0xffd34d,0xffffff],
