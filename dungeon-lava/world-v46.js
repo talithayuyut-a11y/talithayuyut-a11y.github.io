@@ -160,8 +160,8 @@ function install(G){
   for(const s of [-1,1]){for(let i=0;i<4;i++)p(s*1.7,.5+i*.95,0,.95-i*.08,1,.95-i*.08,i%2?0x3c3444:0x5b4f66);p(s*1.7,4.2,0,.4,.6,.4,0xff3a18,1);for(let i=0;i<4;i++)p(s*(2.6+i*.8),.55+(i%2)*.15,-.2,.22,1.1+(i%2)*.3,.22,0x3c3444)}
   p(0,3.5,0,4.3,.55,.8,0x3c3444);p(0,4.05,0,1.1,.7,.5,0xd9d0c4);for(const s of [-1,1])p(s*.25,4.1,.27,.22,.2,.04,0xff3a18,1);for(let i=0;i<5;i++)p(-1+i*.5,3.05-(i%2)*.14,0,.16,.45,.16,0xd9d0c4);
   for(let i=0;i<4;i++)p(0,.05,1.2+i*.8,2.6,.05,.18,0xff3a18,1);b.done();
-  const s=label(d.icon,d.name,'⚠ แนะนำ Lv '+pack.lvl,0xff6a4a,x,y+5.6,z,3.9),gate={d,x,z,a,pack,s,lv:pack.lvl};
-  spots.push({id:d.id,x,z,r:2.6,text:'⚔ เข้า'+d.name,go:()=>enter(gate)});return gate;
+  const s=label(d.icon,'🌀 '+d.name,'วาร์ปส่วนตัว · Lv '+(pack.lvl+1),0xff6a4a,x,y+5.6,z,3.9),gate={d,x,z,a,pack,s,lv:pack.lvl};
+  spots.push({id:d.id,x,z,r:2.6,text:'🌀 วาร์ป '+d.name,go:()=>enter(gate)});return gate;
  });
  // -------- R7 expedition road markers (not dungeons, no gate lock changes) --------
  for(const f of data.frontiers){
@@ -211,7 +211,8 @@ function install(G){
  panel.addEventListener('click',e=>{if(e.target===panel)close()});for(const t of ['pointerdown','pointerup'])panel.addEventListener(t,e=>e.stopPropagation());
  function travel(x,z,name){if(G.fighting()){G.banner('เดินทางระหว่างสู้ไม่ได้',1);return false}close();G.warp(x,z);G.banner('มาถึง '+name);G.save();return true}
  for(const q of data.portals.slice(0,5)){const e=ends.find(v=>v.id===q.to),[x,z]=polar(q.deg,9);label(e.icon,e.name,null,e.color||0xff3a18,x,5.6,z,2.1);spots.push({id:q.id,x,z,r:1.45,text:'🌀 ไป'+e.name,go(){if(S.q.ch<q.chapter){G.toast('rune','ปลดล็อกเมื่อผ่านบทที่ '+q.chapter);G.snd('error');return}if(e.town!=null)travel(TOWNS[e.town].x,TOWNS[e.town].z+3,e.name);else{const g=gates[4],p=G.solid({x:Math.round(g.x+Math.cos(g.a)*3),z:Math.round(g.z+Math.sin(g.a)*3)});travel(p.x,p.z,'หน้าปราสาทมัลกราธ')}}})}
- function enter(g){open(b=>{const lv=Math.round(G.level()),low=lv<g.pack.lvl-2;b.append(el('h3',null,g.d.icon+' '+g.d.name),el('p',null,'บอส: '+G.foeName(g.d.boss)),el('p',null,'แนะนำ Lv '+g.pack.lvl+' · ทีมของคุณ Lv '+lv));if(low)b.append(el('p',null,'⚠ เลเวลยังต่ำกว่าที่แนะนำ อาจแพ้ได้'));b.append(el('p',null,'ออกได้โดยเดินพ้นวง หรือกด “กลับเมือง” เมื่อไม่ได้สู้อยู่'));const go=el('button','go','เข้าดันเจียน');go.onclick=()=>{const x=g.d.x+Math.cos(g.a)*6,z=g.d.z+Math.sin(g.a)*6;if(travel(x,z,g.d.name))G.snd('gate')};b.append(go)})}
+ function enter(g){open(b=>{const d=G.dungeonInfo(g);if(!d)return b.append(el('p',null,'ไม่พบดันเจียน'));const lv=Math.round(G.level()),low=lv<d.lvl-2,locked=S.q.ch<d.chapter;b.append(el('h3',null,g.d.icon+' '+g.d.name),el('p',null,'🌀 วาร์ปเข้าสู่ดันเจียนส่วนตัว (แยกจากแมพโลก)'),el('p',null,'บอสเฉพาะดันเจียน: '+d.boss),el('p',null,'แนะนำ Lv '+d.lvl+' · ทีมของคุณ Lv '+lv),el('p',null,'ด่าน 1 กำจัดผู้พิทักษ์ · ด่าน 2 ล้มบอส · เวลา 4 นาที'),el('p',null,'ชนะได้รับทอง วัสดุ และคริสตัล กลับเมืองอัตโนมัติ · ฟื้นตัว 5 นาที'),el('p',null,'ปิดเกมหรือแพ้จะกลับเมือง · ห้องปาร์ตี้และเมืองกลางแยกจากดันเจียน'));if(low)b.append(el('p',null,'⚠ เลเวลยังต่ำ อาจแพ้ได้'));if(locked)b.append(el('p',null,'🔒 ปลดล็อกเมื่อถึงบทที่ '+(d.chapter+1)));if(d.cooldown)b.append(el('p',null,'⏳ รอฟื้นตัว '+d.cooldown+' วินาที'));const go=el('button','go','🌀 วาร์ปเข้าสู่ดันเจียน');go.dataset.dungeon71Enter='';go.disabled=locked||d.cooldown>0;go.onclick=()=>{close();G.startDungeon(g)};b.append(go)})}
+ function exitDungeonConfirm(){if(!G.dungeonState())return;open(b=>{b.append(el('h3',null,'ออกจากดันเจียนส่วนตัว?'),el('p',null,'กลับเมืองทันที ละทิ้งรอบนี้และไม่ได้รับรางวัล'));const yes=el('button','go','ยืนยันออก · กลับเมือง');yes.dataset.dungeon71Exit='';yes.onclick=()=>{close();G.exitDungeon()};b.append(yes)})}
  const st=()=>{let c=S.city46;if(!c||typeof c!=='object')c=S.city46={v:1};if(!Number.isInteger(c.q)||c.q<0)c.q=0;if(!Number.isFinite(c.n))c.n=0;if(!Array.isArray(c.seen))c.seen=[];return c};
  const cur=()=>data.quests[st().q]||null,ready=q=>q.deliver?Object.entries(q.deliver).every(([k,n])=>(S.inv[k]||0)>=n):st().n>=q.need;
  function event(type,id){const c=st(),q=cur();if(!q||!q.on||ready(q))return;const [t,who]=q.on.split(':');if(t!==type||(who&&who!==id))return;if(q.unique){if(c.seen.includes(id))return;c.seen.push(id)}c.n++;G.toast('rune',q.name+' '+Math.min(c.n,q.need)+'/'+q.need);if(ready(q)){G.snd('quest');G.toast('gem','เควสต์มหานครสำเร็จ · รับรางวัลที่กระดานกิลด์')}G.save()}
@@ -225,18 +226,18 @@ function install(G){
  // -------- per-frame-cheap tick, five times a second --------
  let active=null,inside=null,last='';
  function tick(){
-  const L=G.L;for(const g of groups)g.root.visible=Math.hypot(g.x-L.x,g.z-L.z)<44||G.cine();for(const s of labels)s.visible=!G.cine()&&Math.hypot(s.position.x-L.x,s.position.z-L.z)<19;
-  for(const g of gates)if(g.pack.lvl!==g.lv){g.lv=g.pack.lvl;scene.remove(g.s);labels.splice(labels.indexOf(g.s),1);g.s.material.map.dispose();g.s.material.dispose();g.s=label(g.d.icon,g.d.name,'⚠ แนะนำ Lv '+g.lv,0xff6a4a,g.x,gY(g.x,g.z)+5.6,g.z,3.9)}
+  const L=G.L;if(G.dungeonState()){for(const g of groups)g.root.visible=false;for(const s of labels)s.visible=false;active=G.cine()||!panel.hidden?null:{id:'dungeon.exit71',text:'↩ ออกดันเจียน',go:exitDungeonConfirm};btn.hidden=!active;if(active&&btn.textContent!==active.text)btn.textContent=active.text;return}for(const g of groups)g.root.visible=Math.hypot(g.x-L.x,g.z-L.z)<44||G.cine();for(const s of labels)s.visible=!G.cine()&&Math.hypot(s.position.x-L.x,s.position.z-L.z)<19;
+  for(const g of gates)if(g.pack.lvl!==g.lv){g.lv=g.pack.lvl;scene.remove(g.s);labels.splice(labels.indexOf(g.s),1);g.s.material.map.dispose();g.s.material.dispose();g.s=label(g.d.icon,'🌀 '+g.d.name,'วาร์ปส่วนตัว · Lv '+(g.lv+1),0xff6a4a,g.x,gY(g.x,g.z)+5.6,g.z,3.9)}
   if(way&&Math.hypot(way.x-L.x,way.z-L.z)<8){G.toast('rune','ถึง '+way.t+' แล้ว');way=null}
   let best=null,bd=9;for(const s of spots){const d=Math.hypot(s.x-L.x,s.z-L.z);if(d<s.r&&d<bd){bd=d;best=s}}
   for(const g of gates)if(Math.hypot(g.x-L.x,g.z-L.z)<4.5)event('gate',g.d.id);
-  const now=gates.find(g=>Math.hypot(g.d.x-L.x,g.d.z-L.z)<8)||null;if(now!==inside){if(now)G.banner('⚠ เขตดันเจียน: '+now.d.name+' · แนะนำ Lv '+now.pack.lvl,1);else if(inside)G.toast('rune','ออกจากเขตดันเจียนแล้ว');inside=now}
+  const now=gates.find(g=>Math.hypot(g.d.x-L.x,g.d.z-L.z)<8)||null;if(now!==inside){if(now)G.banner('⚠ เขตบอสโลก · '+G.foeName(now.d.boss)+' Lv '+now.pack.lvl,1);else if(inside)G.toast('rune','ออกจากเขตบอสโลกแล้ว');inside=now}
   const name=place(L.x,L.z);if(name!==last){if(last&&name===hub.name)G.banner('NOMAD Citadel · เขตปลอดภัย');else if(name&&data.frontiers.some(f=>f.name===name))G.banner(name+' · เขตสำรวจ');last=name}
   if(inside)best=home;if(G.fighting())best=null;active=G.cine()||!panel.hidden?null:best;btn.hidden=!active;if(active&&btn.textContent!==active.text)btn.textContent=active.text;
  }
  const home={id:'exit',text:'⌂ กลับเมือง',go(){const g=inside;if(g)travel(g.d.town==null?hub.x:TOWNS[g.d.town].x,g.d.town==null?hub.z+3.4:TOWNS[g.d.town].z+4,g.d.town==null?hub.name:TOWNS[g.d.town].name)}};
  btn.addEventListener('click',e=>{e.stopPropagation();if(active)active.go()});
- const place=(x,z)=>{if(inHub(x,z,1))return hub.name;const d=data.dungeons.find(d=>Math.hypot(x-d.x,z-d.z)<8.5);return d?d.name:frontierAt(x,z)?.name||null};
+ const place=(x,z)=>{const q=G.dungeonState();if(q&&Math.hypot(x-q.pack.home.x,z-q.pack.home.z)<30)return q.name+' · ดันเจียนส่วนตัว';if(inHub(x,z,1))return hub.name;const d=data.dungeons.find(d=>Math.hypot(x-d.x,z-d.z)<8.5);return d?'เขตบอสโลก · '+G.foeName(d.boss):frontierAt(x,z)?.name||null};
  setInterval(()=>{try{if(!document.hidden)tick()}catch(e){console.warn('world46',e)}},200);
  function drawMap(x,P,k,big){
   const [a,b]=P(hub.x,hub.z);x.strokeStyle='#ffb35c';x.lineWidth=big?3:1.5;x.beginPath();x.arc(a,b,hub.r*k,0,7);x.stroke();
@@ -249,7 +250,7 @@ function install(G){
   }
   if(!big&&way){const [u,v]=P(way.x,way.z);x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(u,v,4,0,7);x.stroke()}
  }
- return{event,board,openMap:G.openMap,waypoint:()=>way,setWaypoint:w=>{way=w},drawMap,place,spots,gates,groups,labels,state:st,enter,close,tick,panel};
+ return{event,board,openMap:G.openMap,waypoint:()=>way,setWaypoint:w=>{way=w},drawMap,place,spots,gates,groups,labels,state:st,enter,exitDungeonConfirm,close,tick,panel};
 }
 return{data,hub,polar,inHub,ground,frontierGround,frontierAt,install};
 })();
