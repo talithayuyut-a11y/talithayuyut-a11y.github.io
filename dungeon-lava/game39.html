@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R7.6 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R7.7 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -9322,20 +9322,22 @@ function v3init(){if(VW)return VW;const cv=$('#v3c'),R=new THREE.WebGLRenderer({
  if(R.shadowMap)R.shadowMap.enabled=true;const sc=new THREE.Scene();sc.background=new THREE.Color(0x141016);sc.add(new THREE.HemisphereLight(0xfff2e0,0x3a2030,.95));
  const sun=new THREE.DirectionalLight(0xffffff,.95);sun.position.set(3,6,4);sun.castShadow=true;sc.add(sun);const lv=new THREE.PointLight(0xff6a2a,1.1,10);lv.position.set(-2,1,-2);sc.add(lv);
  const gr=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.3,10),new THREE.MeshLambertMaterial({color:0x2a2228}));gr.position.y=-.15;gr.receiveShadow=true;sc.add(gr);
- const cam=new THREE.PerspectiveCamera(35,1,.1,80);VW={R,sc,cam,gr,v:null,yaw:.5,pitch:.25,clip:'idle',ct:0,run:false,last:0,time:0,id:null};
- let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);});cv.addEventListener('pointerup',()=>drag=null);
- cv.addEventListener('pointermove',e=>{if(!drag)return;VW.yaw-=(e.clientX-drag[0])*.012;VW.pitch=Math.max(-.1,Math.min(1.2,VW.pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];});
+ const cam=new THREE.PerspectiveCamera(35,1,.1,80);VW={R,sc,cam,gr,v:null,yaw:.5,pitch:.25,clip:'idle',ct:0,run:false,raf:null,last:0,time:0,id:null};
+ let drag=null,dragId=null;cv.addEventListener('pointerdown',e=>{if(!VW.run||dragId!==null)return;dragId=e.pointerId;drag=[e.clientX,e.clientY];try{cv.setPointerCapture?.(dragId)}catch(_){}});
+ const endDrag=e=>{if(e&&e.pointerId!==dragId)return;const id=dragId;dragId=null;drag=null;if(id!==null){try{if(cv.hasPointerCapture?.(id))cv.releasePointerCapture(id)}catch(_){}}};
+ VW.endDrag=()=>endDrag();for(const ev of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,endDrag);window.addEventListener('blur',VW.endDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)VW.endDrag()});
+ cv.addEventListener('pointermove',e=>{if(!VW.run||!drag||e.pointerId!==dragId)return;VW.yaw-=(e.clientX-drag[0])*.012;VW.pitch=Math.max(-.1,Math.min(1.2,VW.pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];});
  cv.addEventListener('wheel',e=>{e.preventDefault();VW.zoom=Math.max(.6,Math.min(1.8,(VW.zoom||1)*(e.deltaY>0?1.08:.93)));},{passive:false});return VW;}
 const V3CL=[['idle','ยืน'],['walk','เดิน'],['run','วิ่ง'],['attack','โจมตี'],['special','ท่าพิเศษ'],['skill','สกิล'],['hit','โดนตี'],['death','ตาย'],['spawn','ปรากฏตัว']];
 function open3D(id,title,info,sk=0){const X=v3init();if(X.v){X.sc.remove(X.v.t);if(X.v.d71Materials){X.v.d71Materials.forEach(m=>m.dispose());X.v.d71Geos.forEach(x=>x.dispose())}}X.v=voxHero(id,sk);X.sc.add(X.v.t);X.id=id;X.clip='idle';X.ct=0;X.zoom=1;X.yaw=Math.PI/2+.5;X.pitch=.25;
  const isMon=!!(FOES[id]&&!HIDS.includes(id));X.gr.scale.setScalar(Math.max(1,X.v.h/2.2));
  $('#v3t').textContent=title;$('#v3i').innerHTML=info;$('#v3k').innerHTML=V3CL.filter(c=>isMon||!(c[0]==='special'||c[0]==='spawn')).map(([k,n])=>`<button data-c="${k}" class="${k==='idle'?'on':''}">${n}</button>`).join('');
- $('#v3d').classList.add('on');PAUSED_BY_V3=!PAUSED;if(PAUSED_BY_V3)PAUSED=true;if(!X.run){X.run=true;X.last=performance.now();requestAnimationFrame(v3loop);}}
+ $('#v3d').classList.add('on');if(!X.run){PAUSED_BY_V3=!PAUSED;if(PAUSED_BY_V3)PAUSED=true;X.run=true;X.last=performance.now();X.raf=requestAnimationFrame(v3loop);}}
 let PAUSED_BY_V3=false;
 $('#v3k').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!VW)return;VW.clip=b.dataset.c;VW.ct=0;document.querySelectorAll('#v3k button').forEach(x=>x.classList.toggle('on',x===b));});
-function close3D(){$('#v3d').classList.remove('on');if(VW){VW.run=false;if(VW.v){VW.sc.remove(VW.v.t);if(VW.v.d71Materials){VW.v.d71Materials.forEach(m=>m.dispose());VW.v.d71Geos.forEach(x=>x.dispose())}VW.v=null;}}if(PAUSED_BY_V3){PAUSED=false;PAUSED_BY_V3=false;}}
+function close3D(){$('#v3d').classList.remove('on');if(VW){VW.run=false;if(VW.raf!==null){cancelAnimationFrame(VW.raf);VW.raf=null}VW.endDrag?.();if(VW.v){VW.sc.remove(VW.v.t);if(VW.v.d71Materials){VW.v.d71Materials.forEach(m=>m.dispose());VW.v.d71Geos.forEach(x=>x.dispose())}VW.v=null;}}if(PAUSED_BY_V3){PAUSED=false;PAUSED_BY_V3=false;}}
 $('#v3x').addEventListener('click',close3D);
-function v3loop(now){const X=VW;if(!X||!X.run)return;requestAnimationFrame(v3loop);const dt=Math.min(.05,(now-X.last)/1000);X.last=now;X.time+=dt;X.ct+=dt;
+function v3loop(now){const X=VW;if(!X||!X.run)return;X.raf=requestAnimationFrame(v3loop);const dt=Math.max(0,Math.min(.05,(now-X.last)/1000));X.last=now;X.time+=dt;X.ct+=dt;
  const cv=$('#v3c'),w=cv.clientWidth|0,h=cv.clientHeight|0;if(w&&h&&(cv.width!==Math.round(w*X.R.getPixelRatio())||cv.height!==Math.round(h*X.R.getPixelRatio()))){X.R.setSize(w,h,false);X.cam.aspect=w/h;X.cam.updateProjectionMatrix();}
  const c=X.clip,s={time:X.time,dt,spd:c==='walk'?1.8:c==='run'?5.2:0,atk:-1,skill:-1,hit:0,dead:-1,stun:0,sp:-1,spawn:-1};
  if(c==='attack'){const k=(X.ct%1.1)/.55;s.atk=k>1?-1:k;}if(c==='skill')s.skill=Math.min(1,(X.ct%1.8)/1.2);if(c==='hit'){const k=(X.ct%.9)/.3;s.hit=k<1?1-k:0;}if(c==='death')s.dead=X.ct%3;if(c==='special')s.sp=Math.min(1,(X.ct%1.6)/.9);if(c==='spawn')s.spawn=Math.min(1,(X.ct%2)/.9);
@@ -9362,7 +9364,7 @@ function renderCodex(B){$('#shT').textContent='สารานุกรมตั
  const seg=`<div class="seg">${[['hero','ฮีโร่ '+HEROES.length],['mon','ปีศาจ '+BEAST.length],['npc','NPC '+NPCD.length],['land','ดินแดน']].map(([k,n])=>`<button data-cx="${k}" class="${CXT===k?'on':''}">${n}</button>`).join('')}</div>`;
  let body='';
  if(CXT==='hero'){const own=S.heroes.filter(h=>h.owned).length;body=`<small style="color:#bba">มีแล้ว ${own}/${HEROES.length} · แตะการ์ดเพื่อดูโมเดล 3D</small>`+['N','R','SR','SSR','L'].map(r=>{const l=HEROES.map((h,i)=>i).filter(i=>HEROES[i].rar===r);if(!l.length)return'';return`<h4 style="color:${RARC[r]}">${r} · ${RARN[r]} (${l.length})</h4><div class="cg">${l.map(i=>`<button class="cc ${S.heroes[i].owned?'':'lock'}" style="--rc:${RARC[r]}" data-cxh="${i}">${rarTag(r)}<img src="${artOf(HEROES[i].id)}" alt="">${NM[HEROES[i].id]}<small>${CLSD[clsKey(HEROES[i])][1]} ${CLSD[clsKey(HEROES[i])][0]} · ${ELI[HEROES[i].el]}</small></button>`).join('')}</div>`;}).join('');}
- else if(CXT==='mon'){body=['NORMAL','ELITE','GUARDIAN','BOSS','DUNGEON','ULTIMATE'].map(t=>{const l=BEAST.filter(b=>(BTAG[b[0]]||'NORMAL')===t);if(!l.length)return'';return`<h4>${TIERN[t]} · ${t}</h4><div class="cg">${l.map(([k])=>`<button class="cc" style="--rc:${t==='NORMAL'?'#5a6070':t==='ELITE'?'#d09a30':t==='GUARDIAN'?'#9b5cff':t==='BOSS'?'#ff4a3a':'#ff3ad0'}" data-cxm="${k}"><img src="${ART2.beast[k]||''}" alt="">${FOES[k]?FOES[k].name:NM[k]}<small>${ELI[ELOF[k]]} ${TIERN[t]}</small></button>`).join('')}</div>`;}).join('');}
+ else if(CXT==='mon'){body=['NORMAL','ELITE','GUARDIAN','BOSS','DUNGEON','ULTIMATE'].map(t=>{const l=BEAST.filter(b=>(BTAG[b[0]]||'NORMAL')===t);if(!l.length)return'';return`<h4>${TIERN[t]} · ${t}</h4><div class="cg">${l.map(([k])=>`<button class="cc" style="--rc:${t==='NORMAL'?'#5a6070':t==='ELITE'?'#d09a30':t==='GUARDIAN'?'#9b5cff':t==='BOSS'?'#ff4a3a':'#ff3ad0'}" data-cxm="${k}"><img src="${ART2.beast[k]||(ART2.beast[k]=skinPort(k,0))}" alt="">${FOES[k]?FOES[k].name:NM[k]}<small>${ELI[ELOF[k]]} ${TIERN[t]}</small></button>`).join('')}</div>`;}).join('');}
  else if(CXT==='npc'){const G={};NPCD.forEach(d=>(G[d[2]]=G[d[2]]||[]).push(d));body=Object.entries(G).map(([g,l])=>`<h4>${g}</h4><div class="cg">${l.map(d=>`<button class="cc" style="--rc:#4a3a30" data-cxn="${d[0]}"><img src="${ART2.npc[d[0]]||''}" alt="">${d[1]}<small>${TOWNS[d[3]].name}</small></button>`).join('')}</div>`).join('');}
  else body=`<div class="cx">${LANDS.map(l=>`<div><i style="background:${l[1]}"></i><span><b>${l[0]}</b><small>${l[2]}</small></span></div>`).join('')}</div>`;
  B.innerHTML=seg+body;}
