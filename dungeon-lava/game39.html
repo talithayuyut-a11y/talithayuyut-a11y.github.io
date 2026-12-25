@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R7.4 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R7.5 TEST · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -8247,7 +8247,7 @@ function openUR49(first=S.team[0],done){
 #ur49 button:disabled{opacity:.5;cursor:default}#ur49 button:focus-visible,#ur49 select:focus-visible{outline:3px solid #ffd894;outline-offset:1px}
 #ur49 .view{position:relative;background:radial-gradient(ellipse 58% 15% at 50% 88%,color-mix(in srgb,var(--c) 42%,transparent),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 22%,#17111f),#0e0b14 72%)}
 #ur49 canvas{display:block;width:min(100%,35dvh);aspect-ratio:1;margin:auto;touch-action:pan-y;cursor:grab}
-#ur49 .trio{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px}#ur49 .trio button{padding:3px 2px 5px;font-size:14px}#ur49 .trio img{display:block;width:min(64px,80%);aspect-ratio:1;margin:auto}#ur49 .trio small{display:block;font:500 12px/1.3 system-ui;color:#c9b9bd}
+#ur49 .trio{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px}#ur49 .trio button{padding:3px 2px 5px;font-size:14px}#ur49 .trio img{display:block;width:min(64px,80%);aspect-ratio:1;margin:auto}#ur49 .trio small{display:block;font:500 12px/1.3 system-ui;color:#c9b9bd}#ur49 .trio small.worn49{color:#e7ceff;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 #ur49 .pager{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:4px 10px;color:#d9c6aa}#ur49 .pager button{font-size:12px}#ur49 .linkskill50{border:1px solid #826795;border-radius:9px;background:#221829;padding:8px;margin:8px 0;color:#ecd6ff;font-size:13px}#ur49 .linkskill50 button{width:100%;margin-top:5px}#ur49 .trio [aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 #ur49 .info{padding:4px 14px 12px}#ur49 h3{margin:0;font-size:21px;line-height:1.3;color:#fff4dd}#ur49 h3 small{font:500 14px system-ui;color:#d9c3a0;margin-left:6px}#ur49 p{margin:5px 0;color:#d8cbd0}
 #ur49 .acts,#ur49 .wear{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0}#ur49 .acts button{font-size:13px;padding:5px 4px}#ur49 .wear{grid-template-columns:1fr auto}#ur49 .wear select{min-width:0;width:100%}
@@ -8274,7 +8274,11 @@ function openUR49(first=S.team[0],done){
   dlg.style.setProperty('--c',hex49(u.fx[0]));
   get('.gold').textContent='🪙 '+fmt(S.gold);
   const page=Math.floor((look-1)/4),total=Math.ceil(UR_IDS50.length/4);get('.pageLabel').textContent='ร่าง '+(UR_IDS50.length)+' ตัว · หน้า '+(page+1)+'/'+total;get('.prevpage').disabled=page===0;get('.nextpage').disabled=page>=total-1;
-  get('.trio').innerHTML=UR_IDS50.slice(page*4,page*4+4).map(n=>`<button data-n="${n}" aria-pressed="${n===look}"><img alt="" src="${skinPort(HIDS[0],0,n)}">${UR49[n].name}<small>${owned49(n)?'มีแล้ว':'ยังไม่มี'}</small></button>`).join('');
+  get('.trio').innerHTML=UR_IDS50.slice(page*4,page*4+4).map(n=>{
+   const w=S.heroes.findIndex(h=>h.owned&&h.look49===n),active=w>=0,id=active?HIDS[w]:HIDS[0],outfit=active?(S.heroes[w].skin||0):0;
+   return `<button data-n="${n}" aria-pressed="${n===look}"><img alt="" src="${skinPort(id,outfit,n)}">${UR49[n].name}<small class="${active?'worn49':''}">${active?'สวม: '+HEROES[w].name+' · สกิล Lv'+skillLv50(w):owned49(n)?'มีแล้ว':'ยังไม่มี'}</small></button>`
+  }).join('');
+  for(const opt of sel.options){const i=+opt.value,l=wear49(HIDS[i]);opt.textContent=HEROES[i].name+(S.team.includes(i)?' · ในทีม':'')+(l?' · '+UR49[l].name+' · สกิล Lv'+skillLv50(i):'');}
   get('h3').innerHTML=u.name+'<small>'+u.title+'</small>';get('.tale').textContent=u.tale;get('.kit').textContent='อาวุธ '+u.arm+' · ออร่า '+u.aura;
   get('.acts').innerHTML=u.act.map((a,j)=>`<button data-act="${j}"><small>${['โจมตี','สกิล','ท่าไม้ตาย'][j]}</small><br>${a}</button>`).join('');
   const b=get('.pull');b.disabled=!left||S.gold<cost;b.textContent=!left?'ได้รับร่างอนิเมะครบแล้ว':cost?'อัญเชิญ · '+fmt(cost)+' ทอง':'อัญเชิญครั้งแรก · ฟรี';
@@ -11756,7 +11760,7 @@ function show(msg=''){
  let body='',head='<header><strong>'+['ร้านสกินฮีโร่','ร้านสกินอาวุธ','คลังอุปกรณ์','โต๊ะคราฟต์','แท่นปลุกวิญญาณ','แท่นบูชายัญ'][page]+'</strong><small>🪙 '+fmt(S.gold)+'　💎 '+(S.inv.gem||0)+'</small>'+btn('close','✕')+'</header><nav>'+labels.map((x,j)=>btn('p'+j,x.split(' ')[0]+sm(x.split(' ')[1]),true,page===j?'chosen':'')).join('')+'</nav>';
  head+='<select aria-label="ฮีโร่">'+HEROES.map((x,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+(S.heroes[j].owned?'':'🔒 ')+x.name+' · '+x.skill+'</option>').join('')+'</select>';
  let stat=heroStats(i);
- head+='<div class="stage38"><canvas width="256" height="256"></canvas><div><strong>'+a.name+'</strong>'+sm(a.act+' ทุก '+a.cd+' วิ · '+(q.rank?'Lv.'+q.rank:'ยังไม่ปลุก'))+'⚔ '+stat.atk.toFixed(2)+'　♡ '+stat.hp+sm('พลังพิธี +'+Math.round((b.atk-1)*1000)/10+'% ⚔　+'+Math.round((b.hp-1)*1000)/10+'% ♡')+sm(page>=4?(q.rank?'ลากหมุนภูติ':'ตัวอย่างภูติ · ยังไม่ปลุก'):'ลากเพื่อหมุน · ค่าที่สวมอยู่')+'</div></div>';
+ head+='<div class="stage38"><canvas width="256" height="256"></canvas><div><strong>'+a.name+'</strong>'+sm(a.act+' ทุก '+a.cd+' วิ · '+(q.rank?'Lv.'+q.rank:'ยังไม่ปลุก'))+'⚔ '+stat.atk.toFixed(2)+'　♡ '+stat.hp+sm('พลังพิธี +'+Math.round((b.atk-1)*1000)/10+'% ⚔　+'+Math.round((b.hp-1)*1000)/10+'% ♡')+sm(page>=4?(q.rank?'ลากหมุนภูติ':'ตัวอย่างภูติ · ยังไม่ปลุก'):page===0&&wear49(HEROES[i].id)?'ตัวอย่างชุดพื้นฐาน · สนามยังแสดงร่าง '+UR49[wear49(HEROES[i].id)].name:'ลากเพื่อหมุน · ค่าที่สวมอยู่')+'</div></div>';
  if(page<2){
  let list=page?paints:SKINS.map((s,j)=>outfit49(i,j)),sel=page?w:k,has=j=>page?(!j||h.colors38?.includes(j)):h.own.includes(j)||(j===4&&S.side.sinp),price=j=>page?j*4:SKINS[j].p;
  body=grid(list.map((x,j)=>btn('t'+j,(page?'<span style="color:'+['#eee','#ff8350','#63faff','#fe96ff'][j]+'">◆</span> ':dye49(i,j).slice(1,4).map(c=>'<span style="color:'+hex49(c)+'">◆</span>').join('')+'<br>')+x+sm(has(j)?'มีแล้ว':'💎 '+price(j)),true,j===sel?'chosen':'')).join(''));
@@ -11811,7 +11815,7 @@ panel.onclick=e=>{
  else if(z==='buy'){
  let arr=page?(h.colors38||(h.colors38=[0])):h.own,j=page?w:k,cost=page?w*4:SKINS[k].p;
  if(!arr.includes(j)&&!(!page&&k===4&&S.side.sinp)){if((S.inv.gem||0)<cost)return show('คริสตัลไม่พอ');S.inv.gem-=cost;arr.push(j)}
- if(page)h.paint38=w;else setSkin(i,k);msg='สวมแล้ว'
+ if(page)h.paint38=w;else setSkin(i,k);msg=!page&&wear49(HEROES[i].id)?'ใช้ค่าชุดพื้นฐานแล้ว · ยังสวมร่าง '+UR49[wear49(HEROES[i].id)].name:'สวมแล้ว'
  }else if(z==='wake'){
  if((q.rank||0)>=5)return;if((S.inv.rune||0)<2||S.gold<100)return show('ต้องใช้หินรูน 2 ก้อน และ 100 ทอง');S.inv.rune-=2;S.gold-=100;q.rank=(q.rank||0)+1;msg='✧ '+a.name+' ระดับ '+q.rank
  }else if(z.startsWith('feed')){
