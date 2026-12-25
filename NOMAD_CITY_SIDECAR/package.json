@@ -1,0 +1,9 @@
+{
+  "name": "dungeon-lava-city-sidecar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stateless public Citadel presence, independent from Dungeon Lava account and party backend",
+  "scripts": {"start":"node start.js","test":"node --test test-city.js"},
+  "engines":{"node":">=20"},
+  "dependencies":{"ws":"8.23.4"}
+}
