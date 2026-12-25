@@ -287,7 +287,7 @@
   function cullWorld(scene) {
     const items = [];
     for (const im of scene.children) {
-      if (!im.isInstancedMesh || im.frustumCulled || im.count < 12 || im.instanceMatrix.usage === THREE.DynamicDrawUsage) continue;
+      if (!im.isInstancedMesh || im.frustumCulled || (im.count < 12 && !im.userData.frontierRender7) || im.instanceMatrix.usage === THREE.DynamicDrawUsage) continue;
       const n = im.count, M = im.instanceMatrix.array.slice(0, n * 16), C = im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (C) im.instanceColor.setUsage(THREE.DynamicDrawUsage);
       items.push({ im, n, M, C });
@@ -296,11 +296,18 @@
     return function (x, z, r) {
       if (r === lr && Math.hypot(x - lx, z - lz) < 5) return;
       lx = x; lz = z; lr = r; const r2 = (r + 6) * (r + 6);
+      const inset7=70-Math.max(Math.abs(x),Math.abs(z)),outerR7=Math.min(r+6,30+Math.max(0,16-inset7)*1.25);
       for (const { im, n, M, C } of items) {
+        const ext=im.userData.frontierRender7===true;
+        // Old scripted flyovers only cover the legacy map. Deep inside that map
+        // let the established fog hide the far expansion; approach the edge
+        // and smoothly restore the normal radius. Old batches are untouched.
+        if(ext&&(!Number.isFinite(r)||inset7>outerR7)){im.count=0;continue}
+        const limit=ext?outerR7*outerR7:r2;
         const A = im.instanceMatrix.array, B = C && im.instanceColor.array; let k = 0;
         for (let i = 0; i < n; i++) {
           const o = i * 16, dx = M[o + 12] - x, dz = M[o + 14] - z;
-          if (dx * dx + dz * dz > r2) continue;
+          if (dx * dx + dz * dz > limit) continue;
           const q = k * 16; for (let j = 0; j < 16; j++) A[q + j] = M[o + j];
           if (B) { B[k * 3] = C[i * 3]; B[k * 3 + 1] = C[i * 3 + 1]; B[k * 3 + 2] = C[i * 3 + 2]; }
           k++;

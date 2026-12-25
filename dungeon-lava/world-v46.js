@@ -12,6 +12,24 @@ const data=Object.freeze({
   {id:'city.sunflower',town:1,name:'เมืองทานตะวัน',icon:'🌻',x:-30,z:-9,safe:true,color:0xffb548,theme:'กังหัน ทุ่งดอกไม้ แสงแดดเย็น'},
   {id:'city.pumpkin',town:2,name:'เมืองฟักทองแดง',icon:'🎃',x:4,z:-12,safe:true,color:0xff601b,theme:'ต้นโคมฟักทอง ใบไม้แดง'},
   {id:'city.crystal',town:3,name:'เมืองหิมะคริสตัล',icon:'❄️',x:14,z:10,safe:true,color:0x61e3ff,theme:'ยอดน้ำแข็ง วงแหวนออโรรา'}],
+ // R7 frontier sites. Original city, gate, portal, NPC and quest IDs are retained.
+ frontiers:[
+  {id:'frontier.bloom',name:'ป่าวิญญาณบุปผา',short:'ป่าบุปผา',icon:'🌸',x:-80,z:-39,color:0xde83a3,entry:[-69,-39],camps:[
+   {x:-83,z:-51,kinds:['frontier_bloomwraith','frontier_bloomwraith','goblin']},
+   {x:-83,z:-27,kinds:['frontier_mossgoblin','frontier_bloomwraith']}]},
+  {id:'frontier.hive',name:'หุบเขารวงทอง',short:'หุบเขารวงทอง',icon:'🌻',x:-42,z:-80,color:0xffc954,entry:[-42,-69],camps:[
+   {x:-54,z:-84,kinds:['frontier_pollenmushroom','frontier_pollenmushroom','mushroom']},
+   {x:-29,z:-84,kinds:['frontier_thornent','frontier_pollenmushroom']}]},
+  {id:'frontier.dusk',name:'สันเขาเงาสนธยา',short:'เงาสนธยา',icon:'🍂',x:11,z:-80,color:0xe29567,entry:[11,-69],entryHeight:5,camps:[
+   {x:-1,z:-84,kinds:['frontier_ashskeleton','frontier_ashskeleton','skeleton']},
+   {x:23,z:-84,kinds:['frontier_rustbat','frontier_ashskeleton']}]},
+  {id:'frontier.ice',name:'ช่องเขาออโรรา',short:'ออโรรา',icon:'❄️',x:56,z:-80,color:0x93e6f4,entry:[56,-69],entryHeight:5,camps:[
+   {x:44,z:-84,kinds:['frontier_crystalram','frontier_crystalram','icegolem']},
+   {x:67,z:-84,kinds:['frontier_aurorawitch','frontier_crystalram']}]},
+  {id:'frontier.ash',name:'แอ่งอสูรเถ้าถ่าน',short:'เถ้าถ่าน',icon:'🌋',x:80,z:31,color:0xf69c4c,entry:[69,31],camps:[
+   {x:83,z:18,kinds:['frontier_basalhound','frontier_basalhound','firewolf']},
+   {x:83,z:44,kinds:['frontier_obsidianknight','frontier_basalhound']}]}
+ ],
  districts:[
   {id:'district.keep',city:'city.citadel',name:'ปราสาทกลาง',icon:'👑',deg:270},{id:'district.guild',city:'city.citadel',name:'กิลด์นักผจญภัย',icon:'⚔️',deg:234},
   {id:'district.temple',city:'city.citadel',name:'วิหารแสง',icon:'✨',deg:207},{id:'district.inn',city:'city.citadel',name:'โรงเตี๊ยม',icon:'🍺',deg:306},
@@ -47,8 +65,27 @@ const polar=(d,r)=>[hub.x+Math.cos(d*RAD)*r,hub.z+Math.sin(d*RAD)*r];
 const inHub=(x,z,pad=0)=>Math.hypot(x-hub.x,z-hub.z)<hub.r+pad;
 const seg=(x,z,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)};
 const ends=[...data.cities.slice(1),data.dungeons[4]];
+/* R7: outer plateaus and connected roads only beyond the old square. Each
+   camp is a dry, walkable clearing with enough margin for the full spawn pack. */
+const legacy=(x,z)=>x>=-70&&x<70&&z>=-70&&z<70;
+const frontierAt=(x,z)=>!legacy(x,z)?data.frontiers.find(f=>Math.hypot(x-f.x,z-f.z)<23)||null:null;
+function frontierGround(x,z,h){
+ if(legacy(x,z))return null;
+ for(const f of data.frontiers){
+  const e={x:f.entry[0],z:f.entry[1]},d=Math.hypot(x-f.x,z-f.z);
+  let road=seg(x,z,e,f),near=Infinity;
+  for(const p of f.camps){road=Math.min(road,seg(x,z,f,p));near=Math.min(near,Math.hypot(x-p.x,z-p.z))}
+  const k=Math.max(Math.max(0,Math.min(1,(5.2-road)/3)),Math.max(0,Math.min(1,(10-near)/3.0)),Math.max(0,Math.min(1,(6.3-d)/2.3)));
+  // Existing northern cliff entries were level 5. Descend one unit per
+  // tile rather than cutting a two-block step into the old border.
+  const rise=(f.entryHeight||3)-3,remaining=Math.max(0,rise-Math.max(1,Math.floor(Math.hypot(x-e.x,z-e.z))-1)),roadLevel=3+remaining;
+  if(k>0)return{h:Math.round(h+(roadLevel-h)*k),kind:road<2.0?'path':null,safe:road<3.8||near<8.5||d<5,cleared:road<3.5||near<7.6||d<5.1}
+ }
+ return null;
+}
 /* ground(x,z,h): terrain the generator should use here, or null to leave it alone */
 function ground(x,z,h){
+ const frontier=frontierGround(x,z,h);if(frontier)return frontier;
  const d=Math.hypot(x-hub.x,z-hub.z);
  if(d<hub.r+1.5)return{h:2,kind:d<2.4?'inlay':d<5.2?(Math.abs(d-4.9)<.5?'inlay':'plaza'):(Math.min(Math.abs(x-hub.x),Math.abs(z-hub.z))<1.6||Math.abs(d-6.6)<.8)?'road':'paving'};
  const near=Math.min(h,2+Math.floor(d-hub.r-1));
@@ -126,6 +163,26 @@ function install(G){
   const s=label(d.icon,d.name,'⚠ แนะนำ Lv '+pack.lvl,0xff6a4a,x,y+5.6,z,3.9),gate={d,x,z,a,pack,s,lv:pack.lvl};
   spots.push({id:d.id,x,z,r:2.6,text:'⚔ เข้า'+d.name,go:()=>enter(gate)});return gate;
  });
+ // -------- R7 expedition road markers (not dungeons, no gate lock changes) --------
+ for(const f of data.frontiers){
+  const b=batch(f.x,gY(f.x,f.z),f.z),c=f.color,n=Math.atan2(f.entry[0]-f.x,f.entry[1]-f.z),p=b.at(0,0,n);
+  // Paired broken stone beacons, open three-unit passage, colored upper crystal.
+  // Each small piece is separate in the same optimised material batches as old city landmarks.
+  for(const s of [-1,1]){
+   const x=s*3.05;
+   p(x,.16,0,1.6,.32,1.58,DARK);p(x,.43,0,1.32,.26,1.28,ROCK);p(x,.73,0,1.10,.34,1.04,DARK);
+   for(let i=0;i<3;i++)p(x,1.08+i*.46,0,.78-.045*i,.49,.78-.045*i,i%2?DARK:ROCK);
+   p(x,2.52,0,.96,.15,.96,GOLD);p(x,2.69,0,.76,.16,.76,DARK);
+   p(x,3.04,0,.50,.5,.50,c,1,0,.785);p(x,3.40,0,.24,.21,.24,c,1,.785,.785);
+   // The ribbon stone is recessed into the post, visible from the approach.
+   p(x,1.45,.405,.36,.73,.05,0x1e1a22);p(x,1.60,.44,.25,.27,.025,c,1,.785,.785);
+   for(let i=0;i<3;i++)p(x,1.18+i*.17,.443,.15,.045,.022,GOLD);
+   p(x+s*.68,.47,.56,.26,.94,.30,DARK);p(x+s*.68,1.00,.56,.17,.15,.17,c,1)
+  }
+  b.done();
+  const wanderLv=Math.max(1,1+Math.floor((Math.hypot(f.x-TOWNS[0].x,f.z-TOWNS[0].z)-15)/7));
+  label(f.icon,f.name,'เขตสำรวจ · Lv '+wanderLv,f.color,f.x,gY(f.x,f.z)+4.35,f.z,3.8);
+ }
  // -------- panel, travel, quests --------
  const view=G.view,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  document.head.insertAdjacentHTML('beforeend',`<style>#spot46{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--actions,150px) + 182px);z-index:6;min-height:46px;max-width:calc(100% - 24px);white-space:nowrap;padding:8px 16px;border-radius:12px;border:2px solid #ff9a4a;background:#24130ff0;color:#ffe9cf;font:700 14px "Noto Sans Thai",system-ui;box-shadow:0 0 14px #ff6a2266}#spot46[hidden]{display:none}#view.cine #spot46,#view:has(#sheet.on) #spot46,#view:has(#dlg:not([hidden])) #spot46{visibility:hidden}
@@ -133,7 +190,20 @@ function install(G){
  @media(orientation:portrait){#view #npcBtn{bottom:calc(var(--actions,150px) + 130px)!important;max-width:calc(100% - 24px)!important}}
  @media(orientation:landscape) and (max-height:500px){#spot46{bottom:calc(var(--deck,60px) + 112px);max-width:38%;font-size:13px}}
  #panel46{position:absolute;inset:0;z-index:48;display:grid;place-items:center;background:#08050cc7;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}#panel46[hidden]{display:none}#panel46>div{width:min(420px,100%);max-height:100%;overflow:auto;background:#1b141f;border:2px solid #a5713a;border-radius:14px;padding:16px;color:#f6e8d3;font:15px/1.5 "Noto Sans Thai",system-ui}#panel46 h3{margin:0 0 4px;font-size:19px;color:#ffc877}#panel46 p{margin:4px 0}#panel46 .q{border:1px solid #57425c;border-radius:10px;padding:10px;margin:8px 0}#panel46 .q.now{border-color:#ffb35c;background:#2a1c20}#panel46 .q.done{opacity:.6}#panel46 button{min-height:46px;padding:8px 14px;border-radius:10px;border:1px solid #a5713a;background:#3a2530;color:#ffe9cf;font:700 15px "Noto Sans Thai",system-ui;width:100%;margin-top:8px}#panel46 button.go{background:#a4470f}#panel46 button:disabled{opacity:.5}
- #way46{width:min(96vw,560px);display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex:none}#way46 button{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #a5713a;background:#2a2228;color:#ffe9cf;font:600 13px "Noto Sans Thai",system-ui}</style>`);
+ #way46{width:min(96vw,560px);display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex:none}#way46 button{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #a5713a;background:#2a2228;color:#ffe9cf;font:600 13px "Noto Sans Thai",system-ui}
+/* R7: expanded maps on a landscape phone keep the route controls reachable.
+   The map is square on the left; its independently scrollable destination pane
+   and legend fit on the right. Portrait preserves the existing stacked layout. */
+#mapM.on{overflow-y:auto}#way46{scrollbar-width:thin}
+@media(orientation:landscape) and (max-height:500px){
+ #mapM.on{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:7px;align-items:start;justify-items:center;overflow:hidden}
+ #mapM header{grid-column:1/-1;grid-row:1;width:100%;margin-bottom:0}
+ #mapM #mapC{grid-column:1;grid-row:2/4;width:min(100%,calc(100dvh - 88px));max-width:100%;align-self:center}
+ #mapM #way46{grid-column:2;grid-row:2;width:100%;height:100%;min-height:0;max-height:100%;box-sizing:border-box;flex-wrap:wrap;align-content:flex-start;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:2px 4px 8px 2px}
+ #mapM #way46 button{flex:1 1 calc(50% - 6px);white-space:normal;min-width:0;min-height:42px;font-size:12px}
+ #mapM #mapL{grid-column:2;grid-row:3;width:100%;max-height:58px;overflow:auto;margin:0;padding:2px 3px;gap:4px 8px;font-size:11px;line-height:1.3}
+}
+</style>`);
  const btn=el('button');btn.id='spot46';btn.type='button';btn.hidden=true;view.append(btn);
  const panel=el('div'),box=el('div');panel.id='panel46';panel.hidden=true;panel.setAttribute('role','dialog');panel.append(box);view.append(panel);let unpause=null;
  const close=()=>{panel.hidden=true;box.replaceChildren();if(unpause){unpause();unpause=null}};
@@ -149,7 +219,7 @@ function install(G){
  const reward=q=>'รางวัล '+q.gold+' ทอง, '+Object.entries(q.items).map(([k,n])=>G.itemName(k)+' ×'+n).join(', ');
  function board(){open(b=>{b.append(el('h3',null,'📜 กระดานเควสต์มหานคร'));const c=st();data.quests.forEach((q,i)=>{const d=el('div','q '+(i===c.q?'now':i<c.q?'done':''));d.append(el('b',null,(i<c.q?'✓ ':i>c.q?'🔒 ':'')+q.name));if(i<=c.q)d.append(el('p',null,q.text));if(i===c.q){const p=q.deliver?Object.entries(q.deliver).map(([k,n])=>G.itemName(k)+' '+Math.min(n,S.inv[k]||0)+'/'+n).join(', '):Math.min(c.n,q.need)+'/'+q.need;d.append(el('p',null,'ความคืบหน้า '+p),el('p',null,reward(q)));const r=el('button','go',ready(q)?(q.deliver?'ส่งของและรับรางวัล':'รับรางวัล'):'ยังไม่ครบ');r.disabled=!ready(q);r.onclick=()=>claim(q);d.append(r)}b.append(d)})})}
  // -------- waypoints --------
- let way=null;const places=[hub,...data.cities.slice(1),...data.dungeons];
+ let way=null;const places=[hub,...data.cities.slice(1),...data.dungeons,...data.frontiers];
  const strip=el('div');strip.id='way46';for(const p of places){const w=el('button',null,p.icon+' '+(p.th||p.name));w.onclick=()=>{way={x:p.x,z:p.z,t:p.th||p.name,s:'จุดหมายที่ปักไว้'};G.closeMap();G.toast('rune','ปักหมุด '+way.t);G.snd('notify')};strip.append(w)}
  {const c=el('button',null,'✕ เลิกปักหมุด');c.onclick=()=>{way=null;G.closeMap()};strip.append(c)}G.mapBox.insertBefore(strip,G.mapBox.querySelector('#mapL'));
  // -------- per-frame-cheap tick, five times a second --------
@@ -161,20 +231,25 @@ function install(G){
   let best=null,bd=9;for(const s of spots){const d=Math.hypot(s.x-L.x,s.z-L.z);if(d<s.r&&d<bd){bd=d;best=s}}
   for(const g of gates)if(Math.hypot(g.x-L.x,g.z-L.z)<4.5)event('gate',g.d.id);
   const now=gates.find(g=>Math.hypot(g.d.x-L.x,g.d.z-L.z)<8)||null;if(now!==inside){if(now)G.banner('⚠ เขตดันเจียน: '+now.d.name+' · แนะนำ Lv '+now.pack.lvl,1);else if(inside)G.toast('rune','ออกจากเขตดันเจียนแล้ว');inside=now}
-  const name=place(L.x,L.z);if(name!==last){if(last&&name===hub.name)G.banner('NOMAD Citadel · เขตปลอดภัย');last=name}
+  const name=place(L.x,L.z);if(name!==last){if(last&&name===hub.name)G.banner('NOMAD Citadel · เขตปลอดภัย');else if(name&&data.frontiers.some(f=>f.name===name))G.banner(name+' · เขตสำรวจ');last=name}
   if(inside)best=home;if(G.fighting())best=null;active=G.cine()||!panel.hidden?null:best;btn.hidden=!active;if(active&&btn.textContent!==active.text)btn.textContent=active.text;
  }
  const home={id:'exit',text:'⌂ กลับเมือง',go(){const g=inside;if(g)travel(g.d.town==null?hub.x:TOWNS[g.d.town].x,g.d.town==null?hub.z+3.4:TOWNS[g.d.town].z+4,g.d.town==null?hub.name:TOWNS[g.d.town].name)}};
  btn.addEventListener('click',e=>{e.stopPropagation();if(active)active.go()});
- const place=(x,z)=>{if(inHub(x,z,1))return hub.name;const d=data.dungeons.find(d=>Math.hypot(x-d.x,z-d.z)<8.5);return d?d.name:null};
+ const place=(x,z)=>{if(inHub(x,z,1))return hub.name;const d=data.dungeons.find(d=>Math.hypot(x-d.x,z-d.z)<8.5);return d?d.name:frontierAt(x,z)?.name||null};
  setInterval(()=>{try{if(!document.hidden)tick()}catch(e){console.warn('world46',e)}},200);
  function drawMap(x,P,k,big){
   const [a,b]=P(hub.x,hub.z);x.strokeStyle='#ffb35c';x.lineWidth=big?3:1.5;x.beginPath();x.arc(a,b,hub.r*k,0,7);x.stroke();
   for(const g of gates){const [u,v]=P(g.x,g.z);x.fillStyle='#ff3a18';x.beginPath();x.moveTo(u,v-(big?7:3));x.lineTo(u+(big?6:2.5),v+(big?5:2));x.lineTo(u-(big?6:2.5),v+(big?5:2));x.fill()}
   if(big){x.fillStyle='#000a';x.fillRect(a-46,b-8,92,17);x.fillStyle='#ffd38a';x.fillText('NOMAD Citadel',a,b+5);x.font='600 10px system-ui';for(const g of gates){const [u,v]=P(g.d.x,g.d.z);x.fillStyle='#ffb8a6';x.fillText('Lv '+g.pack.lvl,u,v+22)}}
-  else if(way){const [u,v]=P(way.x,way.z);x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(u,v,4,0,7);x.stroke()}
+  for(const f of data.frontiers){
+   const [u,v]=P(f.x,f.z),col='#'+f.color.toString(16).padStart(6,'0');x.strokeStyle=col;x.lineWidth=big?2:1;x.beginPath();x.arc(u,v,4*k,0,Math.PI*2);x.stroke();
+   for(const p of f.camps){const[a,b]=P(p.x,p.z);x.fillStyle=col;x.beginPath();x.moveTo(a,b-(big?5:2));x.lineTo(a+(big?4:1.7),b);x.lineTo(a,b+(big?5:2));x.lineTo(a-(big?4:1.7),b);x.closePath();x.fill()}
+   if(big){x.save();x.font='700 10px system-ui';const width=x.measureText(f.short).width+8,a=Math.max(width*.5+2,Math.min(x.canvas.width-width*.5-2,u)),textY=Math.min(x.canvas.height-6,v+17);x.fillStyle='#171021dc';x.fillRect(a-width*.5,textY-11,width,14);x.textAlign='center';x.fillStyle=col;x.fillText(f.short,a,textY);x.restore()}
+  }
+  if(!big&&way){const [u,v]=P(way.x,way.z);x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(u,v,4,0,7);x.stroke()}
  }
  return{event,board,openMap:G.openMap,waypoint:()=>way,setWaypoint:w=>{way=w},drawMap,place,spots,gates,groups,labels,state:st,enter,close,tick,panel};
 }
-return{data,hub,polar,inHub,ground,install};
+return{data,hub,polar,inHub,ground,frontierGround,frontierAt,install};
 })();
