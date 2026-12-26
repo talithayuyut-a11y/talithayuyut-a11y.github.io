@@ -11411,8 +11411,17 @@ function cineStage53(p,q,C){
  stone.dispose();rim.dispose();accent.dispose(); // only cloned materials elsewhere; floor retains own material
  return g;
 }
+/* R8.2: boss/monster cutscenes film the real world; hide props that stand between the camera and the fighters (houses, trees, walls). Bounds are measured once per cutscene; terrain and big batches are never hidden. */
+function cineOcclude82(r,hidden){
+ if(!r.occ){r.occ=[];const units=new Set([...heroes,...foes()].map(x=>x.root));const B=new THREE.Box3(),S=new THREE.Sphere();
+  for(const o of scene.children){if(!o.visible||o.isLight||o.isCamera||o.userData.keepCine||units.has(o)||o===r.u?.root||o===r.t?.root||o.isInstancedMesh)continue;B.setFromObject(o);if(B.isEmpty())continue;B.getBoundingSphere(S);if(S.radius>9||S.radius<.35)continue;r.occ.push([o,S.center.clone(),S.radius])}}
+ const a=cam.position,f=(r.u?.root||r.t?.root)?.position,g=(r.t?.root||r.u?.root)?.position;if(!f)return;
+ const q=new THREE.Vector3(),d=new THREE.Vector3(),c=new THREE.Vector3();
+ for(const tgt of g&&g!==f?[f,g]:[f]){d.set(tgt.x,tgt.y+1,tgt.z).sub(a);const L=d.length();d.divideScalar(L);
+  for(const [o,ctr,rad] of r.occ){if(!o.visible)continue;c.copy(ctr).sub(a);const t=c.dot(d);if(t<.3||t>L-.6)continue;q.copy(a).addScaledVector(d,t);if(q.distanceTo(ctr)<rad*.85){o.visible=false;hidden.push(o)}}}
+}
 function cineRender53(){
- const r=reel42;if(!r?.hero){renderer.render(scene,cam);return}
+ const r=reel42;if(!r?.hero){if(!r){renderer.render(scene,cam);return}const hid=[];try{cineOcclude82(r,hid)}catch(e){}try{renderer.render(scene,cam)}finally{for(const o of hid)o.visible=true}return}
  const hidden=[];const hide=o=>{if(o?.visible){hidden.push(o);o.visible=false}};
  for(const o of r.baseline)if(o!==r.u.root&&!o.userData.keepCine&&(!r.support54&&o===r.t?.root?false:!r.support54||!heroes.some(h=>h.root===o&&h.alive))&&!o.isLight&&!o.isCamera)hide(o);
  const bg=scene.background, fog=scene.fog;const tone=new THREE.Color(r.C[1]).multiplyScalar(.065).lerp(new THREE.Color(0x100820),.6);
