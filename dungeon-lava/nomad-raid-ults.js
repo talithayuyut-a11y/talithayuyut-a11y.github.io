@@ -44,7 +44,7 @@ const LIST = [
   ['dl:hy_dragonlord', H, 'จ้าวมังกรเพลิง', 'อัคคีมังกรล้างโลก', 'meteor3', 'fire', ['#ff4e15', '#ffb02a', '#ffe066'], 4.5, 'inferno'],
   ['dl:hy_archangel', H, 'เทพธิดาแห่งแสง', 'รุ่งอรุณแห่งสวรรค์', 'holy', 'light', ['#ffeb9d', '#fff6d0', '#ffffff'], 5, 'wings'],
   // Dungeon Lava · UR roster (look49 1-18)
-  ['dl:ur1', U, 'กังสดาล', 'วิญญาณจิ้งจอกเพลิง', 'vortex', 'wind', ['#30c9ff', '#ff9126', '#ffdf85'], 3.6, 'foxtails'],
+  ['dl:ur1', U, 'กังสดาล', 'วิญญาณจิ้งจอกเพลิง', 'vortex', 'fire', ['#ff5a14', '#ffb040', '#fff0c0'], 3.6, 'foxtails'], // R8.2: fox-fire ember, matches the re-sculpted orb (was a cyan wind whirl)
   ['dl:ur2', U, 'กาฬธาร', 'มังกรอัสนีทมิฬ', 'lightning', 'lightning', ['#a982ff', '#84ddff', '#eddfff'], 3.8, 'stormdragon'],
   ['dl:ur3', U, 'ไกรเหล็ก', 'อสูรดาบเพลิง', 'slash', 'fire', ['#ff532f', '#ffb34b', '#8bb9ff'], 3.6, 'chainblades'],
   ['dl:ur4', U, 'โสมราตรี', 'พายุเงาแดง', 'dash', 'dark', ['#de1641', '#7d123e', '#ff7f8d'], 3.4, 'redclaws'],
