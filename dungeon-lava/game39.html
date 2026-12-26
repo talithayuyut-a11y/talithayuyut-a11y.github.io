@@ -2384,7 +2384,98 @@ function express47(v,s){if(v.npc55Face){npc55Mood(v,s);return;}
 }
 
 
+// Label, idle gesture, cadence, pitch, yaw, weapon arm, off arm, side opening, strike, cast height
+const personaDL={
+ knight:['สุขุม · ยกการ์ดคุ้มกัน','guard',.92,4,12,14,48,6,'brace',.12],
+ berserker:['ใจร้อน · สะบัดไหล่ท้าชน','roll',1.02,12,-14,22,4,18,'chop',.91],
+ rogue:['ระแวง · เหลียวมองข้ามไหล่','scan',1.12,19,24,-17,15,12,'stab',.36],
+ archer:['ช่างสังเกต · ยกมือบังตา','sight',1,3,32,26,12,8,'aim',.55],
+ mage:['ลึกลับ · วาดวงเวทมือเดียว','orbit',.91,-6,-17,17,38,26,'curl',.85],
+ cleric:['อ่อนโยน · ก้มคำนับ','bow',.97,3,4,16,31,7,'bless',.3],
+ hx_spear:['มีวินัย · ยืนตรงรับคำสั่ง','salute',1.06,1,-8,28,24,5,'brace',.05],
+ hx_brawler:['เลือดร้อน · โยกหลบหมัด','box',1.15,13,29,42,55,9,'punch',.43],
+ hx_thief:['ขี้เล่น · เอียงคอแล้วชะโงก','peek',1.17,11,-24,4,-16,21,'flick',.79],
+ hx_hunter:['ระวังภัย · เงี่ยหูฟัง','listen',.94,14,-28,18,22,13,'aim',.18],
+ hx_apprentice:['ตื่นเต้น · ลองร่ายเวทสองครั้ง','spark',1.13,6,13,9,15,16,'flick',1],
+ hx_nun:['ขี้อาย · ก้มหน้าเก็บแขน','pray',1.09,9,-5,20,35,3,'bless',.08],
+ hx_samurai:['เยือกเย็น · ก้มมองคมดาบ','check',.89,7,38,24,6,4,'cut',.24],
+ hx_paladin:['สง่างาม · ทำความเคารพ','salute',.87,-7,16,10,36,12,'chop',.23],
+ hx_gunner:['เจ้าเล่ห์ · เชิดคางท้าดวล','taunt',1.03,-6,-33,34,-12,24,'kick',.52],
+ hx_druid:['รักสงบ · กางแขนรับลม','sway',.95,5,-18,13,19,32,'curl',.49],
+ hx_valkyrie:['กล้าหาญ · ผายแขนเตรียมบิน','spread',1.07,-4,25,32,3,28,'stab',1.18],
+ hx_archmage:['ใฝ่รู้ · เงยมองดวงดาว','sky',.86,-9,8,26,44,22,'nova',1.08],
+ hy_lancer:['มุ่งมั่น · โน้มตัวตั้งหอก','ready',1.1,17,-32,35,-18,14,'stab',.63],
+ hy_berserker:['ดุดัน · กระทุ้งอก','beat',.9,18,9,-9,8,29,'cut',.68],
+ hy_gunner:['แม่นยำ · ยกปืนประทับไหล่','ready',1.04,8,23,43,33,5,'kick',.07],
+ hy_alchemist:['อยากรู้อยากเห็น · เขย่าขวด','shake',1.11,10,17,38,11,19,'lob',.59],
+ hy_engineer:['ละเอียด · ก้มตรวจอุปกรณ์','check',.99,12,-14,31,36,9,'brace',.14],
+ hy_healer:['เอาใจใส่ · โบกมือเรียกเพื่อน','wave',1.08,4,18,9,28,21,'bless',.71],
+ hy_dragonknight:['หนักแน่น · ตั้งไหล่รับแรง','guard',.84,10,-22,19,42,18,'chop',.03],
+ hy_icemage:['เย็นชา · ยกมือแล้วหยุดนิ่ง','freeze',.93,-5,30,6,46,12,'frost',.38],
+ hy_shadow:['เงียบกริบ · หันหลบเข้ามุม','fade',1.14,22,-36,-24,-15,10,'cut',.45],
+ hy_holypriest:['สำรวม · สวดภาวนา','pray',.88,-2,0,32,32,11,'nova',.66],
+ hy_dragonlord:['หยิ่งผยอง · แอ่นอกคำราม','roar',.96,-8,-26,2,5,36,'lob',.87],
+ hy_archangel:['เมตตา · กางแขนโอบรับ','spread',.9,-4,0,14,14,40,'nova',1.16]
+};
 const RIG=(()=>{
+function personalityDL(v,s,P,walk,p){
+ const [label,gesture,rate,lean,turn,a,b,width,attack,height]=P,J=v.J,T=J.torso.rotation,H=J.head.rotation,A=J.shA.rotation,B=J.shB.rotation;
+ const rad=Math.PI/180,t=s.time*rate+v.offsetDL,k=s.skill>=0?s.skill:s.atk,cast=s.skill>=0,
+ q=k>=0?Math.sin(Math.PI*cl(k))**2:0,free=1-ease(cl((k<0?0:Math.min(k,1-k))/.17)),
+ scale=(v.look49?.38:1)*(s.stun>0?.1:1),rest=free*scale,arm=rest*(1-.45*walk),step=Math.sin(p)*walk*rest;
+ T.x+=rad*lean*rest*(1-.55*walk);T.y+=rad*turn*rest*(1-.42*walk);H.y-=rad*turn*.57*rest;
+ T.z+=step*(.025+width*.003);H.z-=step*.04;
+ A.x-=a*rad*arm;B.x-=b*rad*arm;A.z-=width*rad*arm*.65;B.z+=width*rad*arm;
+ J.elB.rotation.x-=b*.009*arm;J.elA.rotation.x-=a*.008*arm;
+ const breath=Math.sin(t*2.1)*rest*(1-walk);T.x+=.038*breath;B.z+=.047*breath;
+ const u=(t%6.4)/2.1,g=u<1?Math.sin(Math.PI*u)**2*(1-walk)*rest:0,d=g*Math.sin(u*6.283),twice=g*(.5-.5*Math.cos(u*12.566));
+ if(g&&!s.talking47&&!s.still49)switch(gesture){
+ case 'guard':B.x-=.48*g;T.y+=.28*g;H.x+=.13*g;break;
+ case 'roll':A.z-=.45*g;T.z+=.19*d;A.x+=.48*d;break;
+ case 'scan':H.y+=.85*d;T.y+=.22*d;break;
+ case 'sight':B.x-=1.04*g;B.z+=.36*g;H.y+=.42*d;break;
+ case 'orbit':B.z+=.57*d;B.x-=.65*g;J.elB.rotation.y+=.7*d;break;
+ case 'bow':T.x+=.33*g;H.x+=.22*g;break;
+ case 'salute':B.x-=.76*g;B.z+=.42*g;J.elB.rotation.x-=.34*g;H.x-=.12*g;break;
+ case 'box':T.z+=.33*d;T.x+=.21*twice;B.x-=.46*twice;break;
+ case 'peek':H.z+=.34*g;T.z+=.22*g;H.y-=.38*d;break;
+ case 'listen':H.z-=.31*g;H.y+=.52*g;B.z+=.44*g;break;
+ case 'spark':B.x-=.92*twice;H.x-=.22*twice;break;
+ case 'pray':H.x+=.4*g;B.x-=.24*g;A.x-=.24*g;T.x+=.12*g;break;
+ case 'check':H.x+=.47*g;H.y-=.42*g;A.x-=.46*g;break;
+ case 'taunt':H.x-=.28*g;B.z+=.59*g;J.elB.rotation.x-=.8*twice;break;
+ case 'sway':T.z+=.21*d;B.z+=.55*g;A.z-=.32*g;break;
+ case 'spread':A.z-=.67*g;B.z+=.67*g;H.x-=.2*g;break;
+ case 'sky':H.x-=.42*g;H.y+=.4*d;B.x-=.72*g;break;
+ case 'ready':T.x+=.19*g;A.x-=.54*g;H.y+=.25*g;break;
+ case 'beat':B.x-=.71*g;J.elB.rotation.y+=.77*twice;T.x-=.21*twice;break;
+ case 'shake':J.elA.rotation.x-=.64*twice;H.z+=.25*g;break;
+ case 'wave':B.z+=1.48*g;J.elB.rotation.z+=.62*d;break;
+ case 'freeze':B.x-=.69*Math.min(1,g*2);H.y-=.42*g;break;
+ case 'fade':T.y-=.48*g;H.y+=.62*g;T.x+=.18*g;break;
+ case 'roar':T.x-=.21*g;H.x-=.32*g;B.z+=.61*g;A.z-=.61*g;break;
+ }
+ if(!q)return;
+ const w=q*scale,hit=w*Math.exp(-((k-.56)**2)/.012),arc=w*Math.sin(k*6.283);
+ T.y+=rad*turn*.45*arc;T.x+=lean*.008*w;
+ if(cast){v.g.position.y*=1+(height-1)*scale;B.z+=width*.017*w;T.z+=turn*.008*arc;A.z-=width*.009*w;return}
+ switch(attack){
+ case 'brace':B.x-=.54*w;T.x+=.23*hit;break;
+ case 'chop':T.x+=.41*hit-.16*arc;A.z-=.42*w;break;
+ case 'stab':T.x+=.33*hit;B.x+=.83*w;break;
+ case 'aim':H.z+=.19*w;T.y+=.24*w;break;
+ case 'curl':B.z+=.78*arc;B.x-=.83*w;break;
+ case 'bless':B.x-=1.12*w;H.x+=.24*w;break;
+ case 'punch':A.x=lerp(A.x,-.83-.77*hit,w);J.elA.rotation.x=lerp(J.elA.rotation.x,-1.23+1.2*hit,w);B.x-=.52*w;T.y-=.55*hit;break;
+ case 'flick':T.z+=.3*arc;B.z+=.57*hit;break;
+ case 'cut':T.y+=.68*arc;A.z-=.48*w;break;
+ case 'kick':T.x-=.31*hit;H.x+=.18*hit;break;
+ case 'nova':B.z+=.94*w;T.x-=.27*w;break;
+ case 'lob':T.x-=.45*arc;B.x-=.72*arc;break;
+ case 'frost':B.x-=1.44*w;B.z-=.32*w;break;
+ }
+}
+
 const VS=.037;
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
@@ -2654,7 +2745,7 @@ function pose(v,s){express47(v,s);const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp=
   J.knA.rotation.x=J.knB.rotation.x=1.2*cl(k*2);J.hpA.rotation.x=J.hpB.rotation.x=-.6*cl(k*2);
   v.g.rotation.x=-1.45*k;v.g.position.y=-.12*k;v.g.position.z=-.35*k;J.shA.rotation.z=-1.1*k;J.shB.rotation.z=1.1*k;J.head.rotation.x=-.4*k;J.neck.rotation.y=.3*k;return;}
  const spd=s.spd||0,run=cl((spd-2.6)/2),walk=cl(spd/1.2);
- st.ph+=(s.dt||0)*(spd>0.05?(7+run*5)*Math.max(.6,Math.min(1.4,spd/3)):0);
+ st.ph+=(v.personaDL?.[2]||1)*(s.dt||0)*(spd>0.05?(7+run*5)*Math.max(.6,Math.min(1.4,spd/3)):0);
  const p=st.ph,sw=Math.sin(p),amp=lerp(.55,1,run)*walk;
  // IDLE breathing + look around
  const br=Math.sin(t*2.2);J.torso.rotation.x=.025*br*(1-walk);J.head.rotation.y=Math.sin(t*.6)*.18*(1-walk);J.head.rotation.x=.04*br-.24;
@@ -2721,6 +2812,7 @@ function pose(v,s){express47(v,s);const J=v.J,st=v.st,t=s.time;reset(v);if(s.sp=
   for(const [n,[r,p]] of Object.entries(j)){const x=J[n];x.rotation.set(near(r[0],x.rotation.x),near(r[1],x.rotation.y),near(r[2],x.rotation.z));x.position.set(lerp(p[0],x.position.x,w),lerp(p[1],x.position.y,w),lerp(p[2],x.position.z,w))}
   v.g.position.set(lerp(g[0],v.g.position.x,w),lerp(g[1],v.g.position.y,w),lerp(g[2],v.g.position.z,w));
  }
+ if(v.personaDL)personalityDL(v,s,v.personaDL,walk,p);
  // HIT reaction (additive)
  if(s.hit>0){const h=s.hit;J.torso.rotation.x-=.45*h;J.head.rotation.x-=.35*h;J.shA.rotation.z-=.5*h;J.shB.rotation.z+=.5*h;J.hips.position.z=-.06*h;}
  if(s.stun>0){J.head.rotation.z=Math.sin(t*9)*.25;J.torso.rotation.z=Math.sin(t*9+1)*.08;}
@@ -7412,7 +7504,7 @@ return {make,heroes,npc,monsters}
 const voxV28=voxHero;voxHero=function(id,sk=0,look=wear49(id)){
  if(D71_BOSSES[id]){try{return dungeonBossModel75(id)}catch(e){console.warn('R7.5 boss model',e);return dungeonBossModel71(id)}}
  if(WORLD_R7_MON[id])return frontierModelR7(id,voxHero(WORLD_R7_MON[id].base,sk,0));
- const v=V29_MON[id]?masterMonster(id):voxV28(id,sk);if(id==="firewolf")return monster54Firewolf(v);
+ const v=V29_MON[id]?masterMonster(id):voxV28(id,sk);if(personaDL[id]){v.personaDL=personaDL[id];v.offsetDL=(HIDS.indexOf(id)*2.39996)%6.4;}if(id==="firewolf")return monster54Firewolf(v);
  {try{if(DL37.make(id,v,sk,look).dl37){if(HIDS.includes(id))dress38(v,id,sk,S.heroes[HIDS.indexOf(id)]);return v}}catch(err){console.warn('V37',id,err)}}
  return V29_MON[id]?v:masterDetails(v,id,sk);
 };
@@ -9413,7 +9505,7 @@ function v3loop(now){const X=VW;if(!X||!X.run)return;X.raf=requestAnimationFrame
 // ---- details ----
 function heroInfo(i){const b=HEROES[i],h=S.heroes[i],st=heroStats(i),own=h.owned;
  return`<div>${rarTag(b.rar)} ${clsTag(b)} <span class="ct" style="color:${ELC[b.el]}">${ELI[b.el]} ธาตุ${ELN[b.el]}</span> ${own?'':'<span class="ct">ยังไม่มี · อัญเชิญได้จากกาชา</span>'}</div>
- <div style="color:#ffc94a;margin-top:4px">${b.name} · ${TITLE[b.id]||''}</div>
+ <div style="color:#ffc94a;margin-top:4px">${b.name} · ${TITLE[b.id]||''}</div><div style="color:#a9dfdc">${personaDL[b.id]?.[0]||''}</div>
  <div class="kv"><span>เลเวล<b>${own?h.lv:'-'}</b></span><span>ATK<b>${fmt(st.atk)}</b></span><span>HP<b>${fmt(st.hp)}</b></span><span>บทบาท<b>${b.role}</b></span><span>คริติคอล<b>${Math.round(b.crit*100)}%</b></span><span>ดาว<b>${'★'.repeat(h.star||0)||'-'}</b></span></div>
  <div>สกิล: <b>${UR49[wear49(b.id)]?.act[1]||b.skill}</b> (Lv${skillLv50(i)})${wear49(b.id)?' · เชื่อมสกิลหลัก '+b.skill:''} · ระยะ: ${b.melee?'ประชิด':'ไกล'}</div>
  <div>อุปกรณ์: ${h.ew?EQ[h.ew].n+' +'+(h.ewl||0):'ไม่มีอาวุธเสริม'} · ${h.ea?EQ[h.ea].n+' +'+(h.eal||0):'ไม่มีเกราะ'}</div>
