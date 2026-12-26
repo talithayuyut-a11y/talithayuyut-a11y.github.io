@@ -1,13 +1,13 @@
 <!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dungeon Lava"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<title>Dungeon Lava · อาณาจักรลาวา</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-180.png"><meta name="theme-color" content="#191623">
+<title>Dungeon Lava · อาณาจักรลาวา</title><meta name="description" content="Dungeon Lava อาณาจักรลาวา เกม 3D Voxel Action RPG เล่นได้ทันทีบนเบราว์เซอร์"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-180.png"><meta name="theme-color" content="#191623">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#100f16;color:#fff1da;font:14px/1.45 "Noto Sans Thai",system-ui,sans-serif;color-scheme:dark}main{width:min(100%,530px);min-height:100dvh;margin:auto;background:#14131b url(login39.jpg) center top/100% auto no-repeat;container-type:inline-size;padding-bottom:env(safe-area-inset-bottom)}h1{height:100cqw;margin:0;clip-path:inset(100%);overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior:none}body{margin:0;background:#100f16;color:#fff1da;font:14px/1.45 "Noto Sans Thai",system-ui,sans-serif;color-scheme:dark}main{width:min(100%,530px);min-height:100dvh;margin:auto;background:#14131b url(login39.jpg) center top/100% auto no-repeat;container-type:inline-size;padding-bottom:env(safe-area-inset-bottom)}h1{height:100cqw;margin:0;clip-path:inset(100%);overflow:hidden}
 form{position:relative;margin:auto;width:86%;padding:10px 5% 8px;background:linear-gradient(115deg,#302a35,#1c1c26 46%,#342733);border:5px ridge #645563;box-shadow:0 0 0 3px #17151b,0 9px 22px #090910;border-radius:9px}
 h2{font-size:4.4cqw;line-height:1.15;text-align:center;color:#ffd483;margin:-34px 0 10px;padding:8px 0;background:linear-gradient(#413b45,#18161c);border:3px ridge #83757b;text-shadow:0 2px #000;border-radius:12px}
 small{display:block;color:#d6ced1;font-size:11px;font-weight:500}label{display:block;font-weight:600;font-size:13px}
 input,button,select{font:inherit;color:inherit;border-radius:5px}input:not([type=checkbox]),select{display:block;width:100%;font-size:16px;background:#181821;border:3px ridge #544d58;padding:7px 10px;margin:3px 0 7px}input[type=checkbox]{width:18px;height:18px;accent-color:#68be55;vertical-align:middle}
-button{cursor:pointer;font-weight:700;padding:6px;min-height:40px;background:linear-gradient(#504651,#292631);border:2px ridge #81727a;box-shadow:0 2px 3px #0007}button:active{filter:brightness(1.5)}button:disabled{opacity:.65}button:focus-visible,input:focus-visible{outline:2px solid #ffbe5b}
+button{cursor:pointer;font-weight:700;padding:6px;min-height:44px;background:linear-gradient(#504651,#292631);border:2px ridge #81727a;box-shadow:0 2px 3px #0007}button:active{filter:brightness(1.5)}button:disabled{opacity:.65}button:focus-visible,input:focus-visible{outline:2px solid #ffbe5b}
 #realm{width:100%;text-align:left;margin-bottom:8px;padding:6px 9px}#realm span{float:right;font-size:12px;color:#ffe4aa}
 #enter{width:100%;background:linear-gradient(#f99736,#ad340c 55%,#93311d);border:4px ridge #fcb457;box-shadow:0 0 13px #ff752961,inset 0 0 10px #ffbd54;text-shadow:0 2px 3px #500;font-size:18px;color:#fff1a4;margin:4px 0}
 .row{display:flex;gap:5px;align-items:center;justify-content:space-between}.row button{flex:1}.flat{border:0;box-shadow:none;background:none;font-size:12px;padding:3px;color:#ebd8c0}
@@ -17,6 +17,7 @@ dialog{max-width:min(90vw,390px);background:#272330;color:#fff1da;border:2px sol
 iframe{position:fixed;inset:0;border:0;width:100%;height:100dvh;background:#15131a}#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#100e19;z-index:4}#load[hidden]{display:none}
 @media(max-height:770px){h1{height:78cqw}main{background-position:center -22cqw}}@media(min-width:531px){h1{height:315px}main{background-position:center -210px}}
 #saved43 button{width:100%;margin-bottom:4px;overflow-wrap:anywhere}#resume43{background:linear-gradient(#345746,#1b372e);border-color:#83bf9b}#device43{color:#ffdb9e}#notice{font-size:13px}#login [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <main><h1>Dungeon Lava</h1><form id="login" onsubmit="return false" method="post" autocomplete="on">
 <h2>ยินดีต้อนรับสู่อาณาจักรลาวา<small>Welcome to the Lava Realm</small></h2>
@@ -35,7 +36,7 @@ iframe{position:fixed;inset:0;border:0;width:100%;height:100dvh;background:#1513
 <div class="row"><button type="button" id="register">สร้างบัญชี</button><button type="button" id="guest">♙ GUEST</button></div>
 <div class="row"><button class="flat" type="button" id="code">สร้างรหัสกู้คืน</button><button class="flat" type="button" id="providers">วิธีเข้าเกมอื่น</button></div>
 </form>
-<div id="legal"><label><input type="checkbox" id="agree"> ยอมรับ</label><button class="flat" id="terms">ข้อตกลงและความเป็นส่วนตัว</button><small>Dungeon Lava · V56 R7.7 P2</small></div><button type="button" id="snd46" aria-label="เปิดหรือปิดเสียง" style="position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:46px;min-height:46px;border-radius:50%;font-size:20px;padding:0">🔊</button></main><script src="audio-v54.js"></script><script>
+<div id="legal"><label><input type="checkbox" id="agree"> ยอมรับ</label><button class="flat" id="terms">ข้อตกลงและความเป็นส่วนตัว</button><small>Dungeon Lava · V56 R7.11 P5</small></div><button type="button" id="snd46" aria-label="เปิดหรือปิดเสียง" style="position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:46px;min-height:46px;border-radius:50%;font-size:20px;padding:0">🔊</button></main><script src="audio-v54.js"></script><script>
 (()=>{const A=window.NomadAudio,b=document.getElementById('snd46');if(!A){b.remove();return}
  const show=()=>{b.textContent=A.settings.mute?'🔇':'🔊'};show();b.onclick=()=>{A.volume('mute',!A.settings.mute);show()};
  A.music('menu');document.addEventListener('click',e=>{if(e.target.closest('button'))A.play('tap',null,{pri:1,vol:.8})},true)})();
@@ -135,7 +136,7 @@ function attachBackup(frame,session){
 }
 function play(session){
  if(window.lavaSession)return;window.lavaSession={...session,room:$('room').textContent};$('password').value='';$('load').hidden=false;
- const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html?v=586';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')||(session.offline43&&!frame.contentDocument.querySelector('meta[name="lava-device43"]'))){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
+ const frame=document.createElement('iframe');frame.title='Dungeon Lava';frame.setAttribute('aria-label','เกม Dungeon Lava');frame.allow='fullscreen';frame.src='./game39.html?v=589';frame.onload=()=>{if(frame.contentDocument&&!frame.contentDocument.getElementById('nomad-final-polish')){const css=frame.contentDocument.createElement('link');css.id='nomad-final-polish';css.rel='stylesheet';css.href='./nomad-final-polish.css';frame.contentDocument.head.append(css)}if(!frame.contentDocument?.getElementById('gate38')||(session.offline43&&!frame.contentDocument.querySelector('meta[name="lava-device43"]'))){$('load').firstChild.textContent='เปิดฉากไม่ได้ กรุณาลองอีกครั้ง';return}$('load').hidden=true;$('login').closest('main').hidden=true;attachBackup(frame,session);frame.focus()};document.body.append(frame)
 }
 const saved43=()=>tab.getItem(key)||local.getItem(key);
 const validSave43=v=>Array.isArray(v?.heroes)&&v.heroes.some(h=>typeof h?.id==='string');
