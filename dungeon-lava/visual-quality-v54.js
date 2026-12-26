@@ -89,10 +89,17 @@
     const mobile = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
     const native = typeof devicePixelRatio === 'number' && Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
     // Start conservatively; allow sharper rendering only as measured headroom permits.
-    const cap = Math.min(native, mobile ? 1.5 : 1.75);
-    const floor = Math.min(cap, mobile ? 0.8 : 1);
+    const hardwareCap = Math.min(native, mobile ? 1.5 : 1.75);
+    let cap = hardwareCap;
+    let floor = Math.min(cap, mobile ? 0.8 : 1);
     let dpr = Math.min(cap, mobile ? 1.05 : 1.25), frames = 0, last = 0, active = true, raf = 0;
     renderer.setPixelRatio(dpr);
+    window.NomadVisualV46.setPerfCap = requested => {
+      if (!Number.isFinite(requested) || requested <= 0) return;
+      cap = Math.min(hardwareCap, requested); floor = Math.min(cap, mobile ? 0.8 : 1);
+      const next = clamp(dpr, floor, cap);
+      if (Math.abs(next - dpr) > 0.001) { dpr = next; renderer.setPixelRatio(dpr); if (typeof onResize === "function") onResize(); }
+    };
 
     // Shadows stay on everywhere. Phones get a cheaper map instead of none.
     if (renderer.shadowMap) {
@@ -124,12 +131,21 @@
       scene.add(rim);
       scene.add(rim.target);
     }
+    const originalRender = renderer.render;
+    const V3 = typeof THREE !== 'undefined' ? THREE.Vector3 : null;
+    // Reusable scratch objects eliminate per-frame heap allocations in darkRender.
+    const rimDir = V3 ? new V3() : null;
+    const bgOld = typeof THREE !== 'undefined' && THREE.Color ? new THREE.Color() : null;
+    const fogOld = typeof THREE !== 'undefined' && THREE.Color ? new THREE.Color() : null;
+    const lightObjs = [];
+    const lightVals = [];
+
     function placeRim(scene, camera) {
       ensureRim(scene);
-      if (!rim || !camera) return;
+      if (!rim || !camera || !rimDir) return;
       // Behind and slightly above the subject, opposite the camera, so edges
       // catch light while faces stay in shadow.
-      const d = camera.getWorldDirection(new THREE.Vector3());
+      const d = camera.getWorldDirection(rimDir);
       rim.target.position.set(camera.position.x + d.x * 10, 0, camera.position.z + d.z * 10);
       rim.position.set(
         rim.target.position.x + d.x * 9 - d.z * 4,
@@ -138,9 +154,6 @@
       );
       rim.target.updateMatrixWorld();
     }
-
-    const originalRender = renderer.render;
-    const V3 = typeof THREE !== 'undefined' ? THREE.Vector3 : null;
 
     const darkRender = function (scene, camera) {
       if (document.hidden) return;
@@ -158,21 +171,22 @@
       const bg = scene && scene.background && scene.background.isColor ? scene.background : null;
       const fog = scene && scene.fog ? scene.fog : null;
       const fogCol = fog && fog.color ? fog.color : null;
-      const bgOld = bg ? bg.clone() : null;
-      const fogOld = fogCol ? fogCol.clone() : null;
+      if (bg && bgOld) bgOld.copy(bg);
+      if (fogCol && fogOld) fogOld.copy(fogCol);
       const fogFar = fog && typeof fog.far === 'number' ? fog.far : null;
       const fogNear = fogFar !== null ? fog.near : 0;
-      const lights = [];
+      lightObjs.length = 0;
+      lightVals.length = 0;
 
       if (V3 && camera) placeRim(scene, camera);
 
       if (scene && scene.children) {
         for (const o of scene.children) {
-          if (o === rim) { lights.push([o, o.intensity]); o.intensity = frameGrade.rim; continue; }
-          if (o.isDirectionalLight) { lights.push([o, o.intensity]); o.intensity *= frameGrade.sun; }
-          else if (o.isHemisphereLight) { lights.push([o, o.intensity]); o.intensity *= frameGrade.hemi; }
-          else if (o.isAmbientLight) { lights.push([o, o.intensity]); o.intensity *= frameGrade.ambient; }
-          else if (o.isPointLight || o.isSpotLight) { lights.push([o, o.intensity]); o.intensity *= frameGrade.spark; }
+          if (o === rim) { lightObjs.push(o); lightVals.push(o.intensity); o.intensity = frameGrade.rim; continue; }
+          if (o.isDirectionalLight) { lightObjs.push(o); lightVals.push(o.intensity); o.intensity *= frameGrade.sun; }
+          else if (o.isHemisphereLight) { lightObjs.push(o); lightVals.push(o.intensity); o.intensity *= frameGrade.hemi; }
+          else if (o.isAmbientLight) { lightObjs.push(o); lightVals.push(o.intensity); o.intensity *= frameGrade.ambient; }
+          else if (o.isPointLight || o.isSpotLight) { lightObjs.push(o); lightVals.push(o.intensity); o.intensity *= frameGrade.spark; }
         }
       }
 
@@ -189,10 +203,10 @@
       } finally {
         work += performance.now() - now; draws++;
         renderer.toneMappingExposure = oldExposure;
-        if (bg) bg.copy(bgOld);
-        if (fogCol) fogCol.copy(fogOld);
+        if (bg && bgOld) bg.copy(bgOld);
+        if (fogCol && fogOld) fogCol.copy(fogOld);
         if (fogFar !== null) { fog.far = fogFar; fog.near = fogNear; }
-        for (const [o, v] of lights) o.intensity = v;
+        for (let i = 0; i < lightObjs.length; i++) lightObjs[i].intensity = lightVals[i];
       }
     };
     renderer.render = darkRender;
@@ -247,6 +261,7 @@
       if (last && elapsed >= 4500) {
         const fps = frames * 1000 / elapsed;
         const drawCost = work / Math.max(1, draws);
+        window.NOMAD_PERF?.packedStats?.(draws * 1000 / elapsed);
         const targetFPS = Math.min(60, 1000 / refresh);
         // Let the existing 3-second FX quality watchdog reduce particles first.
         slowWindows = fps < 28 ? slowWindows + 1 : 0;
