@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>THE ASHEN WORLD: ECHOES OF RUIN</title>
+<meta name="claude:search" content="เกมแอ็กชัน RPG โลกเปิด 3 มิติ แดนไทยดาร์กแฟนตาซี เล่นเป็น Kael, Vex-09, Nyx, Mekha และ Krieng สู้บอสหกตน เยาวราชเก่า สะพานเจ้าพระยา ป่าเจดีย์ ร่อนว่าว ปีนเขา ขี่พญานาค เล่นบนมือถือและคอมได้. Open world dark fantasy action RPG set in a ruined Thailand, five heroes, six bosses, gliding and climbing.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b0e11"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Ashen World"><meta name="description" content="เกมแอ็กชัน RPG โลกเปิด 3 มิติ แดนไทยดาร์กแฟนตาซี เล่นในเบราว์เซอร์ได้เลย"><meta property="og:type" content="website"><meta property="og:title" content="THE ASHEN WORLD: ECHOES OF RUIN"><meta property="og:description" content="เกมแอ็กชัน RPG โลกเปิด 3 มิติ แดนไทยดาร์กแฟนตาซี เล่นในเบราว์เซอร์ได้เลย"><meta property="og:url" content="https://talithayuyut-a11y.github.io/ashen-world/"><meta property="og:image" content="https://talithayuyut-a11y.github.io/ashen-world/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="game.css"></head>
+<body>
+<canvas id="cv" aria-label="โลกของเกม THE ASHEN WORLD"></canvas>
+<div id="vig" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
+<section id="title"><div id="tpic" aria-hidden="true"></div><div id="tx0"><h1>THE ASHEN <span>WORLD</span><small>ECHOES OF RUIN</small></h1><p>ปลุกศาลลมห้าแห่ง แล้วล้มปีศาจหกตนที่เฝ้ามันไว้</p>
+  <div id="load"><div class="lb"><i id="lb"></i></div><span id="lt">กำลังปั้นภูเขาและแม่น้ำ</span></div><button id="go" hidden>เริ่มเกม</button></div></section>
+<section id="hud" hidden>
+  <div id="me"><div class="bars"><strong id="hname"></strong><span id="hpt"></span><div class="bar hp"><i id="hpb"></i></div><div class="bar st"><i id="stb"></i></div><div class="bar en"><i id="enb"></i></div></div>
+    <div class="info"><span class="chip" id="clk"></span><span class="chip soul"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><b id="slc">0</b></span><span class="chip"><svg viewBox="0 0 24 24"><path d="M5 21C5 11 9 4 20 3c0 10-5 14-12 14M5 21l9-11"/></svg><b id="fc">0</b></span></div></div>
+  <div id="obj"><strong id="ot"></strong><span id="os"></span><b id="od"></b></div>
+  <div id="tr"><button id="pfb" aria-label="เปลี่ยนตัวละคร"><img id="pf" alt=""></button><button id="gear" aria-label="เมนู"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><button id="mini" aria-label="เปิดแผนที่"><canvas id="mm" width="232" height="232"></canvas></button></div>
+  <div id="hs" hidden></div>
+  <div id="bb" hidden><div class="bt"><strong id="bn"></strong><span id="be"></span></div><div class="bar boss"><i id="bl"></i><i id="bh"></i></div></div>
+  <div id="tb" hidden><i id="tbh"></i></div><div id="dns" aria-hidden="true"></div>
+  <div id="skn" aria-hidden="true"><strong></strong><span></span></div>
+  <div id="race" hidden></div><div id="wp" hidden aria-hidden="true"><i></i><b></b></div>
+  <svg id="sr" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="17"/></svg>
+  <div id="joy"><i></i></div>
+  <button id="use" hidden><kbd>E</kbd><span id="ul"></span></button>
+  <div id="pad">
+  <button id="atk" class="rb"><svg viewBox="0 0 24 24"><path d="M19.500 4.500L18.800 8 9.500 17.300 6.700 14.500 16 5.200zM16.500 7.500L9 15M5.200 13l5.800 5.800M7.700 16.300L4 20"/></svg><span>โจมตี</span><kbd>J</kbd></button>
+  <button id="skb" class="rb"><svg viewBox="0 0 24 24"><path d="M12 21c-4 0-6.500-2.500-6.500-6 0-4 4-5.500 4-10.500 3 1.500 4.500 4 4.300 6.800 1-.5 1.700-1.500 1.900-2.600 1.700 1.600 2.800 3.700 2.800 6.300 0 3.500-2.500 6-6.500 6zM12 21c-1.800 0-2.800-1.200-2.800-2.900 0-1.900 1.800-2.600 2.300-4.600 1.900 1.100 3.300 2.700 3.300 4.600 0 1.700-1 2.900-2.800 2.900z"/></svg><span id="skl">สกิล</span><kbd>E</kbd></button>
+  <button id="ulb" class="rb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22M5 5l2.300 2.300M16.700 16.700L19 19M19 5l-2.300 2.300M7.300 16.700L5 19M14.500 8a5 5 0 0 1 0 8"/></svg><span>ไม้ตาย</span><kbd>R</kbd></button>
+  <button id="dge" class="rb"><svg viewBox="0 0 24 24"><path d="M3 12h13M11.500 7.500L16 12l-4.500 4.500M20 5.500v13M3 8h5M3 16h5"/></svg><span>หลบ</span><kbd>C</kbd></button>
+  <button id="jump" class="rb"><svg viewBox="0 0 24 24"><path d="M12 20V7M7 11.500L12 6l5 5.500M6 4h12"/></svg><span id="jl">กระโดด</span><kbd>Space</kbd></button>
+  <button id="run" class="rb"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.500 6l6 6-6 6"/></svg><span id="rl">วิ่ง</span><kbd>Shift</kbd></button>
+  <button id="potb" class="rb" aria-label="ดื่มยา"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5l-4 5a5 5 0 0 0 4 8h2a5 5 0 0 0 4-8l-4-5V3M8 14h8"/></svg><b id="potn">3</b><span>ยา</span><kbd>F</kbd></button></div>
+</section>
+<div id="dead" hidden><strong>เจ้าดับสิ้นแล้ว</strong><span>กำลังกลับไปที่กองไฟ</span></div>
+<div id="toast" role="status"></div>
+<div id="banner"><strong></strong><span></span></div>
+<button id="dlg" hidden><strong id="dn"></strong><span id="dt"></span><small>แตะเพื่อไปต่อ</small></button>
+<div id="tf" aria-hidden="true"></div>
+<div id="tour" hidden><div id="tc"><small></small><strong></strong><span></span></div><div class="tb"><button id="tx">จบทัวร์</button><button id="tn">ที่ต่อไป</button></div></div>
+<section id="panel" hidden><div class="pw"><button id="px" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div id="pmap"><canvas id="bm" aria-label="แผนที่แดนเถ้า"></canvas><button id="nwc" hidden style="display:none"></button><div><h2>แผนที่แดนเถ้า</h2><p class="lg"><span><i class="n"></i>ของใหม่ แตะเพื่อไป</span> <span><i class="a"></i>ศาลที่ยังเงียบ</span> <span><i class="b"></i>ศาลที่ปลุกแล้ว</span> <span><i class="c"></i>กองไฟ</span> <span><i class="d"></i>ลานบอส</span> <span><i class="e"></i>สถานที่จริงของไทย</span></p><div id="sl"></div></div></div>
+  <div id="pshop"><svg class="orn" viewBox="0 0 300 34" aria-hidden="true"><path d="M0 17h112M300 17H188M118 17l5-4 5 4-5 4zM172 17l5-4 5 4-5 4z"/><path d="M150 3l13 14-13 14-13-14z"/><circle cx="150" cy="17" r="5.500"/><path d="M150 6v5.500M150 22.500V28M141 17h3.500M155.500 17h3.500"/></svg><h2 id="ph"></h2><p id="pc"></p><div id="pl"></div></div>
+  <div id="pset"><svg class="orn" viewBox="0 0 300 34" aria-hidden="true"><path d="M0 17h112M300 17H188M118 17l5-4 5 4-5 4zM172 17l5-4 5 4-5 4z"/><path d="M150 3l13 14-13 14-13-14z"/><circle cx="150" cy="17" r="5.500"/><path d="M150 6v5.500M150 22.500V28M141 17h3.500M155.500 17h3.500"/></svg><h2>พักไว้กลางเถ้า</h2>
+  <h3>ช่วยเล่น</h3><p>โหมดง่ายลดความเสียหายที่ได้รับครึ่งหนึ่ง กล้องช่วยหันหาบอสและทางเดินให้เอง ถนอมสายตาลดจอสั่นและแสงวาบ</p><div class="seg opt"><button data-o="ez" id="oez"><strong>โหมดง่าย</strong><span></span></button><button data-o="cam" id="ocam"><strong>กล้องช่วย</strong><span></span></button><button data-o="soft" id="osoft"><strong>ถนอมสายตา</strong><span></span></button></div>
+  <h3>ข้อมูลเซฟ</h3><p>เกมเซฟอัตโนมัติในเครื่องนี้ทุกวินาที ส่งออกเก็บไว้เพื่อสำรองหรือย้ายเครื่อง</p><div class="seg"><button id="exp">ส่งออก JSON</button><label class="fb"><input type="file" id="imp" accept=".json,application/json">นำเข้าไฟล์ JSON</label><button id="impt">วางเซฟ</button></div><textarea id="sj" hidden spellcheck="false" aria-label="ข้อความเซฟ"></textarea>
+  <h3>ความละเอียดภาพ</h3><p>เปลี่ยนแล้วเกมจะโหลดใหม่ โหมดภาพถ่ายละเอียดที่สุด แต่เครื่องร้อนเร็วและแบตหมดไว ถ้ากระตุกให้ลดลงมา</p><div class="seg"><button data-q="0">ลื่น</button><button data-q="1">กลาง</button><button data-q="2">สวย</button><button data-q="3">ภาพถ่าย</button></div>
+  <h3>เวลาและเสียง</h3><div class="seg"><button id="noon">ไปตอนเช้า</button><button id="nite">ไปตอนค่ำ</button><button id="snd">ปิดเสียง</button></div>
+  <h3>ตัวละครของคุณเอง</h3><p>ใช้ไฟล์ .glb แทนรูปร่างตัวละคร ถ้ามีท่าชื่อ idle, walk, run, jump เกมจะใช้ให้เอง</p><div class="seg"><label class="fb"><input type="file" id="cf" accept=".glb,model/gltf-binary">เลือกไฟล์ตัวละคร</label><button id="cd">ใช้ตัวละครเดิม</button></div>
+  <div class="seg"><button id="rst">เริ่มเกมใหม่</button></div>
+  <p class="keys">คีย์บอร์ด: WASD เดิน, ลากเมาส์หมุนกล้อง, คลิกหรือ J โจมตี, E หรือ Q สกิล, R ไม้ตาย, C หลบ, F ดื่มยา, 1 ถึง 5 เปลี่ยนตัวละคร, Space กระโดด กางและหุบว่าว, Shift วิ่งหรือพุ่ง, M แผนที่</p></div></div></section>
+<script src="js/title.js"></script><script src="js/nomad-vfx.js"></script><script src="js/nomad-raid-fx.js"></script><script src="js/nomad-raid-ults.js"></script><script src="js/nomad-sfx.js"></script>
+<script type="module" src="js/game.js"></script>
+</body></html>
