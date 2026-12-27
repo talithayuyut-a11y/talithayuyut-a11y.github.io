@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Dungeon Lava V56 R7.11 P5 · ดันเจี้ยนลาวา Voxel RPG</title>
+<title>Dungeon Lava V56 R7.11 P7 · ดันเจี้ยนลาวา Voxel RPG</title>
 <meta name="claude:search" content="A playable open-world voxel idle RPG prototype. A party of six blocky heroes (knight, berserker, rogue, archer, mage, cleric) explores a block world from a village meadow through forest and stone highlands to a lava wasteland with a demon castle, auto-fighting roaming monster packs. Players move by keys or tapping, toggle auto-hunt, level up, upgrade weapons with gold and collect offline rewards. Similar to idle MMO and Minecraft-style adventure games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -10246,7 +10246,7 @@ function nfxM(){
  return NFXM;
 }
 function nfxSafe(f){try{return f()}catch(e){if(!nfxSafe.w){nfxSafe.w=1;console.warn('NomadVFX',e)}}}
-function nfxWarm(){if(nfxOn())nfxSafe(()=>{nfxM();NFXF.warm(renderer,cam);NFXF.clear()})}
+function nfxWarm(){if(nfxOn())nfxSafe(()=>{nfxM();if(pxOn()){const x=pxInit();x.put('hit',new THREE.Vector3,.01,PXSMOKE);x.tick(0)}NFXF.warm(renderer,cam);NFXF.clear();PXSPK&&PXSPK.clear()})}
 function nfxShake(v){if(S.gfx.cam&&!reduced42.matches)shake=Math.max(shake,v)}
 /* during a hero cutscene only the caster and the target are on stage */
 function nfxStage(...who){return !reel42?.hero||who.some(u=>u&&(u===reel42.u||u===reel42.t))}
@@ -10293,9 +10293,48 @@ function nfxUlt(u,k,pat,el,look,R,T,from,to,ok){
   if(hero&&!look)NFXM.ult(k,o);else NFXM.pattern(pat,{...o,el:look?NFXM.elOfHex(UR49[look].fx[0]):el});
  });
 }
+/* ===== PIXEL SPARKS · small sprite accents on top of the VFX pack =====
+   Pictures only: damage, timing, targets, saves, network and sound are not touched.
+   Sprites were built with spritefx (MIT, (c) 2026 Long Nguyen, github.com/HoangLong256/spritefx) and store ramp steps, not colours,
+   so one small sheet takes every hero's own colours. All sparks share one draw call; idle cost is zero.
+   Off switch: Settings > "ประกายพิกเซล", kept in localStorage 'dlPixelFx', outside the save file. Off by itself at low effect quality. */
+const PXD={"W":512,"H":202,"m":{"hit":[34,26,15,0,10,17,13],"crit":[54,62,9,26,12,27,31],"puff":[32,26,16,150,26,16,19]},"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAADKCAQAAAB5nTCKAAAMbUlEQVR42u3d6ZWjOhCA0ao5L4AOSCEQkEJQQISggDqDej8EZscSCLz0d/ucmbbbkgxWaQODCAAAAAAAAAAAAABks4Jnr8yjCn+6TGfT/4Ev52xa2eeP78pDzNsshO1Y+HqCF1/l316VH6q7t6P91jiP472vt/H/xTSO+l1nzkRLs4gqJhJeOgoB7mwARKQ16f51BzKPmvJIPyJOoh7Lw0lrraXfyvPot8aZiDd3dF+pMz80hyqnJgJMBfAOdqtxH/hRRJqDFf58Hr4L/JRHlHAiFzmRw3QMczQPEWdpW6LKyfWEMzkcLff+MvGiEYBI6Pp9dzj8+753PJ4obUDcJA9XnEtrrTkLKuLEdaHriiYTbffqaR792kJm82PL/dFPJnLGAtNJWFR3YEzm7OzEJRIxX+a/5/Peei3/kWak0WnDUZ7HPEVrjUaNp953tz80ZOawO17Iei+hwv6ff4bOikcR9P9MAe6dArQW5dwUwJtIlKHHjAdGNCngp/390XHRMAVw5g4Gdj8aiJryO5LLpFE3V2FCwQThqxoAb30lby0e7IP8aPnwdXn4rhEJ2jcHZRXVmUgUeQSst/IZfB8cQ5AQLnjrBmDcsxyp8ilwpnnIgcCRWfDKwXcyBN7B5bPpyn/hcQDCHcKJQK86EUje4FxCQDgV+FNPBQYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyN+7jhb7ABCupAXgzXrlb+uf//HhAsK9kYDP4u3EdaIZlgPfMSxn0Qx4s17ZG4tlrAHgzx66ii+/ryVoACAiw83NW7t+aYwlMvnjRyQZlr3twNzz2aBwBKDFN/JiWFZw2/Q7B+YsleHiExMrVDGTPzPSaO2GRsBGd1imAcDRJuD54NFXOhabl8tnV+ZhQM6gHB+wCOgW88f5qRfe0qvOi/rstA5nzqJes8bRchtx0ADMBd2fs6a/hGqzf7fTM3pzNbdel41NO503a/0BeRRnab080tTgEw4DBnUi0lofHO7R36fnXMXwT727t7XRRno2VgzKqG7jIJmvOdKYNDdRo6atGPJ3LJ/inc8DaDQF/u8kTH67/ripWnmDijhZa2xc1ZHGdIITRSSIs1h5UjNvbtanNfGC8N8qi0qPQycCuS7oU1B6S42Bu+BN9ZOOobn5tdoTjXlZQb25bixzVVkiUf1sSdWbvyT815ubWk3NWs40NZ+ooDr8bnygP3rNYTL3OLes/63Ra4/Jx1GDVres1vr80tiiUW8iQVuLVZsab3EyRUqlLH+vNcYYl7X3qG5J15ZFA1DUBPxctOvvKau1FOrtaMgfq4f/MKVoHuOLobGp36x5i91aSSo3lRWvmEBZHNWhvomp39TsNQnXh/+dZcnNp9VpWcXyN4X/MAK4fqQxnuDIpWONtNYQddi260Y1fVUdL242ev0ZDq5r3ILe9c3DoHecCxP13vC/qyzNnfG5yYLcECr94ay6A75laX1J9XdLKm3ctIWLShoqrh+VdG0FTisbaf9dHyp9c9PoHSdUpe0KetfpW+G28Pd2V1l8GxCQ97yqwht+p3o+Mw8Xtorzsn70yp5rPtpwF/Zi8ynAlcM9pgCfOQVgEfDGspaLgFcGzHwRMHT/u0uWA9cWAZ3JJRMcFgE5DPiBhwG9jUN/OAzYHyG4IiTnhwGdebmqtLA4DOi6LQ43HhSsvUrEYcCb1wCGoeSPRokSLv1me9udm5fK+tH06MqS+uBrtFGRKN7Sb1do1FvQoEOpURuN1bfPdaX0Q+XwOBk5nW155ar18jSkmjPbeVmLF9gt1wr+W2cCxkd/n1aUU88fL5vdNTqMLX66YKy/PBJHg/04eVS7LN9Vymm/O4RlqNzgrPWLQ1gGjeKt3jaulTUp99Zq7UTk3lHBlzc3raWf4fTVtedrBcq4Yk6/DFSzyu5f7cBX7kG8jctq7cqy3vNeNu6CT+9d1tK/fLzhzdv0a7LjzW2rfrD71cRb3WB5du0BuegKi8vvHtb6OnD6bIa9dG/QyVtdyOZ7g/LWLVv2u8sLgtSrZjkXBLnxoqf2iceQ29GnsTY6q7kPue7geN2BS4JxSbCPuPjo+Qbb2fJz5xJnXBSUi4LK3z1jbbMBqNA9zEctdALveGcAPhQahEs6h+VVFLjlGDcGAU1N9VrIhU0AVslvaACc0V0CYLQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADdwdlf6jVda/ZKUjxX3aK3Rc6/Nz6F2+mlARb0ufXql7x49crFHvNp+1A4l+XH6PodFehqAPxNAr0vfTqr/fi7rr83P4Yr0fVCGjBDeTp/TBDgbgn+Ug4mIOotDI6DPe34/Tb8R8zQAbxnAIr/2o2cCyEl8vPZsAJ5L3y6q/3YOzvzKa/NzuCN92A3gtfQprEPWGGD+Xvv0o7Q7cbvaAExqxDzu/xGYa8HX/2w/U5K+tdZ+LT3f2vOG4vfx6l9bVom9HIa/RXHi5Hj64fHZ9CV8Rp6vTu8L0zvz4kXEi99Nm14bns7nXea2hFEK16Vyi9T/3jcIlyF1NIBLw3f++/KZkvStpda3/wj2K2RrMm6pu9zc6oeXN+44O2757PRyycJf2XJeWDQRe+nD5PXnlwOHnt91HcMNDUBZwK6l7v8dh9SxAC4L33mFW27Hr5Wld134PoZvxyriV02G7sth/ZX56f1qzxq1LH3IXANY9t4br9StxiZq+hnn4kb53DICWAZsSYNQO4BLwreGuBvG8VAecdIMbFXfdjlXXG04Xt0rN3ru4FXYyOGu9HsD+PA0pPdHC0P4jvf1tBnY6gymKR/PSdSoKe9lmn95fXhJALebQ+i8HOLJAI4XBnCN/PcCaO0vy7HDVgCtPR8vCMCz6Tf3rJ5P32ijx9M33c94W8MsT7+TPmqc5dBo/3zISr+2r6Ou/00KDvU/GoFZA/LveR++HIqXD+eP9+DfaLuK7oVwLM45FgdAOBmA4fSeORPA/fZPA/hsnnGWZ8g6D2CtWQvZ6fenG8/T901xWKRzs/T/yhbjXhkc7yEWvyYemsvHS8Ye79DglX3CYdEoPA+gtU6kJICv6YSi5k0EhpFHODFCipqX4l/9YW6j8WRV3Uv/o+fSny3/WQVOf42TPRnP9MqLRyUBFAvf/7LChMWgej/9/K8pdVnQjwfQ/TsannteqacD8PL+c3jH07FESRimAG5W9mdO+qjnJkV7k4aYdyJQ6vl/tDVXFHzzccP8sENOHkOZ0/Lz0qfDblvlx6eVcZ5+2mvnvf/lzN0Vlb+3ZNgUDUCXJ7KUpG9077nnORxNn5fnvenTST7HR6jOzq9zbC3lHU+fHY6xcNPT7k7V70gTMpw3V56+tf64+4/Ow7mk+oo02to4fH/0+HJf2V4cb/+RAfTWybh56Z3Nq9mrw29co16T/jvpPcd9jzQh8/Q/J6qeKwj/9Ypz9B0cC9+1XM5V3bITkd8vPSB/+dQXAAAAAAAAAAAAAAAAAAA+iL04PfBH/Mu+souJieUF1+aVYSwjdG1S2vHQX6a3k+kB+fIvA23cwcQetyPIuC9JuvTQ7KuP9ridge1+AclG72telmV9dclG22Wz//PysJfeL2H5noF7GoDNO5hY/lVJn6bfbwRstRwTnYX2fvDayvvMawSm6fXQCCSrqcxqBIA7pwDLSw04m/XKu4ERnzU22g2ttXCKoN2AXB+/lffgQ0p90iDa6L2WN6j6KEUPT2CUdQy8cA0gY358pFrnzKp1Ja2NguLZBEJnjYBNpgXPAmtZ0pEt1ce22onxGI0A3qgB0Of9/+6kQEc5aEHvrUUBPO69x3np6khgfaQxLUmLA9geW2unj10wEcC9awCP+4fYYmA/zGy3quaodx7SRx3dmDg7/eyGyDpZSLSD6ctm3uXzeFsdvxDEeGP/PbteatTFEtxWQG1fgfVY+nnoPhtB6MZjzVxg05M98LKcs8HPYiBeMwWIy8DrF+Cs+B4v5emnM+jcAfwyvZ26CqK9/IQkwh93jgCensiTOa/dSZ8XFLoTPlqwlGgvDD49mQfTB8hLb4nsbCWQ89e2beN8wuz0cu7GyGf771enB+Qdz9InLIA/eR6AfM6dCAAAAAAAAAAAAAAAAIC/5X92nuJBdobIjgAAAABJRU5ErkJggg=="};
+var PXSPK=null,PXOFF=(()=>{try{return localStorage.getItem('dlPixelFx')==='0'}catch(e){return false}})();
+function pxOn(){return !PXOFF&&nfxOn()&&(S.gfx.q|0)>0}
+function pxInit(){
+ if(PXSPK)return PXSPK;
+ const N=24,T=THREE,g=new T.InstancedBufferGeometry(),A={},live=[];
+ g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));g.setIndex([0,1,2,0,2,3]);
+ for(const [k,n] of [['pxP',3],['pxS',4],['pxR',4],['pxA',3],['pxB',3],['pxC',3],['pxD',3]]){A[k]=new T.InstancedBufferAttribute(new Float32Array(N*n),n);A[k].setUsage(T.DynamicDrawUsage);g.setAttribute(k,A[k])}
+ g.instanceCount=0;
+ const t=new T.Texture(),im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src=PXD.src;t.flipY=false;t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;
+ const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{map:{value:t}},transparent:true,depthWrite:false,toneMapped:false,
+  vertexShader:'attribute vec3 pxP,pxA,pxB,pxC,pxD;attribute vec4 pxS,pxR;varying vec2 u;varying vec3 a,b,c,d;void main(){a=pxA;b=pxB;c=pxC;d=pxD;u=pxR.xy+vec2(position.x+.5,.5-position.y)*pxR.zw;vec4 v=modelViewMatrix*vec4(pxP,1.);v.xy+=position.xy*pxS.xy+pxS.zw;v.xyz*=1.-min(1.7,-v.z*.3)/max(.001,-v.z);gl_Position=projectionMatrix*v;}',
+  fragmentShader:'uniform sampler2D map;varying vec2 u;varying vec3 a,b,c,d;void main(){vec4 k=texture2D(map,u);if(k.a<.5)discard;float s=floor(k.r*255./60.+.5);vec3 q=s<.5?mix(a,b,.5):s<1.5?b:s<2.5?mix(b,c,.6):s<3.5?c:d;gl_FragColor=vec4(q,1.);}'}));
+ m.name='PixelSparks';m.frustumCulled=false;m.renderOrder=21;m.visible=false;NFXF.group.add(m);
+ const rgb={},hex=h=>rgb[h]||(rgb[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));
+ const put=(k,p,sz,cols,flip)=>{if(live.length>=N)live.shift();live.push({k,p,sz,c:cols.map(hex),t:0,f:flip?-1:1})};
+ const tick=dt=>{
+  let n=0;
+  for(let i=0;i<live.length;i++){const s=live[i],[w,h,per,y0,fr,ax,ay]=PXD.m[s.k],f=s.t*30|0;if(f>=fr){live.splice(i--,1);continue}s.t+=dt;
+   const x=f%per*w,y=y0+(f/per|0)*h,W=w*s.sz,H=h*s.sz;
+   A.pxP.array.set([s.p.x,s.p.y,s.p.z],n*3);A.pxS.array.set([W*s.f,H,(.5-(ax+.5)/w)*W*s.f,((ay+.5)/h-.5)*H],n*4);A.pxR.array.set([x/PXD.W,y/PXD.H,w/PXD.W,h/PXD.H],n*4);
+   A.pxA.array.set(s.c[0],n*3);A.pxB.array.set(s.c[1],n*3);A.pxC.array.set(s.c[2],n*3);A.pxD.array.set(s.c[3],n*3);n++}
+  g.instanceCount=n;m.visible=n>0;if(n)for(const k in A)A[k].needsUpdate=true;
+ };
+ return PXSPK={put,tick,live,mesh:m,clear(){live.length=0;g.instanceCount=0;m.visible=false}};
+}
+const PXSMOKE=['#2c2630','#55505c','#8a848c','#c0b8b8'];
+function pxHit(u,p,el,kind){
+ if(!pxOn())return;const f=pxInit(),now=NFXF.now,big=BIG(u.kind)?1.35:1,q=p.clone();
+ if(u.hp<=0)f.put('puff',p.clone().setY(p.y+.45),.066*big,PXSMOKE,Math.random()<.5);
+ if(u.pxT>now&&kind!=='c')return;u.pxT=now+.08;
+ q.x+=rnd(-.2,.2);q.y+=1.1*big+rnd(-.15,.25);f.put(kind==='c'?'crit':'hit',q,(kind==='c'?.044:.05)*big,NFXF.palette[el]||NFXF.palette.light,Math.random()<.5);
+}
+/* ===== end of pixel sparks ===== */
 function nfxHit(u,kind){
  if(!nfxOn())return false;
- if(nfxStage(u)&&u.root.visible)nfxSafe(()=>{nfxM();const p=nfxPos(u);if(u.side==='h')NFXM.hurtHero(p);else NFXM.hit(p,ATK&&ATK!==u?nfxEl(ATK):'light',BIG(u.kind)?1.35:1,kind==='c')});
+ if(nfxStage(u)&&u.root.visible)nfxSafe(()=>{nfxM();const p=nfxPos(u);if(u.side==='h')NFXM.hurtHero(p);else{const el=ATK&&ATK!==u?nfxEl(ATK):'light';NFXM.hit(p,el,BIG(u.kind)?1.35:1,kind==='c');pxHit(u,p,el,kind)}});
  return true;
 }
 function nfxMend(u){if(!nfxOn())return false;if(nfxStage(u)&&!(u.nfxMendT>NFXF?.now)){nfxSafe(()=>{nfxM();u.nfxMendT=NFXF.now+.35;NFXM.mend(nfxPos(u))})}return true}
@@ -10325,7 +10364,7 @@ const NFXV={
 let VFX0=null;function vfxOld(){return VFX0||(VFX0=makeVFX0())}
 const VFX={},VFXQ={}; /* VFXQ: calls that the pack replaces outright; silent while it is on */
 for(const k in NFXV){VFX[k]=(...a)=>nfxOn()?nfxSafe(()=>{nfxM();NFXV[k](...a)}):S.gfx.fx&&vfxOld()[k](...a);VFXQ[k]=(...a)=>{if(!nfxOn()&&S.gfx.fx)vfxOld()[k](...a)}}
-VFX.clear=()=>{NFXWATCH.length=0;NFXF&&NFXF.clear();VFX0&&VFX0.clear()};
+VFX.clear=()=>{NFXWATCH.length=0;NFXF&&NFXF.clear();PXSPK&&PXSPK.clear();VFX0&&VFX0.clear()};
 let nfxT=0,nfxN=0,nfxWas=nfxOn();
 VFX.tick=(dt,rdt)=>{
  const on=nfxOn();if(on!==nfxWas){if(on)VFX0&&VFX0.clear();else VFX.clear();nfxWas=on}
@@ -10334,7 +10373,7 @@ VFX.tick=(dt,rdt)=>{
   const q=S.gfx.q|0;if(NFXF.quality!==q)NFXF.setQuality(q);
   NFXF.setSolid(reel42?.hero?0:D71?.32:.62);
   for(let i=NFXWATCH.length-1;i>=0;i--){const w=NFXWATCH[i];if(NFXF.now>=w.until)NFXWATCH.splice(i,1);else if(!w.ok()){NFXF.cancel(w.g);NFXWATCH.splice(i,1)}}
-  nfxSafe(()=>NFXF.tick(dt,cam));
+  nfxSafe(()=>{NFXF.tick(dt,cam);PXSPK&&PXSPK.tick(dt)});
  }
  nfxT+=rdt;nfxN++;if(nfxT>3){const fps=nfxN/nfxT;if(fps<26&&S.gfx.q>0){S.gfx.q--;toast('gem','ลดคุณภาพเอฟเฟกต์อัตโนมัติ ('+['ต่ำ','กลาง','สูง'][S.gfx.q]+')');}nfxT=0;nfxN=0}
 };
@@ -11506,8 +11545,9 @@ if(S.gfx.grade==null)S.gfx.grade=1;
  $('#setB').insertAdjacentHTML('afterbegin',`<div class="row"><span>โทนภาพแฟนตาซี</span><span style="display:flex;gap:6px">${V.levelNames.map((n,g)=>`<button data-st="grade" data-v="${g}" class="${(S.gfx.grade|0)===g?'on':''}">${n}</button>`).join('')}</span></div>`);};}
 $('#setB').addEventListener('click',e=>{const b=e.target.closest('[data-st="grade"]');if(!b)return;
  S.gfx.grade=+b.dataset.v;window.NomadVisualV46&&window.NomadVisualV46.setLevel(S.gfx.grade);save();renderSet();},true);
+$('#setB').addEventListener('click',e=>{if(!e.target.closest('[data-st="px"]'))return;PXOFF=!PXOFF;PXSPK&&PXSPK.clear();try{localStorage.setItem('dlPixelFx',PXOFF?'0':'1')}catch(_){}renderSet()},true);
 $('#setB').addEventListener('click',e=>{if(!e.target.closest('[data-st="nfx"]'))return;NFXOFF=!NFXOFF;try{localStorage.setItem('dlVfxPack',NFXOFF?'0':'1')}catch(_){}renderSet()},true);
-{const _rs=renderSet;renderSet=function(){_rs();$('#setB').insertAdjacentHTML('afterbegin',`<div class="row"><span>แพ็กเอฟเฟกต์ใหม่</span><span><button data-st="nfx" class="${NFXOFF?'':'on'}">${NFXOFF?'ปิด':'เปิด'}</button></span></div><div class="row"><span>คุณภาพเอฟเฟกต์</span><span style="display:flex;gap:6px">${['ต่ำ','กลาง','สูง'].map((n,q)=>`<button data-st="q" data-v="${q}" class="${S.gfx.q===q?'on':''}">${n}</button>`).join('')}</span></div><div class="row"><span>คัตซีนสกิล / อันติ</span><span><button data-st="reel" class="${S.gfx.reel42===0?'':'on'}">${S.gfx.reel42===0?'ปิด':'เปิด'}</button></span></div><div class="row"><span>เอฟเฟกต์กล้อง (สั่น/แฟลช/สโลว์)</span><span><button data-st="cam" class="${S.gfx.cam?'on':''}">${S.gfx.cam?'เปิด':'ปิด'}</button></span></div>`);};}
+{const _rs=renderSet;renderSet=function(){_rs();$('#setB').insertAdjacentHTML('afterbegin',`<div class="row"><span>แพ็กเอฟเฟกต์ใหม่</span><span><button data-st="nfx" class="${NFXOFF?'':'on'}">${NFXOFF?'ปิด':'เปิด'}</button></span></div><div class="row"><span>ประกายพิกเซล</span><span><button data-st="px" class="${PXOFF?'':'on'}">${PXOFF?'ปิด':'เปิด'}</button></span></div><div class="row"><span>คุณภาพเอฟเฟกต์</span><span style="display:flex;gap:6px">${['ต่ำ','กลาง','สูง'].map((n,q)=>`<button data-st="q" data-v="${q}" class="${S.gfx.q===q?'on':''}">${n}</button>`).join('')}</span></div><div class="row"><span>คัตซีนสกิล / อันติ</span><span><button data-st="reel" class="${S.gfx.reel42===0?'':'on'}">${S.gfx.reel42===0?'ปิด':'เปิด'}</button></span></div><div class="row"><span>เอฟเฟกต์กล้อง (สั่น/แฟลช/สโลว์)</span><span><button data-st="cam" class="${S.gfx.cam?'on':''}">${S.gfx.cam?'เปิด':'ปิด'}</button></span></div>`);};}
 $('#setB').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;if(b.dataset.st==='q'){S.gfx.q=+b.dataset.v;save();renderSet();}if(b.dataset.st==='reel'){S.gfx.reel42=S.gfx.reel42===0?1:0;end42();save();renderSet();}if(b.dataset.st==='cam'){S.gfx.cam=S.gfx.cam?0:1;save();renderSet();}},true);
 // ---------- v2.2: swipe to orbit the camera, full map, tidy HUD ----------
 {let lastX=null,moved=0;
