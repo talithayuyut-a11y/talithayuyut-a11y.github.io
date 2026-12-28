@@ -1,3 +1,8 @@
+/* โหลดไม่สำเร็จต้องบอกและให้กดโหลดใหม่ ไม่ค้างหน้าโหลดเงียบ ๆ (ใช้ได้แม้ตัวเกมยังไม่ทันเริ่มทำงาน) */
+if(typeof document!=='undefined')(function(){let done=0;const $=i=>document.getElementById(i),ready=()=>{const g=$('go');return g&&!g.hidden};
+  window.__stuck=m=>{if(done||ready())return;done=1;const t=$('lt'),g=$('go'),b=$('lb');if(t)t.textContent=m;if(b)b.style.width='0';if(g){g.textContent='โหลดใหม่';g.hidden=false;g.onclick=()=>location.reload()}};
+  const M3='เบราว์เซอร์นี้เปิดกราฟิก 3 มิติไม่ได้ ปิดแท็บอื่นแล้วโหลดใหม่ หรือเปิดลิงก์ใน Safari หรือ Chrome',MN='โหลดไฟล์เกมไม่ครบ เช็กอินเทอร์เน็ตแล้วโหลดใหม่';
+  addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')__stuck(MN);else if(/WebGL/i.test(e.message||''))__stuck(M3);else if(/game\.js|three\.module|import/i.test((e.filename||'')+(e.message||'')))__stuck('เปิดเกมไม่สำเร็จ แตะโหลดใหม่')},true)})();
 /* หน้าเปิดมีชีวิต: รูปเดียวแยกเป็นชั้น แล้วขยับจริงทุกส่วนด้วย WebGL2 เส้นเดียว (ไม่ใช้ไลบรารี)
    ทำงานใน worker ได้ ภาพจึงไม่ค้างตอนเกมกำลังโหลดโลก ถ้าเครื่องไม่รองรับจะทำงานในหน้าเว็บตามปกติ */
 (function(){
