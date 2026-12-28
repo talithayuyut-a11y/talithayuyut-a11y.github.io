@@ -190,3 +190,4 @@ body.trn #hud,body.trn #banner,body.trn #toast,body.trn #skn,body.trn #joy{visib
 @media(max-height:480px){#me{width:230px}#obj{top:calc(8px + var(--sa))}#bb{top:calc(14px + var(--sa))}#atk{bottom:38px}#obj{left:calc(262px + var(--sl));right:calc(232px + var(--sr))}#bb{right:calc(238px + var(--sr))}}
 @media(max-height:480px) and (max-width:740px){#me{width:176px}#obj{left:calc(210px + var(--sl));right:calc(226px + var(--sr))}#bb{left:calc(224px + var(--sl));right:calc(232px + var(--sr))}}
 @media(max-width:360px){#me{width:118px}.info{gap:6px}#hpt{font-size:12px}}
+button img,button .ico{pointer-events:none;-webkit-touch-callout:none;-webkit-user-drag:none}
