@@ -154,7 +154,7 @@ body.trn #hud,body.trn #banner,body.trn #toast,body.trn #skn,body.trn #joy{visib
 #tx0 h1.st{background:url(ti/logo.webp) center/contain no-repeat;mix-blend-mode:lighten}
 @media(orientation:landscape){#tx0{width:min(820px,86vw)}#tx0 h1{aspect-ratio:4.15/1}#tx0 #load,#tx0 #go{margin-left:auto;margin-right:auto}}
 #title:has(h1.lg) #tpic::after{display:none}
-@media(max-height:480px){#tx0{width:min(620px,74vw)}#tx0 #go{margin-top:4px}}
+@media(max-height:480px){#tx0{width:min(610px,72vw)}#tx0 #go{margin-top:15px}}
 .lgc canvas{position:fixed;inset:0;width:100%;height:100%}.lgc.gl{animation:none;width:0}
 
 /* ไอคอนปั้น 3 มิติ */
@@ -210,3 +210,7 @@ button img,button .ico{pointer-events:none;-webkit-touch-callout:none;-webkit-us
 #pth{position:absolute;left:50%;top:calc(14px + var(--sa));transform:translateX(-50%);display:flex;gap:14px;align-items:baseline;padding:6px 20px;background:linear-gradient(90deg,transparent,#0b0e11d8 18% 82%,transparent);white-space:nowrap}#pth[hidden]{display:none}#pth b{font:700 22px/1.4 var(--ser);color:#ffe0a8}#pth span{font-size:14px;color:var(--mu)}
 #hud:has(#pth:not([hidden])) #obj,#hud:has(#pth:not([hidden])) #wp{display:none}@media (orientation:portrait){#pth{top:calc(112px + var(--sa))}}
 #tbn{position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);font-size:12.5px;font-weight:600;white-space:nowrap;color:#ffc27a;text-shadow:0 1px 3px #000}
+
+/* พลิกจอ: ภาพไม่ยืด แล้วค่อยเผยเฟรมใหม่ */
+#cv,#tpic canvas,.lgc,canvas.lg3{object-fit:cover}#cv{transition:opacity .3s}#tx0,#hud{transition:opacity .25s}
+html.rot #cv,html.rot #tpic,html.rot #tx0,html.rot #hud,html.rot .cs,html.rot .uc{opacity:0!important;transition:none!important}#tpic{transition:opacity .35s}

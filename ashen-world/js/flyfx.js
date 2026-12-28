@@ -69,6 +69,8 @@ export class FlyFX{
     this.v=V();this.w=V();this.pv=V();this.tp=[V(),V(),V(),V()];this.e=0;this.e2=0}
   ring(p,dir,s=3,d=.55,del=0){const r=this.rg[this.ri++%4];r.m.position.copy(p);this.w.copy(p).add(dir);r.m.lookAt(this.w);r.t=-del;r.d=d;r.s=s;r.v.copy(dir);r.m.material.uniforms.sd.value=Math.random()}
   spr(o,p,n,vel,r=.1,add=1){const f=this.fx;if(!f||!f.prim)return;const c={type:TY[o.type],p:p.clone(),n,shape:'ball',r,spd:[.1,.9],life:o.life,size:o.size,add,col:o.col,up:o.up,g:-999};if(o.spin)c.spin=o.spin;if(vel){c.dir=vel;c.spread=.16;c.spd=[.5,2.6]}f.prim.spr(c)}
+  // กระโดดซ้ำ: วงประจำธาตุใต้เท้า + อนุภาคพุ่งลง
+  djump(p,hero){const E=EL[hero]||EL.kael,U=this.U;if(hero!=this.hero){this.hero=hero;U.ca.value.set(E.a);U.cb.value.set(E.b);U.dk.value.set(E.dk);U.sty.value=E.s;U.wd.value=E.w;this.hist.length=0}this.v.set(.001,1,.001);this.ring(p,this.v,2.3,.42,0);this.ring(p,this.v,1.3,.30,.05);this.w.set(0,-1,0);this.spr(E.p,p,this.q?16:8,this.w,.4);this.spr(E.p2,p,this.q?18:8,this.w,.5)}
   // หน้าคำราม + เสียง
   face(s){if(!s.quiet&&this.sp.roar()){s.roar&&s.roar()}}
   pop(p,s){const E=EL[s.hero]||EL.kael;this.spr(E.p,p,this.q?34:15,null,2.2);this.spr(E.p2,p,this.q?40:16,null,2.4)}
@@ -92,7 +94,7 @@ export class FlyFX{
       for(let i=0;i<2;i++){s.tip(i,this.v);this.spr(E.p,this.v,this.q?14:7,null,.7)}}
     for(const r of this.rg){r.t+=dt;const z=cl(r.t/r.d),on=r.t>=0&&z<1;r.m.visible=on;if(on){const u=r.m.material.uniforms;u.z.value=1-(1-z)*(1-z);u.a.value=(1-z)*(1-z)*cl(r.t*18);r.m.scale.setScalar(r.s*(.75+.55*u.z.value))}}
     // วิญญาณ: เผยตัวตอนกางปีกและตอนพุ่ง · วีเอ็กซ์ใช้เป็นปีกโฮโลแกรมตลอดการบิน
-    {const por=s.asp<1,vx=s.hero=='vex',w=s.on?Math.max(this.run?.92:0,this.dt0<1.5?.85*(1-this.dt0/1.5):0,vx?.62:0)*(this.sp.ft<.50&&!vx?0:1):0;this.sz=por?.64:.98;if(this.sp.ft<.6&&this.sp.ft+dt>=.6)this.sp.flash(1);this.sp.update(dt,{hero:s.hero,asp:s.asp,pop:p=>this.pop(p,s),want:w,dash:this.d,pos:this.v.copy(s.pos).setY(s.pos.y-1.35+(vx?.35:0)),fwd:s.fwd,bank:s.bank,cam:s.cam,size:this.sz*(vx?.84:1)})}
+    {this.vt=this.run?(this.vt||0)+dt:0;const por=s.asp<1,vx=s.hero=='vex',w=s.on?Math.max(this.run?(vx?.92*cl(1.7-this.vt):.92):0,this.dt0<1.5?.85*(1-this.dt0/1.5):0,vx?(s.ride?.16:.20):0)*(this.sp.ft<.50&&!vx?0:1):0;this.sz=por?.64:.98;if(this.sp.ft<.6&&this.sp.ft+dt>=.6)this.sp.flash(1);this.sp.update(dt,{hero:s.hero,asp:s.asp,pop:p=>this.pop(p,s),want:w,dash:this.d,pos:this.v.copy(s.pos).setY(s.pos.y-1.35+(vx?1.15:0)),fwd:s.fwd,bank:s.bank,cam:s.cam,size:this.sz*(vx?.84:1)})}
     // ไอปลายปีก กรวยอากาศ
     U.vap.value=dm(U.vap.value,s.on?cl(Math.abs(s.bank)*1.5+Math.max(0,-s.vy-5)*.10+this.d*.55+cl(s.g||0)*.5,0,1):0,4,dt);
     this.cn.visible=this.d>.04&&this.k>.05;if(this.cn.visible){this.cn.position.copy(s.pos);this.cn.lookAt(this.w.copy(s.pos).add(s.fwd))}

@@ -201,7 +201,7 @@ let gt=0;function tips(){const F=fight,m=P.mode;if(!F||!F.h||F.hp<=0||dlg||endin
   else if(near)tip('atk','กดปุ่มดาบค้างเพื่อโจมตีต่อเนื่อง ตัวละครหันหาศัตรูให้เอง','คลิกหรือกด J โจมตี ตัวละครหันหาศัตรูให้เอง');
   if(fight.ctr>0)tip('ctr','หลบเฉียดสำเร็จ กดโจมตีทันทีเพื่อสวนกลับ','หลบเฉียดสำเร็จ กด J ทันทีเพื่อสวนกลับ');if(fight.foes.some(f=>f.weak>0))tip('fin','ศัตรูอ่อนแรง เข้าใกล้แล้วกดโจมตีเพื่อปิดบัญชี ได้เลือดคืน','ศัตรูอ่อนแรง เข้าใกล้แล้วกด J เพื่อปิดบัญชี ได้เลือดคืน');if(near&&P.mode=='air')tip('plg','กดโจมตีกลางอากาศเพื่อทิ้งดิ่งกระแทกพื้น','กด J กลางอากาศเพื่อทิ้งดิ่งกระแทกพื้น');
   if(sv.en>=100&&near)tip('ult','พลังเต็มแล้ว กดไม้ตายได้เลย','พลังเต็มแล้ว กด R ใช้ไม้ตาย');
-  if(m=='air'&&P.pos.y-landY(P.pos.x,P.pos.z)>3)tip('kite','กดกระโดดอีกครั้งกลางอากาศเพื่อกางว่าว','กด Space อีกครั้งกลางอากาศเพื่อกางว่าว');
+  if(m=='air'&&P.pos.y-landY(P.pos.x,P.pos.z)>3)tip('kite','กดกระโดดซ้ำเพื่อโดดสองชั้น แล้วกดอีกครั้งเพื่อกางว่าว','กด Space ซ้ำเพื่อโดดสองชั้น แล้วกดอีกครั้งเพื่อกางว่าว');
   if(m=='glide')tip('glide','ดันจอยซ้ายขวาเพื่อเลี้ยว บินเข้าเสาลมสีขาวจะลอยสูงขึ้น','กด A D เพื่อเลี้ยว บินเข้าเสาลมสีขาวจะลอยสูงขึ้น');
   if(m=='climb')tip('climb','ปีนได้จนกว่าวงแรงข้างตัวจะหมด','ปีนได้จนกว่าวงแรงข้างตัวจะหมด');
   if(gt>14&&!near&&m=='ground'){tip('way','เดินตามหมุดสีส้มไปหาเป้าหมาย','เดินตามหมุดสีส้มไปหาเป้าหมาย');if(touch&&gt>26)tip('run','ดันจอยออกไปให้สุดเพื่อวิ่ง','')}}
@@ -274,7 +274,7 @@ function vaultStep(dt){const m=MA,p=P.pos;m.t=Math.min(1,m.t+dt/m.T);PM.t=m.t;co
 // ไต่ผนังตึก คืนค่าการฟื้นแรง
 function wallStep(dt,ix,iy,mag,run,jump){const p=P.pos;if(P.mant){vaultStep(dt);return}P.sx=p.x;P.sz=p.z;
   let nx=Math.sin(P.wa),nz=Math.cos(P.wa),a=0,b=0;if(mag>.08){const q=Math.atan2(ix,iy)+P.rot;a=Math.cos(q)*mag;b=Math.sin(q)*mag*(P.rot||-Math.cos(C.yaw)*nz-Math.sin(C.yaw)*nx>-.2?1:-1)}else P.rot=0;P.cl[0]=a;P.cl[1]=b;
-  if(jump){P.vel.set(nx*7,8,nz*7);P.yaw=Math.atan2(nx,nz);p.y+=.1;P.mode='air';P.jumpT=0;P.noG=.35;S.sfx('jump');return}
+  if(jump){P.vel.set(nx*7,8,nz*7);P.yaw=Math.atan2(nx,nz);p.y+=.1;P.mode='air';P.jumpT=0;P.aj=1;P.noG=.35;S.sfx('jump');return}
   const s=(run?MV.climbR:MV.climb)*(P.tired?.5:1),f=Math.sqrt(1-PW.y*PW.y)||.5;P.run=run&&mag>.3;
   // ขึ้นลง: เงยแล้วติดชายคาหรือไม่
   let dy=a*s*f*dt,bl=0;if(dy>0){const L=SW.TALL-1+.06;if(SW.ray(p.x,p.y+1,p.z,0,1,0,L+dy)<L+dy){dy=0;bl=1}}p.y+=dy;p.x+=nz*b*s*MV.side*dt;p.z-=nx*b*s*MV.side*dt;
@@ -298,7 +298,7 @@ function toe(p){let b=-1e9;for(let a=0;a<8;a++){const h=SW.floor(p.x+CO[a]*.24,p
 function step(dt){
   let ix=inp.x,iy=inp.y;const k=inp.k;if(k.KeyA||k.ArrowLeft)ix-=1;if(k.KeyD||k.ArrowRight)ix+=1;if(k.KeyW||k.ArrowUp)iy+=1;if(k.KeyS||k.ArrowDown)iy-=1;
   let mag=Math.hypot(ix,iy);if(mag>1){ix/=mag;iy/=mag;mag=1}const F8=fight&&fight.h?fight:null,dead=F8&&F8.hp<=0;if(dlg||dead)mag=ix=iy=0;const slow=!F8?1:F8.roll||F8.act||F8.stagT>0?0:F8.atk?(F8.atk.s.shot?.62:.10):F8.deckOn()?MV.deck:1;
-  const run=inp.run||jrun&&P.mode!='glide'&&P.mode!='climb'||k.ShiftLeft||k.ShiftRight,jump=inp.jump&&!dlg&&!dead&&!(F8&&(F8.roll||F8.act));inp.jump=false;
+  if(P.mode!='air')P.dj=P.gp=0;const run=inp.run||jrun&&P.mode!='glide'&&P.mode!='climb'||k.ShiftLeft||k.ShiftRight,jump=inp.jump&&!dlg&&!dead&&!(F8&&(F8.roll||F8.act));inp.jump=false;
   const fx=Math.sin(C.yaw),fz=Math.cos(C.yaw);wdir.set(fx*iy-fz*ix,0,fz*iy+fx*ix);const p=P.pos,u=mag>.08?1/mag:0,wx=wdir.x*u,wz=wdir.z*u;let want=mag>.08?Math.atan2(wdir.x,wdir.z):null;P.mag=mag;P.run=false;
   const gr=W.grad(p.x,p.z),sl=Math.hypot(gr[0],gr[1]),busy=F8&&(F8.atk||F8.act||F8.roll);let rest=1;P.noG=Math.max(0,P.noG-dt);if(P.mode!='climb')P.mant=null;
   // กันติดในตึก: ตรวจห่างๆ ถ้าอยู่ในก้อนทึบให้ออกมาข้างนอกหรือขึ้นข้างบน
@@ -306,7 +306,7 @@ function step(dt){
     // ฐานเจดีย์หลวงข้างในกลวงและกว้างเกินตัวตรวจด้านล่าง: ใครหลุดเข้าไป (รวมเซฟเก่า) พาออกมายืนข้างนอก
     {const L=F.lmLuang,dx=p.x-L[0],dz=p.z-L[1];if(Math.abs(dx)<26&&Math.abs(dz)<26&&p.y>L[3]-3&&p.y<L[3]+8.6){const o=v=>Math.abs(v)<9?(v<0?-9:9):v;if(Math.abs(dx)>Math.abs(dz)){p.x=L[0]+(dx<0?-30:30);p.z=L[1]+o(dz)}else{p.z=L[1]+(dz<0?-30:30);p.x=L[0]+o(dx)}p.y=terrainH(p.x,p.z);P.mode='ground';P.bw=0;P.mant=null;P.vel.set(0,0,0);C.tgt.copy(p).y+=1.5}}
     if((P.mode=='ground'||P.mode=='air'||P.mode=='climb'&&!P.mant)&&SW.inside(p.x,p.y+1,p.z)){if((P.ins=(P.ins||0)+1)>1&&SW.free(p,1)){P.ins=0;P.mode='air';P.jumpT=.2;P.noG=.1;P.vel.set(0,0,0)}}else P.ins=0}
-  const glideOn=()=>{P.mode='glide';P.spd=Math.max(12,Math.hypot(P.vel.x,P.vel.z));P.vel.y=Math.max(P.vel.y,-5);S.sfx('open');if(want!=null)P.yaw=want};
+  const glideOn=()=>{P.mode='glide';P.aj=P.dj=P.gp=0;P.spd=Math.max(12,Math.hypot(P.vel.x,P.vel.z));P.vel.y=Math.max(P.vel.y,-5);S.sfx('open');if(want!=null)P.yaw=want};
   // เคลื่อนที่เร็ว: แบ่งก้าวย่อยกันทะลุกำแพง
   const fly=()=>{const n=Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/.25)||1,y=p.y;for(let i=0;i<n;i++){p.x+=P.vel.x*dt/n;p.z+=P.vel.z*dt/n;p.y+=P.vel.y*dt/n;push(p);if(CN.n)break}return y};
   switch(P.mode){
@@ -321,7 +321,7 @@ function step(dt){
     // ปล่อยจอยแล้วไม่ไหลตกขอบหลังคา
     if(s0&&mag<.08&&v>.15&&ground(p.x+P.vel.x*.13,p.z+P.vel.z*.13,p.y)<p.y-.9)P.vel.x=P.vel.z=0;
     const ox=p.x,oz=p.z;p.x+=P.vel.x*dt*sc;p.z+=P.vel.z*dt*sc;push(p);pushV(p);if(CN.mv>v*dt+.3){p.x=ox;p.z=oz}const cn=CN.n,cx=CN.x,cz=CN.z,into=mag>.25?lean(wx,wz):0;
-    if(jump){P.vel.y=9.2;P.mode='air';P.jumpT=0;P.pk=0;S.sfx('jump');break}
+    if(jump){P.vel.y=9.2;P.mode='air';P.jumpT=0;P.pk=0;P.aj=1;S.sfx('jump');break}
     // ชนเต็มหน้า: หยุดอยู่กับที่ ไม่ไถลออกข้าง (จะได้เกาะเสาเล็กได้) · ชนเฉียง: ไถลไปตามผนัง
     if(cn){const q=P.vel.x*cx+P.vel.z*cz;if(q<0){P.vel.x-=cx*q*.8;P.vel.z-=cz*q*.8}if(into>.8){const e=((p.x-ox)*cz-(p.z-oz)*cx)*.9,f=(P.vel.x*cz-P.vel.z*cx)*.5;p.x-=cz*e;p.z+=cx*e;P.vel.x-=cz*f;P.vel.z+=cx*f}}const prog=(p.x-ox)*wx+(p.z-oz)*wz;
     // บันไดถี่และขอบเตี้ย: เท้าหน้าถึงก่อนตัว ยกตัวขึ้นเอง
@@ -343,7 +343,11 @@ function step(dt){
   case'air':{P.jumpT+=dt;P.vel.y-=23*dt;if(want!=null){P.vel.x=damp(P.vel.x,wdir.x*MV.air,2.2,dt);P.vel.z=damp(P.vel.z,wdir.z*MV.air,2.2,dt);P.yaw+=angD(P.yaw,want)*Math.min(1,6*dt)}
     if(P.vel.y>0&&SW.near(p.x,p.z,p.y,p.y+3)){const L=.74+P.vel.y*dt;if(SW.ray(p.x,p.y+1,p.z,0,1,0,L)<L)P.vel.y=0}
     const y0=fly();if(CN.n){const cx=CN.x,cz=CN.z,q=P.vel.x*cx+P.vel.z*cz,l=mag>.2?lean(wx,wz):-q/7;if(l>.45&&!busy&&!dead&&(P.noG<=0||(P.gw+=dt)>.3)&&onWall(cx,cz,1.9,ix,iy))break;if(q<0){P.vel.x-=cx*q;P.vel.z-=cz*q}}
-    const g=ground(p.x,p.z,Math.max(p.y,P.vel.y<0?y0:-99));if(jump&&p.y-Math.max(g,-.9)>1.1){glideOn();break}land(g);break}
+    const g=ground(p.x,p.z,Math.max(p.y,P.vel.y<0?y0:-99)),ab=p.y-Math.max(g,-.9);P.djT+=dt;
+    // แบบต้นฉบับ: กดครั้งที่สองกระโดดซ้ำ ครั้งที่สามกางว่าว (กดเร็วไปก็จำไว้ให้)
+    if(P.gp&&ab>1.1){glideOn();break}if(P.vel.y<=0)P.gp=0;
+    if(jump&&P.aj&&ab>.05){P.aj=0;P.dj=1;P.djT=0;P.jumpT=0;P.vel.y=8.6;if(want!=null){P.vel.x=wdir.x*Math.max(MV.air,7.5);P.vel.z=wdir.z*Math.max(MV.air,7.5)}S.sfx('jump');fight.djump();FFX&&FFX.djump(tmp2.copy(p),sv.hero);break}
+    if(jump&&ab>1.1){glideOn();break}if(jump&&P.vel.y>0)P.gp=1;land(g);break}
   case'glide':{
     if(want!=null){const d=angD(P.yaw,want),t=clamp(d*1.9,-1.5,1.5);P.yaw+=t*dt;P.bank=damp(P.bank,-t*.42,4,dt)}else P.bank=damp(P.bank,0,3,dt);
     let vy=-2.05;if(run){P.spd=damp(P.spd,31,1.1,dt);vy=-11;P.run=true}else{vy+=Math.max(0,P.spd-15)*.8;P.spd=damp(P.spd,want!=null&&Math.abs(angD(P.yaw,want))>2.3?8:15,.9,dt)}
@@ -357,9 +361,9 @@ function step(dt){
     // หน้าผา: เท้าอยู่บนผิวดินเหมือนเดิม ส่งทิศผนังให้ท่าปีน
     if(P.wall!==PW||PW.b){PW.x=-ux*sl*f;PW.y=f;PW.z=-uz*sl*f;PW.b=false;P.wall=PW}else{const q=1-Math.exp(-9*dt),x=lerp(PW.x,-ux*sl*f,q),y=lerp(PW.y,f,q),z=lerp(PW.z,-uz*sl*f,q),l=1/Math.hypot(x,y,z);PW.x=x*l;PW.y=y*l;PW.z=z*l}
     P.st-=(mag>.1?(run?MV.tStR:MV.tSt):MV.tHang)*dt;p.x+=(ux*a*f+-uz*b*MV.side)*s*dt;p.z+=(uz*a*f+ux*b*MV.side)*s*dt;push(p,.3);if(mag>.25&&lean(wx,wz)>.55){if((P.gw+=dt)>.15&&onWall(CN.x,CN.z,2.15,ix,iy,P.gw>.4))break}else P.gw=0;p.y=ground(p.x,p.z,p.y);
-    if(jump){P.vel.set(-ux*7,8,-uz*7);P.yaw=Math.atan2(-ux,-uz);p.y+=.4;P.mode='air';P.jumpT=0;P.noG=.35;S.sfx('jump');break}
+    if(jump){P.vel.set(-ux*7,8,-uz*7);P.yaw=Math.atan2(-ux,-uz);p.y+=.4;P.mode='air';P.jumpT=0;P.aj=1;P.noG=.35;S.sfx('jump');break}
     if(P.st<=0){P.tired=true;P.mode='ground'}if(p.y<-.95)P.mode='swim';break}
-  case'swim':{const s=run?4.8:3.1;if(want!=null)P.yaw+=angD(P.yaw,want)*Math.min(1,6*dt);P.vel.x=damp(P.vel.x,wdir.x*s,4,dt);P.vel.z=damp(P.vel.z,wdir.z*s,4,dt);p.x+=P.vel.x*dt;p.z+=P.vel.z*dt;push(p);if(lean(wx,wz)>.55){if((P.gw+=dt)>.15&&onWall(CN.x,CN.z,2.9,ix,iy))break}else P.gw=0;p.y=damp(p.y,-.92+Math.sin(tm*2)*.05,6,dt);const g=ground(p.x,p.z,p.y+.9);if(g>-.9){p.y=g;P.mode='ground'}if(jump){P.vel.y=8.5;p.y=-.5;P.mode='air';P.jumpT=0}break}
+  case'swim':{const s=run?4.8:3.1;if(want!=null)P.yaw+=angD(P.yaw,want)*Math.min(1,6*dt);P.vel.x=damp(P.vel.x,wdir.x*s,4,dt);P.vel.z=damp(P.vel.z,wdir.z*s,4,dt);p.x+=P.vel.x*dt;p.z+=P.vel.z*dt;push(p);if(lean(wx,wz)>.55){if((P.gw+=dt)>.15&&onWall(CN.x,CN.z,2.9,ix,iy))break}else P.gw=0;p.y=damp(p.y,-.92+Math.sin(tm*2)*.05,6,dt);const g=ground(p.x,p.z,p.y+.9);if(g>-.9){p.y=g;P.mode='ground'}if(jump){P.vel.y=8.5;p.y=-.5;P.mode='air';P.jumpT=0;P.aj=1}break}
   case'boat':case'buf':{const v=P.ride,B=P.mode=='boat',mx=B?(run?25:16):(run?17:9.5);v.v=damp(v.v,mag*mx,B?1:3,dt);if(want!=null)v.a+=clamp(angD(v.a,want)*2.4,-(B?1.3:2.6),B?1.3:2.6)*dt*(B?clamp(v.v/5,.35,1):1);
     const nx=v.g.position.x+Math.sin(v.a)*v.v*dt,nz=v.g.position.z+Math.cos(v.a)*v.v*dt,ax=nx+Math.sin(v.a)*(B?4.5:1),az=nz+Math.cos(v.a)*(B?4.5:1),h=terrainH(ax,az),ok=B?h<-.55&&Math.hypot(ax,az)<1500:h>-.8&&(h-v.g.position.y<1.5||v.v<.1);
     if(ok){v.g.position.x=nx;v.g.position.z=nz}else v.v*=-.25;if(!B){tmp.copy(v.g.position);push(tmp);v.g.position.x=tmp.x;v.g.position.z=tmp.z}
@@ -384,10 +388,10 @@ function pose(dt){const J=hero.userData.J,sp=Math.hypot(P.vel.x,P.vel.z),t={};le
   P.landT=Math.max(0,(P.landT||0)-dt);P.rx=damp(P.rx||0,rx,8,dt);roll(dt,m);hero.rotation.set(P.rx+P.rfx,P.yaw+P.ryw,m=='glide'?P.bank+P.rol:0,'YXZ');hero.position.copy(P.pos).add(P.rof);
   if(fight.h){fight.h.g.visible=!gl;const lu=P.landK?1-P.landT/P.landK:1,lw=lu<.22?lu/.22:1-(lu-.22)/.78;fight.pose(dt,t,{y:y-(P.landT>0?(P.landA||.2)*lw*lw*(3-2*lw):0),air:m!='ground'})}
   if(sv.hero&&kite.userData.own!=sv.hero+(sv.kite||0)&&!fight.busy)setKite();const vb=m=='glide'&&fight.fly()&&!gl,kt=m=='glide'&&!vb?1:0,ks=damp(kite.scale.x,kt?1:.01,kt?11:16,dt);kite.scale.setScalar(ks);kite.visible=ks>.05&&!vb;kiteLive(dt,kt);if(kite.visible){const u=tmp.set(0,2.02,.12);hero.updateMatrixWorld();kite.position.copy(u.applyMatrix4(hero.matrixWorld)).y+=.05;kite.rotation.set((P.run?.55:.06)-P.vel.y*.012-P.rfx,P.yaw+Math.PI,-P.bank*1.25-P.rol,'YXZ');mount(kt,ks,dt);kite.userData.tails.forEach((q,i)=>{const a=q.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setZ(j,Math.sin(tm*9+a.getY(j)*2.6+i)*.16*-a.getY(j)*.4);a.needsUpdate=true})}
-  if(fight.fx){FFX??=new FlyFX(scene,G,Q,fight.fx);const on=m=='glide'&&!gl&&(vb||ks>.5);if(on)FD.set(Math.sin(P.yaw),clamp(P.vel.y/Math.max(8,P.spd),-.8,.5),Math.cos(P.yaw)).normalize();if(on&&!vb)kite.updateMatrixWorld(true);FFX.update(dt,{on,hero:sv.hero,run:!!P.run,spd:P.spd,pos:tmp2.copy(P.pos).setY(P.pos.y+1.5),vy:P.vel.y,g:KL.g,bank:P.bank+P.rol,asp:innerWidth/innerHeight,cam:cam.position,gnd:m=='ground',quiet:!!sv.soft||!!TR||!!(cine&&cine.on),roar:()=>{S.cue('face_'+sv.hero);fight.shake(.22)},slam:()=>{fight.shake(.35);{const[n,R]=SLAM[sv.hero]||SLAM.kael;fight.fx.cast(n,{from:P.pos,to:P.pos,el:fight.H.el,R,ground:P.pos.y})}S.hit('big',.7);fight.area(P.pos.clone(),5.5,16,{el:fight.H.el,kb:7,big:1})},fwd:FD,kite:vb?null:kite,tip:vb?btip:ktip})}
+  if(fight.fx){FFX??=new FlyFX(scene,G,Q,fight.fx);const rd=!gl&&fight.rk>.25,on=m=='glide'&&!gl&&(vb||ks>.5)||rd;if(rd)FD.set(Math.cos(fight.ra),0,-Math.sin(fight.ra));else if(on)FD.set(Math.sin(P.yaw),clamp(P.vel.y/Math.max(8,P.spd),-.8,.5),Math.cos(P.yaw)).normalize();if(on&&!vb&&!rd)kite.updateMatrixWorld(true);FFX.update(dt,{on,hero:sv.hero,run:!!P.run&&!rd,ride:rd,spd:rd?14:P.spd,pos:rd?tmp2.copy(fight.h.g.position).setY(fight.h.g.position.y+1.5):tmp2.copy(P.pos).setY(P.pos.y+1.5),vy:rd?0:P.vel.y,g:KL.g,bank:rd?.5:P.bank+P.rol,asp:innerWidth/innerHeight,cam:cam.position,gnd:m=='ground',quiet:!!sv.soft||!!TR||!!(cine&&cine.on),roar:()=>{S.cue('face_'+sv.hero);fight.shake(.22)},slam:()=>{fight.shake(.35);{const[n,R]=SLAM[sv.hero]||SLAM.kael;fight.fx.cast(n,{from:P.pos,to:P.pos,el:fight.H.el,R,ground:P.pos.y})}S.hit('big',.7);fight.area(P.pos.clone(),5.5,16,{el:fight.H.el,kb:7,big:1})},fwd:FD,kite:vb||rd?null:kite,tip:vb||rd?btip:ktip})}
   poseChar(dt);}
 // ปีกกางแบบสปริง แอ่นตามแรงจีและการเลี้ยว · ควงสว่านตอนเริ่มพุ่ง
-const KL={f:1,v:0,x:0,w:0,vy:0,g:0};P.rol=P.rfx=P.ryw=P.gh=0;P.rof=V();P.rt=9;P.rd=1;
+const KL={f:1,v:0,x:0,w:0,vy:0,g:0};P.rol=P.rfx=P.ryw=P.gh=0;P.aj=P.dj=P.gp=0;P.djT=9;P.rof=V();P.rt=9;P.rd=1;
 function kiteLive(dt,kt){const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n,u=KU.value;KL.g=damp(KL.g,clamp((P.vel.y-KL.vy)/Math.max(dt,.004)/16,-1,1.4),7,dt);KL.vy=P.vel.y;const tf=kt?0:1,tx=kt?.16+Math.max(KL.g,0)*.7+Math.abs(P.bank)*.38-(P.run?.24:0):0;for(let i=0;i<n;i++){KL.v+=((tf-KL.f)*150-KL.v*(kt?13:22))*h;KL.f+=KL.v*h;KL.w+=((tx-KL.x)*95-KL.w*8.5)*h;KL.x+=KL.w*h}u.set(clamp(KL.f,-.12,1),clamp(KL.x-Math.min(KL.f,0)*2,-.5,1.1),P.run?1.5:.5+Math.abs(P.bank)*.6,0)}
 // ท่าเริ่มพุ่งของแต่ละตัว: Kael ควงสว่าน · Mekha ฉีกซ้ายขวาเป็นสายฟ้า · Krieng ตีลังกาหน้า · Nyx หายตัวเป็นเงา · Vex หมุนบอร์ดรอบตัว
 const RQ=new T.Quaternion();
@@ -410,7 +414,7 @@ function mount(kt,ks,dt){const gp=kite.userData.grip,a=fight.h,f=KM;if(kt&&gp&&a
 const PU=[0,.35,.7,1.05];
 function camera(dt){C.look+=dt;const m=P.mode,sp=Math.hypot(P.vel.x,P.vel.z);if((m=='glide'||m=='boat'||m=='buf'||m=='naga')&&C.look>1.3&&(P.mag>.05||m!='buf')){C.yaw+=angD(C.yaw,P.yaw)*(1-Math.exp(-(m=='naga'?2.4:1.5)*dt));C.pitch=damp(C.pitch,m=='glide'?.26:m=='naga'?.52:.2,1.2,dt)}else if((m=='ground'||m=='air')&&lid===null){const L=sv.cam&&C.look>(touch?.7:1.6)?fight.focus():null;if(L)C.yaw+=angD(C.yaw,Math.atan2(L.x-P.pos.x,L.z-P.pos.z))*(1-Math.exp(-2.4*dt));
     else if(touch&&sv.cam){const d=angD(C.yaw,P.yaw);if(C.look>.7&&P.mag>.25&&Math.abs(d)<2.3)C.yaw+=clamp(d,-1.2,1.2)*P.mag*(1-Math.exp(-.62*dt))}else if(m=='ground'&&C.look>2.5&&P.mag>.3&&inp.y>.1)C.yaw+=angD(C.yaw,P.yaw)*(1-Math.exp(-.5*dt))}else if(m=='climb'&&P.bw&&sv.cam&&lid===null&&C.look>1.1&&Math.abs(P.rot)<2)C.yaw+=angD(C.yaw,P.yaw)*(1-Math.exp(-.9*dt));
-  C.dist=damp(C.dist,({glide:9.5,boat:12,buf:8,naga:21,climb:7.5})[m]||(fight.boss?({colossus:14,nakha:14,golem:8.4})[fight.boss.k]||7:fight.zoom>0?7.6:5),2.5,dt);tmp.copy(P.pos);tmp.y+=m=='naga'?3:1.55;{const B=fight.boss&&m=='ground'||m=='air'&&fight.boss?1:0;C.sh=damp(C.sh||0,B,2.2,dt);const o=C.sh*(innerWidth>innerHeight?1.35:.55);tmp.x-=Math.cos(C.yaw)*o;tmp.z+=Math.sin(C.yaw)*o;tmp.y+=C.sh*.35}if(tmp.distanceTo(C.tgt)>40)C.tgt.copy(tmp);const kk=m=='naga'||P.ride||m=='glide'?26:16;C.tgt.x=damp(C.tgt.x,tmp.x,kk,dt);C.tgt.z=damp(C.tgt.z,tmp.z,kk,dt);C.tgt.y=damp(C.tgt.y,tmp.y,m=='ground'?9:kk,dt);
+  C.dist=damp(C.dist,fight.rk>.05?9.4:({glide:fight.fly()?(P.run?8:6.9):9.5,boat:12,buf:8,naga:21,climb:7.5})[m]||(fight.boss?({colossus:14,nakha:14,golem:8.4})[fight.boss.k]||7:fight.zoom>0?7.6:5),2.5,dt);tmp.copy(P.pos);tmp.y+=m=='naga'?3:1.55;{const B=fight.boss&&m=='ground'||m=='air'&&fight.boss?1:0;C.sh=damp(C.sh||0,B,2.2,dt);const o=C.sh*(innerWidth>innerHeight?1.35:.55);tmp.x-=Math.cos(C.yaw)*o;tmp.z+=Math.sin(C.yaw)*o;tmp.y+=C.sh*.35}if(tmp.distanceTo(C.tgt)>40)C.tgt.copy(tmp);const kk=m=='naga'||P.ride||m=='glide'?26:16;C.tgt.x=damp(C.tgt.x,tmp.x,kk,dt);C.tgt.z=damp(C.tgt.z,tmp.z,kk,dt);C.tgt.y=damp(C.tgt.y,tmp.y,m=='ground'?9:kk,dt);
   const cp=Math.cos(C.pitch),d=CD.set(-Math.sin(C.yaw)*cp,Math.sin(C.pitch),-Math.cos(C.yaw)*cp);let D=C.dist,nc=0;if(m!='naga')for(const c of cols){if(c[4])continue;const R=c[2]+.3,dx=c[0]-C.tgt.x,dz=c[1]-C.tgt.z;if(R>1.2&&c[3]>C.tgt.y-1&&Math.abs(dx)<R+C.dist&&Math.abs(dz)<R+C.dist&&dx*dx+dz*dz>R*R)NC[nc++]=c}
   for(let q=1;q<=10;q++){const r=C.dist*q/10,x=C.tgt.x+d.x*r,z=C.tgt.z+d.z*r,y=C.tgt.y+d.y*r;let w=y<Math.max(terrainH(x,z),0)+.35,wc=0;for(let i=0;i<nc&&!w;i++){const c=NC[i],dx=x-c[0],dz=z-c[1],R=c[2]+.3;w=wc=y<c[3]&&dx*dx+dz*dz<R*R}if(w){D=Math.max(wc?1.1:1.6,r-C.dist/10);break}}
   // ตึกจริงบังกล้อง: ยิงจากหัวตัวละครไปหากล้อง ถ้าที่แคบให้เงยกล้องขึ้นเหนือหัวแทนการทะลุกำแพง
@@ -476,7 +480,7 @@ let rq=-1,rs='';function hud(dt){lmSeen(dt);way();const m=maxSt(),f=P.st/m,q=f<.
 
   if((ht-=dt)>0)return;ht=.1;act=null;let b=1e9;if(!P.ride&&!dlg&&P.mode!='naga'&&P.mode!='glide')for(const a of acts){if(a.cond&&!a.cond())continue;const x=a.fol?a.fol.position.x:a.x,z=a.fol?a.fol.position.z:a.z,y=a.fol?a.fol.position.y+1:a.y,d=Math.hypot(x-P.pos.x,z-P.pos.z);if(d<a.r&&Math.abs(y-P.pos.y)<4&&d/a.r<b){b=d/a.r;act=a}}
   const l=P.ride?'ลงจาก'+(P.mode=='boat'?'เรือ':'ควาย'):act?(typeof act.label=='function'?act.label():act.label):'';$('use').hidden=!l;if(l)$('ul').textContent=l;
-  ico($('jump').firstElementChild,P.mode=='air'||P.mode=='glide'?'kite':'jump');if(l)ico($('use').firstElementChild,/คุย|อ่าน/.test(l)?'scroll':/ศาล|ระฆัง|ฆ้อง|กระดิ่ง/.test(l)?'bell':/กองไฟ/.test(l)?'fire':'hand');$('jl').textContent=P.mode=='air'?'กางว่าว':P.mode=='glide'?'หุบว่าว':P.ride?'ลง':P.mode=='naga'?'ร่อนลง':'กระโดด';$('rl').textContent=P.mode=='glide'?'พุ่ง':'วิ่ง';
+  ico($('jump').firstElementChild,P.mode=='air'&&!P.aj||P.mode=='glide'?'kite':'jump');if(l)ico($('use').firstElementChild,/คุย|อ่าน/.test(l)?'scroll':/ศาล|ระฆัง|ฆ้อง|กระดิ่ง/.test(l)?'bell':/กองไฟ/.test(l)?'fire':'hand');$('jl').textContent=P.mode=='air'?P.aj?'โดดซ้ำ':sv.hero=='vex'?'ขี่บอร์ด':'กางว่าว':P.mode=='glide'?sv.hero=='vex'?'ลงบอร์ด':'หุบว่าว':P.ride?'ลง':P.mode=='naga'?'ร่อนลง':'กระโดด';$('rl').textContent=P.mode=='glide'?'พุ่ง':'วิ่ง';
   mini();tips();if((pv+=.1)>1){pv=0;reveal();obj();if(P.mode=='ground'&&!G.pl){sv.pos=[P.pos.x,P.pos.y,P.pos.z]}else if(P.mode=='ground')sv.pos=[P.pos.x,P.pos.y+.5,P.pos.z];save();PLACES.forEach((q,i)=>{if(sv.p.includes(i)||Math.hypot(P.pos.x-q[1],P.pos.z-q[2])>q[3])return;if((i==8||i==11)&&P.pos.y<250)return;sv.p.push(i);save();if(!fight.boss)banner(q[0],`ค้นพบสถานที่ ${sv.p.length}/${PLACES.length}`,3800,'chedi');S.gong(2,.12);obj()})}
   const h=sv.t|0,mi=(sv.t%1*60|0);$('clk').textContent=String(h).padStart(2,'0')+':'+String(mi-mi%10).padStart(2,'0')}
 
