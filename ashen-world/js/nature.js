@@ -3,8 +3,9 @@
 import * as T from './three.module.min.js';
 import {G,N,CELL,HALF,H,COL,rng,clamp,lerp,ss,patch,THRU} from './world.js';
 import {XL} from './pbr.js';
+import {LITE,once} from './lite.js';
 export const NAT=new T.Texture();NAT.flipY=false;NAT.colorSpace=T.SRGBColorSpace;NAT.minFilter=T.LinearMipmapLinearFilter;NAT.anisotropy=8;
-export const natReady=new Promise(r=>{const i=new Image();i.onload=()=>{NAT.image=i;NAT.needsUpdate=true;r()};i.onerror=()=>{console.error('nat.webp');r()};i.src='tex/nat.webp'});
+export const natReady=new Promise(r=>{const i=new Image();i.onload=()=>{once(NAT).image=i;NAT.needsUpdate=true;r()};i.onerror=()=>{console.error('nat.webp');r()};i.src=LITE?'tex/nats.webp':'tex/nat.webp'});
 const NOFLIP=s=>s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
 // ขอบใบเนียน: ใช้จุดย่อยของ MSAA แทนการตัดขอบแข็ง และชดเชยความทึบเมื่อย่อเล็ก
 const EDGE=(q,cut,sp)=>`{float ml_=max(0.,log2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*2048.));float a_=diffuseColor.a*(1.+ml_*.24);${sp?`{vec3 gn_=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));a_*=${sp>1?'smoothstep(.05,.24,abs(dot(gn_,normalize(vViewPosition))))':'mix(1.,smoothstep(.10,.34,abs(dot(gn_,normalize(vViewPosition)))),lf_)'};}`:''}${q?`float fw_=max(fwidth(a_),.08);a_=clamp((a_-${cut})/fw_+.5,0.,1.);if(a_<.05)discard;diffuseColor.a=a_;`:`if(a_<${cut})discard;diffuseColor.a=1.;`}}`;
@@ -174,4 +175,4 @@ export function makeUnder(count,S,q=1){if(!count)return null;const r=rng(79),t=n
 // แผนที่ร่มไม้และชนิดดิน + ลายใบไม้ทับถม
 export function coverMaps(CAN){const t=new T.DataTexture(CAN,N,N);t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.needsUpdate=true;G.uCv.value=t}
 export const LIT=new T.Texture();LIT.wrapS=LIT.wrapT=T.RepeatWrapping;LIT.flipY=false;LIT.premultiplyAlpha=false;LIT.minFilter=T.LinearMipmapLinearFilter;LIT.anisotropy=6;
-export const litReady=new Promise(r=>{const i=new Image();i.onload=()=>{LIT.image=i;LIT.needsUpdate=true;G.uLi.value=LIT;r()};i.onerror=()=>{console.error('li.webp');r()};i.src='tex/li.webp'});
+export const litReady=new Promise(r=>{const i=new Image();i.onload=()=>{once(LIT).image=i;LIT.needsUpdate=true;G.uLi.value=LIT;r()};i.onerror=()=>{console.error('li.webp');r()};i.src='tex/li.webp'});

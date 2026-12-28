@@ -192,6 +192,11 @@ export function loftYZ(b,S,col,o={},n=14,rg=0){const p=[],uv=[],ix=[],K=S.length
     for(let i=0;i<=n;i++){const an=i/n*6.2832,s=Math.sin(an),e=Math.cos(an),kx=Math.sign(s)*Math.abs(s)**.86,ky=Math.sign(e)*Math.abs(e)**.86;const rb=rg&&e<-.25?1+.07*Math.abs(Math.sin(L*rg)):1+(rg?.022*Math.sin(L*9+i*2.2):0);const W=Math.max(Q[k][2],.004)*rb,H=Math.max(Q[k][3],.004)*rb;p.push(kx*W,Q[k][0]+ky*H*tz,Q[k][1]-ky*H*ty);uv.push(i/n,L)}}
   for(let k=0;k<M-1;k++)for(let i=0;i<n;i++){const a=k*(n+1)+i,c=a+n+1;ix.push(a,a+1,c,a+1,c+1,c)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.setIndex(ix);q.computeVertexNormals();b.add(q,col,{...o,uv:1});return b}
 // เศียรนาค: หน้ายาว สันคิ้ว ปากอ้าเห็นเขี้ยว เครา และหงอนเปลว
+// หัวนาคหินแบบเบา: กะโหลก ปากอ้า ตา หงอนสามชั้น และครีบแก้ม (ใช้ซ้ำหลายสิบหัวตามราวสะพานและซุ้ม)
+export function nagaHeadL(b,m,k,G,E){const o={t:Y.stone,m,loss:0},z=a=>a.map(q=>q.map(v=>v*k));
+  loftYZ(b,z([[0,-.30,.18,.18],[.10,.08,.21,.19],[.17,.34,.185,.145],[.16,.62,.125,.09],[.23,.82,.07,.06],[.26,.88,.02,.02]]),G,{...o,sub:2},9);loftYZ(b,z([[-.06,.04,.13,.09],[-.14,.34,.13,.05],[-.21,.64,.06,.025]]),G,{...o,sub:2},7);
+  for(const s of[-1,1]){b.sph(.055*k,0x2c241c,{...o,x:s*.17*k,y:.24*k,z:.32*k},5);horn(b,z([[0,0,0],[s*.12,.04,-.12],[s*.24,.22,-.30]]),.07*k,E,{t:Y.stone,m,x:s*.14*k,y:.06*k,z:.04*k,fl:.4,tp:.1,n:4,sg:4});for(let i=0;i<3;i++)b.cone(.02*k,.10*k,0xb8aa94,{...o,x:s*(.13-.018*i)*k,y:(.04-.004*i)*k,z:(.34+i*.13)*k,rx:Math.PI},3)}
+  horn(b,z([[0,0,0],[0,.24,-.03],[0,.50,-.13],[0,.78,-.16]]),.11*k,E,{t:Y.stone,m,y:.27*k,z:.16*k,fl:.42,tp:.08,n:5,sg:5});horn(b,z([[0,0,0],[0,.18,-.06],[0,.34,-.18]]),.07*k,E,{t:Y.stone,m,y:.18*k,z:-.08*k,fl:.45,tp:.12,n:3,sg:4})}
 export function nagaHeadS(b,m,k,G){const o={t:Y.stone,m,loss:0},g={t:Y.gilt,m};const z=a=>a.map(q=>q.map(v=>v*k));
   loftYZ(b,z([[0,-.30,.17,.17],[.06,-.05,.19,.18],[.13,.16,.20,.17],[.17,.34,.185,.145],[.15,.52,.145,.10],[.16,.68,.115,.085],[.22,.80,.085,.07],[.25,.86,.02,.02]]),G,o,14);
   loftYZ(b,z([[-.06,.04,.13,.09],[-.10,.24,.14,.06],[-.16,.44,.115,.042],[-.20,.60,.08,.034],[-.19,.68,.02,.012]]),G,o,10);loftYZ(b,z([[-.03,.18,.09,.02],[-.07,.40,.07,.016],[-.09,.58,.03,.01]]),0x7a2c22,{...o,t:Y.plaster},8);
@@ -245,7 +250,12 @@ export function skyIsle(r,k){const b=new B(),A=64,R=16,rim=a=>1+noise(Math.cos(a
 export function feather(){const b=new B(),s=new T.Shape();s.moveTo(0,-.6);s.bezierCurveTo(.34,-.2,.3,.4,.04,.75);s.bezierCurveTo(-.2,.4,-.3,-.1,0,-.6);b.add(new T.ShapeGeometry(s,8),0xffa820,{c2:0xfff0a0});b.tube([[0,-.95,0],[0,-.3,.03],[.03,.7,0]],.025,0xfff6d8);return b.geo()}
 export function lotus(){const b=new B();for(let r=0;r<2;r++)for(let i=0;i<8;i++){const a=i*.785+r*.39,o=.95-r*.4;b.sph(.3,0xf07aa6,{x:Math.cos(a)*(.3-r*.1),z:Math.sin(a)*(.3-r*.1),y:.36+r*.06,rz:-Math.cos(a)*o,rx:Math.sin(a)*o,sx:.5,sz:.5,sy:1.25,c2:0xffe0ec},7)}b.sph(.13,0xffd24a,{y:.38},7);return b.geo()}
 export function lotusPad(){const b=new B();const g=new T.CircleGeometry(1,20,.2,5.9).rotateX(-Math.PI/2);b.add(g,0x4c9a4a);b.add(new T.TorusGeometry(1,.05,5,20,5.9),0x7ab85a,{rx:Math.PI/2,rz:.2});return b.geo()}
-export function flagPole(c){const b=new B();b.cyl(.06,.09,6,0x8a6a44,{y:3},6);const g=new T.PlaneGeometry(.9,4.2,1,8).translate(.5,3.7,0),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getY(i)*2.2)*.16);g.computeVertexNormals();b.add(g,c,{c2:0xfff0d0});b.sph(.12,0xf0b63a,{y:6.05},7);return b.geo()}
+export function flagPole(c){const b=new B();b.tube([[0,-.3,0],[.03,2,.01],[-.02,4.2,0],[.05,6.1,0]],.075,0x7a5c3a,{t:Y.wood,taper:.6},6,5);for(const y of[1.1,2.3,3.4,4.5])b.cyl(.078,.078,.035,0x4a3520,{t:Y.wood,y,x:.01,skip:0},6);
+  // ตุงผ้า: ห้อยจากคานขวาง มีรอยจีบ ลมดันชายผ้า แถบเย็บ พู่ปลาย
+  b.tube([[-.08,5.62,0],[.5,5.68,0],[1.12,5.62,0]],.028,0x6a4c2c,{t:Y.wood},5,5);const W=(u,v)=>{const s=1-v;return[.10+u*.92+Math.sin(v*5+.6)*.05*v,5.58-v*4.3-Math.abs(Math.sin(u*9.4))*.05*v,Math.sin(u*12+v*3)*.035*(.35+v)+Math.sin(v*6.5)*.20*v+Math.cos(u*3+v*2)*.06*v]};
+  const strip=(v0,v1,col,c2,m=8,off=0)=>{const g=new T.PlaneGeometry(1,1,6,m),p=g.attributes.position;for(let k=0;k<p.count;k++){const q=W(p.getX(k)+.5,v0+(.5-p.getY(k))*(v1-v0));p.setXYZ(k,q[0],q[1],q[2]+off)}g.computeVertexNormals();b.add(g,col,{t:Y.cloth,c2})};
+  strip(0,.10,0xd8a848,0xe8c070,1);strip(.10,.80,c,0xfff0d0,8);strip(.80,.86,0xd8a848,0xe8c070,1);strip(.86,1,c,c,2);for(let k=0;k<6;k++){const q=W((k+.5)/6,1);b.cyl(.018,.030,.26,0xd8a848,{t:Y.cloth,x:q[0],y:q[1]-.12,z:q[2]},3)}
+  b.lathe([[.0,.34],[.05,.22],[.11,.12],[.06,.04],[.09,0],[.05,-.05]],0xe0a838,{x:.05,y:6.14,t:Y.gilt},6);return b.geo()}
 
 // ---------- ว่าวจุฬา ----------
 export function kite(c1=0xe2402c,c2=0xfff1d6){const g=new T.Group(),b=new B();const half=[[0,1.55],[.22,.95],[.55,.62],[1.95,.66],[2.15,.42],[1.2,-.12],[.62,-.35],[.78,-.85],[.98,-1.45],[.8,-1.5],[.32,-.95],[0,-.8]];

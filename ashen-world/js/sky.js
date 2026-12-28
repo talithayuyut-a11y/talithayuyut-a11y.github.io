@@ -3,9 +3,10 @@
 import * as T from './three.module.min.js';
 import {G,N,CELL,HALF,ss,rng} from './world.js';
 import {LMFN} from './light.js';
+import {once} from './lite.js';
 const jobs=[];
 const load=(f,rep)=>{const t=new T.Texture();t.flipY=false;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.colorSpace=T.NoColorSpace;t.magFilter=T.LinearFilter;t.minFilter=rep?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!rep;t.anisotropy=rep?8:1;t.premultiplyAlpha=false;
-  jobs.push(new Promise(r=>{const i=new Image();i.onload=()=>{const go=b=>{t.image=b;t.needsUpdate=true;r()};if(window.createImageBitmap)createImageBitmap(i,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(go,()=>go(i));else go(i)};i.onerror=()=>{console.error(f);r()};i.src='tex/'+f+'.webp'}));return t};
+  jobs.push(new Promise(r=>{const i=new Image();i.onload=()=>{const go=b=>{once(t).image=b;if(b!==i){i.onerror=null;i.src=''};t.needsUpdate=true;r()};if(window.createImageBitmap)createImageBitmap(i,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(go,()=>go(i));else go(i)};i.onerror=()=>{console.error(f);r()};i.src='tex/'+f+'.webp'}));return t};
 G.uSky={value:load('sky')};G.uMw={value:load('mw')};G.uWn={value:load('wn',1)};G.uWf={value:load('wf',1)};G.uRain={value:0};G.uFlash={value:0};
 export const skyReady=Promise.all(jobs);
 const SKYFN=`uniform sampler2D uSky;uniform float uRain,uFlash;uniform vec3 uSunL;vec3 ashHz(vec3 h,float s,float y){float L=dot(h,vec3(.3,.59,.11));return mix(h,mix(h,vec3(L),.25)*1.1,exp(-y*22.)*.42)*(1.+.07*s*s);}vec3 skyC(vec3 d){float y=max(d.y,0.),s=dot(d,uSunDir),sp=max(s,0.);vec3 c=ashHz(mix(uHor,uZen,1.-exp(-y*3.4)),s,y);c*=1.-.1*smoothstep(.15,.9,y)*(1.-sp);return c+uSunGlow*(pow(sp,6.)*.55*(1.-y*.6)+pow(sp,48.)*.4+sp*sp*.1*(1.-y));}

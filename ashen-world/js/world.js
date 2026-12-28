@@ -2,6 +2,7 @@
 import * as T from './three.module.min.js';
 import {std,XL} from './pbr.js';
 import {treeSet,treeMat} from './nature.js';
+import {LITE,once} from './lite.js';
 export const N=1025, CELL=3, HALF=(N-1)*CELL/2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ss=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 export {clamp,lerp,ss};
@@ -61,7 +62,7 @@ function height(x,z){
 export const H=new Float32Array(N*N), MW=new Uint8Array(N*N*4), COL=new Uint8Array(N*N*4), NRM=new Int8Array(N*N*4);
 // ร่องน้ำและสันเขาจากการจำลองน้ำกัดเซาะ (tex/dh.webp ส่วนต่างความสูง ±14 ม.)  tex/te.webp = แนวผิวละเอียด 1.5 ม. กับร่องน้ำ
 const pic=f=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{console.error(f);r(null)};i.src='tex/'+f+'.webp'});
-const dhP=pic('dh');export const TE=new T.Texture();TE.flipY=false;TE.colorSpace=T.NoColorSpace;TE.magFilter=T.LinearFilter;TE.minFilter=T.LinearMipmapLinearFilter;TE.anisotropy=4;const teP=pic('te').then(i=>{if(i){TE.image=i;TE.needsUpdate=true}});
+const dhP=pic('dh');export const TE=new T.Texture();TE.flipY=false;TE.colorSpace=T.NoColorSpace;TE.magFilter=T.LinearFilter;TE.minFilter=T.LinearMipmapLinearFilter;TE.anisotropy=4;const teP=pic(LITE?'tes':'te').then(i=>{if(i){once(TE).image=i;TE.needsUpdate=true}});
 async function erode(){const i=await dhP;await teP;if(!i)return;const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const d=x.getImageData(0,0,N,N).data,o=new Float32Array(N*N);for(let k=0;k<N*N;k++){const v=d[k*4]-128;o[k]=Math.abs(v)<1.5?0:v*14/127}
   for(let j=1;j<N-1;j++)for(let q=1;q<N-1;q++){const k=j*N+q,a=o[k];if(!a)continue;H[k]+=a*.4+(o[k-1]+o[k+1]+o[k-N]+o[k+N])*.1+(o[k-N-1]+o[k-N+1]+o[k+N-1]+o[k+N+1])*.05}}
 // แป้นดินเรียบใต้หีบ กองไฟ เสา ป้าย [x,z,รัศมี]: ปรับพื้นให้พอดีฐาน ของจึงไม่ยื่นลอยจากไหล่เขา
@@ -150,7 +151,11 @@ export class Terrain{
           #define TP(W,UV,DX,DY,E) if(W>.06){vec2 g=UV*C;vec4 aa=textureGrad(uA,vec3(g,2.),(DX)*C,(DY)*C),bb=textureGrad(uB,vec3(g,2.),(DX)*C,(DY)*C);vec4 a3=textureGrad(uA,vec3(g*.23+.37,2.),(DX)*C*.23,(DY)*C*.23),b3=textureGrad(uB,vec3(g*.23+.37,2.),(DX)*C*.23,(DY)*C*.23);a+=aa*W;am+=a3*W;b+=bb*W;vec2 nn=(bb.xy*2.-1.)*(1.-fF*.6)+(b3.xy*2.-1.)*(.7+fF*.5);if(fF>.02){vec3 g5=vec3(g*.055+.71,2.);vec4 a5=textureGrad(uA,g5,(DX)*C*.055,(DY)*C*.055),b5=textureGrad(uB,g5,(DX)*C*.055,(DY)*C*.055);am+=(a5-a3)*W*.6*fF;nn+=(b5.xy*2.-1.)*1.5*fF;}if(fN>.02){vec3 g6=vec3(g*4.7+.19,2.);vec4 a6=textureGrad(uA,g6,(DX)*C*4.7,(DY)*C*4.7),b6=textureGrad(uB,g6,(DX)*C*4.7,(DY)*C*4.7);a.rgb+=(a6.rgb/max(dot(a6.rgb,vec3(.333)),.15)*dot(aa.rgb,vec3(.333))*(.35+1.4*a6.a)-aa.rgb)*W*.55*fN;a.a+=(a6.a-.5)*W*.35*fN;nn+=(b6.xy*2.-1.)*.75*fN;}d+=W*(E);q+=W;}
           TP(tw.x,vWP.zy,vec2(dX.y,yX),vec2(dY.y,yY),vec3(0.,nn.y,nn.x)) TP(tw.z,vWP.xy,vec2(dX.x,yX),vec2(dY.x,yY),vec3(nn.x,nn.y,0.)) TP(tw.y,P,dX,dY,vec3(nn.x,0.,nn.y))
           a/=q;am/=q;b/=q;d/=q;float z=rk*(.12+a.a*.5+am.a*.5);z=z*z*z*1.6;tot+=z;hh+=z*a.a;vec3 rc=mix(tint_(a,2),vec3(1.),.10)*mix(vec3(1.),tint_(am,2),.85);rc*=mix(.55,1.1,smoothstep(.2,.7,a.a*.45+am.a*.55));
-          float vs=texture2D(uNoise,vec2((vWP.x*.7+vWP.z*.72)*.05,vWP.y*.006)).g;rc*=(.8+.42*vs)*(1.+.09*sin(vWP.y*1.6+m1*7.))*mix(vec3(1.),vec3(1.08,.99,.84),smoothstep(.35,.7,m3));
+          // ชั้นหิน: แผ่นหินวางซ้อนกันแนวนอน หนาบางไม่เท่ากัน ขอบบนยื่นรับแสง ใต้ขอบมืด แตกเป็นช่วง ไม่ลากยาวเท่ากันทั้งเขา
+          float vs=texture2D(uNoise,vec2((vWP.x*.7+vWP.z*.72)*.05,vWP.y*.006)).g,al_=(vWP.x*.7+vWP.z*.72),wy_=vWP.y+(m1-.5)*5.+(m3-.5)*12.+vWP.x*.05-vWP.z*.035+gu_*2.;
+          float s1_=wy_*.17,i1_=floor(s1_),f1_=s1_-i1_,n1_=texture2D(uNoise,vec2(i1_*.137+.11,al_*.0021+i1_*.31)).r,k1_=smoothstep(.36,.60,n1_),s2_=wy_*.71+n1_*3.,i2_=floor(s2_),f2_=s2_-i2_,n2_=texture2D(uNoise,vec2(i2_*.071+.4,al_*.011+i2_*.173)).g,k2_=smoothstep(.38,.62,n2_)*smoothstep(420.,120.,Dv);
+          float st_=smoothstep(.10,.30,st)*rk,u1_=smoothstep(.80,.97,f1_)*(1.-smoothstep(.97,1.,f1_)),d1_=smoothstep(.20,.0,f1_),u2_=smoothstep(.70,.95,f2_)*(1.-smoothstep(.95,1.,f2_)),d2_=smoothstep(.26,.0,f2_);
+          rc*=(.93+.14*vs)*mix(1.,(.78+.46*n1_)*(1.+.24*u1_*k1_)*(1.-.50*d1_*k1_)*(1.+.13*u2_*k2_)*(1.-.34*d2_*k2_),st_);d.y+=st_*((u1_*1.1-d1_*1.0)*k1_+(u2_*.55-d2_*.6)*k2_);rc*=mix(vec3(1.),vec3(1.08,.99,.84),smoothstep(.35,.7,m3));
           float gr=step(vColor.r,vColor.g*1.32)*step(vColor.g,.45),ms=smoothstep(.52,.66,texture2D(uNoise,vWP.xy*.03+vWP.z*.021).r+(1.-st)*.14+a.a*.1-.05)*gr;rc=mix(rc,vec3(.42,.62,.24),ms*.75);rc=pow(max(rc,vec3(.02)),vec3(.68));
           al+=z*rc;dn+=z*d*1.25;ro_+=z*b.z;}
         tot=max(tot,1e-5);al/=tot;dn/=tot;ro_/=tot;hh/=tot;{float D_=length(vViewPosition),f_=smoothstep(50.,340.,D_)*(1.-rk*.3);al=mix(al,vec3(1.),f_*.92);dn*=1.-f_*.8;hh=mix(hh,.7,f_);float e1=texture2D(uNoise,P*.013+vec2(.012,0.)).r,e2=texture2D(uNoise,P*.013+vec2(0.,.012)).r;dn+=vec3(m1-e1,0.,m1-e2)*2.6*smoothstep(12.,70.,D_);}AO_=.62+.46*hh;

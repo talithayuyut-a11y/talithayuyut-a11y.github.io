@@ -3,7 +3,7 @@
 import * as T from './three.module.min.js';
 import {B,MX} from './models.js';
 import {LAY as Y,propMat,std} from './pbr.js';
-import {rng} from './world.js';
+import {rng,G} from './world.js';
 const TAU=Math.PI*2,V=(x,y,z)=>new T.Vector3(x,y,z);
 const VS=[['ห้างทอง','金行','#a3141a','#ffd45a'],['ภัตตาคาร','酒家','#9c1218','#ffe08a'],['ยาจีน','藥行','#0f5a3a','#f6e6a0'],['ชาจีน','茶莊','#8a1a14','#ffcf5e'],['อาหารทะเล','海味','#123f7a','#ffe27a'],['ผ้าไหม','綢莊','#7a1546','#ffd98a'],['ติ่มซำ','點心','#c0301a','#fff0b8'],['โรงแรม','旅社','#16355e','#ffd24a'],['รังนก','燕窩','#a8181c','#ffd45a'],['ขนมไหว้','餅家','#b3261a','#ffe9a6'],['หมอฟัน','牙科','#e8e2d0','#9c1c1c'],['น้ำชา','茶室','#d8a21c','#7a1210']];
 const BL=[['ชาสมุนไพร','หอมชื่นใจ ทุกบ้าน','#0e4a3a','#e8c85a','#f4e9c0'],['ตลาดเก่า','เปิดทุกคืน','#7a1418','#ffca4a','#fff0c8'],['ทองคำแท้','ห้างทองประจำถนน','#c89a2a','#7a0f12','#5a0c0c'],['บะหมี่เกี๊ยว','ต้มใหม่ทุกชาม','#c23a1e','#ffe08a','#fff4d8']];
@@ -67,12 +67,12 @@ export function build({scene,put,cols,lampAt,cx,cz,h,MAT}){const r=rng(301),sg=[
   for(const[x,e,k,s]of[[-19,-1,0,1.0],[9,-1,1,1.1],[-13,1,2,1.05],[20,1,3,1.0]]){const w=7.4*s,hh=3.7*s,z=e*10.4,q5=[0,1,2,3,4].map(q=>x-w/2+.2+q*(w-.4)/4),y=Math.max(...q5.map(X=>roof(X,e)))+1.0+hh/2;for(const b2 of[0,1])quad(x,y,z-e*.12,w,hh,e>0?Math.PI:0,[k*.25,(1024-896)/1024,.25,.25]);fr.box(w+.16,hh+.16,.12,0x4a4238,{...st,x,y,z});for(let q=0;q<5;q++){const X=q5[q],b0=roof(X,e)-.5,t1=y+hh/2+.1,t2=y+hh/2-.5;fr.box(.09,t1-b0,.09,0x5a5650,{...st,x:X,y:(t1+b0)/2,z:z+e*.18});fr.box(.07,t2-b0,.07,0x5a5650,{...st,x:X,y:(t2+b0)/2,z:z+e*1.2});const N=Math.max(3,Math.round((t2-b0)/1.1));for(let m=0;m<N;m++)fr.box(.05,.05,1.2,0x5a5650,{...st,x:X,y:b0+.7+(m+.2)*(t2-b0-.7)/N,z:z+e*.69,rx:.6*(m%2?1:-1)})}for(const q of[-.3,.3])fr.box(.05,.05,1.0,0x3a3a38,{...st,x:x+q*w,y:y+hh/2+.1,z:z-e*.55})}
   // โคมแดงแขวนเป็นราวข้ามถนน
   const ln=new B();for(let k=0;k<5;k++){const x=-24+k*12,P=[];for(let q=0;q<=10;q++){const t=q/10;P.push([x,7.4-2.4*t*(1-t)*1.2,-8.6+17.2*t])}ln.tube(P,.012,0x1a1714,{t:Y.none},3,14);for(let q=1;q<10;q++){const t=q/10;lantern(ln,x,7.4-2.4*t*(1-t)*1.2-.42,-8.6+17.2*t,.85)}}
-  {const m=put(ln.geo(),cx,h,cz,0,1,std({vertexColors:true,roughness:.6},'yaolan',s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(uNight*2.2+.05);')}));m.castShadow=false}
+  {const m=G.yl=put(ln.geo(),cx,h,cz,0,1,std({vertexColors:true,roughness:.6},'yaolan',s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(uNight*2.2+.05);')}));m.castShadow=false}
   // แผ่นป้ายรวมผืนเดียว
   {const p=[],nn=[],u=[],ix=[];for(const[x,y,z,w,hh,ry,U]of sg){const k=p.length/3,c=Math.cos(ry),s=Math.sin(ry);for(const[a,q]of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(x+c*a*w/2,y+q*hh/2,z-s*a*w/2);nn.push(s,0,c);u.push(U[0]+(a+1)/2*U[2],U[1]+(q+1)/2*U[3])}ix.push(k,k+1,k+2,k,k+2,k+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);const m=put(g,cx,h,cz,0,1,atlas());m.castShadow=false}
   fr.bake&&fr.bake(.2,{gy:-9});put(fr.geo(),cx,h,cz,0,1,MAT);
   // รถจอดชิดขอบทาง และรถเข็น
   const P=(b,x,z,ry,rad,L=0)=>{put(b.geo(),cx+x,h+.09,cz+z,ry,1,MAT);const c=Math.cos(ry),s=Math.sin(ry);if(L)for(const q of[-1,0,1])cols.push([cx+x+c*q*L,cz+z-s*q*L,rad,h+1.5]);else cols.push([cx+x,cz+z,rad,h+1.4])};
-  P(car(0x59473c,0x282724,0),-22,-4.9,.03,.95,1.35);P(car(0x412d2e,0x412d2e,0),-15.6,4.95,Math.PI-.04,.95,1.35);P(car(0x584a47,0x584a47,0),12.6,4.9,Math.PI+.05,.95,1.35);P(car(0x2a2729,0x2f1f1e,0),2.2,-4.95,.06,.95,1.35);
+  P(car(0x59473c,0x282724,0),-22,-4.9,.03,.95,1.35);P(car(0x584a47,0x584a47,0),12.6,4.9,Math.PI+.05,.95,1.35);
   P(tuk(0x272528),-9.2,-4.9,.12,.75,.8);P(tuk(0x33211f),25.5,4.8,Math.PI-.15,.75,.8);P(moto(0x311e1d),-3.6,5.3,1.2,.5);P(moto(0x232223),-2.7,5.35,1.1,.5);P(moto(0x1b1716),7.2,-5.3,-1.3,.5);
   [[-27.5,7.4,0,0x6e2018,0x8c7a68],[-20,7.45,0,0x3a3230,0x7c6e60],[8.8,7.4,0,0x7a4a24,0x5a1a14],[-28,-7.4,Math.PI,0x3c3432,0x80705f],[-1.5,-7.4,Math.PI,0x6e2018,0x8a5a30],[10.5,-7.45,Math.PI,0x3a3230,0x7c6e60]].forEach(([x,z,ry,a,c],k)=>{const b=stall(a,c,k);put(b.bake(.25,{gy:0}).geo(),cx+x,h+.13,cz+z,ry,1,MAT);cols.push([cx+x-.5,cz+z,.6,h+1.6],[cx+x+.5,cz+z,.6,h+1.6]);lampAt(cx+x-.5,h+2.1,cz+z,0xffd8a0)})}

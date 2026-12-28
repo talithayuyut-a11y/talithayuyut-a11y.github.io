@@ -147,6 +147,9 @@ if(typeof document==='undefined'){let A=null;self.onmessage=e=>{const m=e.data;i
   if(m.cv){const base=m.base;const img=n=>fetch(base+n+'.webp').then(r=>{if(!r.ok)throw Error(n);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}));try{A=start(m.cv,{w:m.w,h:m.h,dpr:m.dpr,img,raf:f=>requestAnimationFrame(f),now:()=>performance.now(),ready:()=>postMessage({ready:1}),fail:x=>postMessage({fail:String(x)})})}catch(x){postMessage({fail:String(x)})}return}
   if(!A)return;if(m.size){A.st.w=m.size[0];A.st.h=m.size[1]}if(m.drag)A.st.drag+=m.drag;if('hid' in m)A.st.hid=m.hid;if('slow' in m)A.st.slow=m.slow;if(m.end){A.end();A=null;close()}}}
 else{const box=document.getElementById('tpic');if(!box)return;const Q=new URLSearchParams(location.search),dpr=()=>Math.min(1.8,devicePixelRatio||1),base=new URL('ti/',location.href).href;let api=null,wk=null,cv=null,dead=0;
+  // เครื่องที่เคยหน่วยความจำเต็ม: ใช้ภาพนิ่ง เก็บหน่วยความจำไว้ให้ตัวเกม
+  try{if(!window.__tman&&(+(localStorage.getItem('ashen-lite')||0)||localStorage.getItem('ashen-boot')==='1'))return}catch(e){}
+
   const mk=()=>{cv&&cv.remove();cv=document.createElement('canvas');box.append(cv);return cv},on=()=>box.classList.add('on');
   const im0=n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(Error(n));i.src=base+n+'.webp'}),img=n=>window.createImageBitmap?fetch(base+n+'.webp').then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).catch(()=>im0(n)):im0(n);
   const main=()=>{if(dead)return;try{api=start(mk(),{w:innerWidth,h:innerHeight,dpr:dpr(),img,manual:window.__tman,raf:f=>requestAnimationFrame(f),now:()=>performance.now(),ready:on,fail:e=>console.warn('title',e)});window.__title=api}catch(e){console.warn('title',e)}};

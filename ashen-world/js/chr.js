@@ -4,12 +4,13 @@ import {G} from './world.js';
 import {ENV,SPEC} from './pbr.js';
 import {CH} from './motion.js';
 import {Lod} from './lod.js';
+import {once} from './lite.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),QI=new T.Quaternion(),Dn=V(0,-1,0),XA=V(1,0,0),YA=new T.Vector3(0,1,0);
 
 const b64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 async function img(s){const bl=new Blob([b64(s)],{type:'image/webp'});try{return await createImageBitmap(bl,{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch{return await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(bl)})}}
 let LQ=0;export const setQ=q=>{LQ=q};
-function tex(im,srgb,shrink){let s=im;if(shrink){const c=document.createElement('canvas'),w=shrink>1?512:shrink<1?1536:1024,k=Math.min(1,w/im.width);c.width=im.width*k|0;c.height=im.height*k|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);s=c;im.close&&im.close()}const t=new T.Texture(s);t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=LQ>1?4:LQ?2:1;t.needsUpdate=true;return t}
+function tex(im,srgb,shrink){let s=im;if(shrink){const c=document.createElement('canvas'),w=shrink>1?512:shrink<1?1536:1024,k=Math.min(1,w/im.width);c.width=im.width*k|0;c.height=im.height*k|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);s=c;im.close&&im.close()}const t=new T.Texture(s);t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=LQ>1?4:LQ?2:1;t.needsUpdate=true;return once(t)}
 // ---------- วัสดุ ----------
 const LYR={golem:[2,2,.9,.9],colossus:[2,2,.95,.95],horn:[9,7,.3,.35],nakha:[2,2,.4,.4],wolf:[10,10,.25,.25],kael:[9,7,.45,.35],king:[9,7,.2,.35],guard:[9,7,.2,.35],krieng:[9,7,.1,.35],det:[9,7,.1,.35],granny:[9,7,.18,.3],somchai:[9,7,.16,.3],mekha:[9,7,.12,.35],nyx:[9,7,.2,.3],brute:[2,7,.50,.35],ogre:[1,7,.30,.35],fiend:[1,7,.22,.35]};
 // ตอบสนองแสงต่อวัสดุ: [ผิวหยาบขึ้น, คูณความหยาบ(เปียก), ขนผ้า sheen, ชนิด 1=ผิวคน 2=ตา]
@@ -133,7 +134,7 @@ export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(asy
     g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,m.N,m.v*4),4,true));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,m.J,m.v*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(buf,m.W,m.v*4),4,true));g.setIndex(new T.BufferAttribute(m.q==2?new Uint16Array(buf,m.I,m.i):new Uint32Array(buf,m.I,m.i),1));g.computeTangents();g.boundingSphere=new T.Sphere(V(0,1,0),4);for(let i=1;i<p.length;i+=3)if(p[i]>hy)hy=p[i];return[m.t,m.hs?hairG(g,m.hs):g]},geos=[];d.geo=null;
   // แบ่งงานเป็นช่วงสั้นๆ ให้เกมวาดเฟรมคั่นได้ ภาพจึงไม่ค้างตอนศัตรูหรือชาวบ้านโผล่
   for(const m of d.meshes){geos.push(mkG(m));await gap()}
-  const tx={};for(const k in d.tex){const ims=await Promise.all(d.tex[k].map(img));if(k=='face')lid=avgC(ims[0])||lid;await gap();tx[k]=ims.map((i,q)=>tex(i,q==0,LQ==0&&i.width>512?2:LQ==1&&i.width>1024?(k=='suit'&&KD[name]>3?.5:1):0))}
+  const tx={};for(const k in d.tex){const ims=await Promise.all(d.tex[k].map(img));if(k=='face')lid=avgC(ims[0])||lid;await gap();d.tex[k]=null;tx[k]=ims.map((i,q)=>tex(i,q==0,LQ==0&&i.width>512?2:LQ==1&&i.width>1024?(k=='suit'&&KD[name]>3?.5:1):0))}
   for(const k in tx){await gap();let A=0,U=0;for(let i=0;i<geos.length;i++){const t=geos[i][0];if(({wpn:'arm',deck:'arm',chn:'arm',hdc:'hd',hair:'-'}[t]||t)!=k)continue;const g=geos[i][1],p=g.attributes.position.array,u=g.attributes.uv.array,I=g.index.array;for(let j=0;j<I.length;j+=9){const a=I[j]*3,b=I[j+1]*3,c=I[j+2]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];A+=Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);const d=a/3*2,e=b/3*2,f=c/3*2;U+=Math.abs((u[e]-u[d])*(u[f+1]-u[d+1])-(u[f]-u[d])*(u[e+1]-u[d+1]))}}tx[k].ds=U>0?Math.sqrt(A/U):0}
   // โมเดลเบาสำหรับตัวที่อยู่ไกล (ไม่ทำกับผมและผ้าที่เป็นแผ่นโปร่ง)
   for(const[t,g]of geos)if(!/hair|clo|hdc|eye|deck/.test(t)){g.userData.lod=Lod.skin(g,[15,42]);await gap()}

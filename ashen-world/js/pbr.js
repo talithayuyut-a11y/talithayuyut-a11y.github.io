@@ -1,12 +1,13 @@
 // วัสดุ PBR ร่วมของทั้งโลก: พื้นผิว 11 ชั้น แสงสะท้อนจากฟ้า โทนภาพ และโพสต์โปรเซส
 import * as T from './three.module.min.js';
 import {LMFN} from './light.js';
+import {LITE,pic,drop,once} from './lite.js';
 import {G} from './world.js';
 // แสงจากสกิลและกองไฟ (พิกัดกล้อง) ส่องวัสดุทุกชนิด
 export const XL=`{vec3 xd_=uXv.xyz+vViewPosition;float xl_=length(xd_),xa_=smoothstep(uXv.w*2.4,uXv.w*.7,xl_)/(1.+pow(xl_/max(uXv.w*.34,.1),2.));reflectedLight.directDiffuse+=uXk*xa_*(.25+.75*max(dot(normal,xd_/max(xl_,.01)),0.))*diffuseColor.rgb;}`;
 const XL2=`for(int i_=0;i_<2;i_++){vec4 xv_=uXv2[i_];if(xv_.w<=0.)continue;vec3 xd_=xv_.xyz+vViewPosition;float xl_=length(xd_),xa_=smoothstep(xv_.w*2.4,xv_.w*.7,xl_)/(1.+pow(xl_/max(xv_.w*.34,.1),2.));reflectedLight.directDiffuse+=uXk2[i_]*xa_*(.25+.75*max(dot(normal,xd_/max(xl_,.01)),0.))*diffuseColor.rgb;}`;
 export const LAY={none:0,grass:1,dirt:2,rock:3,sand:4,snow:5,wood:6,tile:7,plaster:8,stone:9,cloth:10,bark:11,metal:12,brick:13,sandstone:14,timber:15,barrel:16,corr:17,concrete:18,laterite:19,paver:20,steel:21,gilt:22,glass:30,hole:31,louvre:32,panel:33,vent:34};
-const NL=23,S=512;let QL=0; // QL = ระดับภาพ (Post ตั้งให้ตอนเริ่ม)
+const NL=23;let S=512;let QL=0; // QL = ระดับภาพ (Post ตั้งให้ตอนเริ่ม)
 // แผ่นอาคาร 4x4 (ba/bn/bh.webp) → ชั้นในอาร์เรย์ (5..12 แทนของเดิม, 13+ ของใหม่)
 const BT=[5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22];
 // ---------- โทนภาพ (ทำในวัสดุเลย เพื่อให้หมอก/ฟ้า/น้ำ ใช้สีจอเดียวกัน) ----------
@@ -14,22 +15,23 @@ T.ShaderChunk.tonemapping_fragment=`{vec3 c_=max(gl_FragColor.rgb,0.)*1.75;
  c_=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c_;vec3 a_=c_*(c_+.0245786)-.000090537,b_=c_*(.983729*c_+.432951)+.238081;
  c_=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a_/b_),0.,1.);gl_FragColor.rgb=mix(c_*12.92,1.055*pow(c_,vec3(1./2.4))-.055,step(.0031308,c_));}`;
 T.ShaderChunk.colorspace_fragment='';
-const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
-export async function loadTex(prog){
-  const px=async([u,v])=>{const[i,j]=await Promise.all([img(u),img(v)]),o=new Uint8Array(S*S*NL*4),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=S;c.height=S*13;x.drawImage(i,0,0);o.set(x.getImageData(0,0,S,S*13).data);prog();
-    c.height=S*4;BT.forEach((l,k)=>{const q=k%4;if(!q){x.clearRect(0,0,S,S*4);for(let e=0;e<4;e++)x.drawImage(j,e*S,(k>>2)*S,S,S,0,e*S,S,S)}o.set(x.getImageData(0,q*S,S,S).data,l*S*S*4)});return o};
-  const[a,n,h]=await Promise.all([['tex/a.webp','tex/ba.webp'],['tex/n.webp','tex/bn.webp'],['tex/h.webp','tex/bh.webp']].map(px));const mean=[];
+const img=pic;
+export async function loadTex(prog){S=LITE?256:QL>1?512:384;const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=c.height=S;x.imageSmoothingQuality='high';
+  // ทีละแผ่น ทีละช่อง: ภาพที่คลายแล้วค้างอยู่ในเครื่องครั้งละแผ่นเดียว
+  const px=async([u,v])=>{const o=new Uint8Array(S*S*NL*4),N=S*S*4;let i=await img(u);for(let l=0;l<13;l++){x.clearRect(0,0,S,S);x.drawImage(i,0,l*512,512,512,0,0,S,S);o.set(x.getImageData(0,0,S,S).data,l*N)}drop(i);prog();await W_();
+    i=await img(v);BT.forEach((l,k)=>{x.clearRect(0,0,S,S);x.drawImage(i,k%4*512,(k>>2)*512,512,512,0,0,S,S);o.set(x.getImageData(0,0,S,S).data,l*N)});drop(i);await W_();return o};
+  const a=await px(['tex/a.webp','tex/ba.webp']);let h=await px(['tex/h.webp','tex/bh.webp']);const mean=[];
   for(let l=0;l<NL;l++){const m=[0,0,0];let c=0;for(let i=0;i<S*S;i+=13){const o=(l*S*S+i)*4;for(let q=0;q<3;q++)m[q]+=(a[o+q]/255)**2.2;c++}mean.push(new T.Vector3(m[0]/c,m[1]/c,m[2]/c))}
-  for(let i=0;i<a.length;i+=4){a[i+3]=h[i]}
-  const mk=d=>{const t=new T.DataArrayTexture(new Uint8Array(d.buffer),S,S,NL);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
-  await hero(prog);G.uXv2={value:[new T.Vector4(0,-999,0,0),new T.Vector4(0,-999,0,0)]};G.uXk2={value:[new T.Color(0,0,0),new T.Color(0,0,0)]};G.uA={value:mk(a)};G.uB={value:mk(n)};G.uMean={value:mean};{const i=await img('tex/cd.webp'),c=document.createElement('canvas');c.width=S;c.height=S*4;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const t=new T.DataArrayTexture(new Uint8Array(x.getImageData(0,0,S,S*4).data.buffer),S,S,4);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;G.uCD={value:t}}}
+  for(let i=0;i<a.length;i+=4){a[i+3]=h[i]}h=null;const n=await px(['tex/n.webp','tex/bn.webp']);
+  const mk=d=>{const t=once(new T.DataArrayTexture(d,S,S,NL),0);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+  await hero(prog);G.uXv2={value:[new T.Vector4(0,-999,0,0),new T.Vector4(0,-999,0,0)]};G.uXk2={value:[new T.Color(0,0,0),new T.Color(0,0,0)]};G.uA={value:mk(a)};G.uB={value:mk(n)};G.uMean={value:mean};{const i=await img('tex/cd.webp');c.width=S;c.height=S*4;x.drawImage(i,0,0,512,2048,0,0,S,S*4);drop(i);const t=once(new T.DataArrayTexture(new Uint8Array(x.getImageData(0,0,S,S*4).data.buffer),S,S,4),0);c.width=c.height=0;t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;G.uCD={value:t}}}
 
 // วัสดุสแกนจากของจริง (Poly Haven, CC0): 0 อิฐเก่า 1 ปูนตำขึ้นรา 2 หินก้อน 3 หินทราย 4 ศิลาแลง 5 ลานหิน 6 ปูนเมือง 7 ไม้ 8 มอส 9 เปลือกไม้ 10 ถนน
 const HN=11;
-async function hero(prog){const Z=QL>1?1024:QL>0?640:512,[A,B,C]=await Promise.all(['ea','eb','ec'].map(n=>img('tex/'+n+'.webp'))),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=Z;c.height=Z;x.imageSmoothingQuality='high';
-  const px=(i,l)=>{x.drawImage(i,l%4*1024,(l>>2)*1024,1024,1024,0,0,Z,Z);return x.getImageData(0,0,Z,Z).data},a=new Uint8Array(Z*Z*4*HN),b=new Uint8Array(Z*Z*4*HN),mean=[];
-  for(let l=0;l<HN;l++){const o=l*Z*Z*4;a.set(px(A,l),o);b.set(px(B,l),o);const k=px(C,l),m=[0,0,0];let n=0;for(let i=0;i<Z*Z*4;i+=4){a[o+i+3]=k[i];b[o+i+3]=k[i+1];if(i%52==0){for(let q=0;q<3;q++)m[q]+=(a[o+i+q]/255)**2.2;n++}}mean.push(new T.Vector3(m[0]/n,m[1]/n,m[2]/n));await W_()}prog();
-  const mk=d=>{const t=new T.DataArrayTexture(d,Z,Z,HN);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=QL>1?8:4;t.needsUpdate=true;return t};G.uE={value:mk(a)};G.uF={value:mk(b)};G.uME={value:mean}}
+async function hero(prog){const Z=LITE?320:QL>1?1024:512,sm=Z<=640,F=sm?640:1024,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=c.height=Z;x.imageSmoothingQuality='high';
+  const a=new Uint8Array(Z*Z*4*HN),b=new Uint8Array(Z*Z*4*HN),mean=[],each=async(n,f)=>{const i=await img('tex/'+n+(sm?'s':'')+'.webp');for(let l=0;l<HN;l++){x.drawImage(i,l%4*F,(l>>2)*F,F,F,0,0,Z,Z);f(x.getImageData(0,0,Z,Z).data,l*Z*Z*4);await W_()}drop(i)};
+  await each('ea',(d,o)=>{a.set(d,o);const m=[0,0,0];let n=0;for(let i=0;i<d.length;i+=52){for(let q=0;q<3;q++)m[q]+=(d[i+q]/255)**2.2;n++}mean.push(new T.Vector3(m[0]/n,m[1]/n,m[2]/n))});await each('eb',(d,o)=>b.set(d,o));await each('ec',(k,o)=>{for(let i=0;i<k.length;i+=4){a[o+i+3]=k[i];b[o+i+3]=k[i+1]}});c.width=c.height=0;prog();
+  const mk=d=>{const t=once(new T.DataArrayTexture(d,Z,Z,HN),0);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=QL>1?8:4;t.needsUpdate=true;return t};G.uE={value:mk(a)};G.uF={value:mk(b)};G.uME={value:mean}}
 const W_=()=>new Promise(r=>setTimeout(r));
 
 export const ENV=`uniform vec3 uZen,uHor;uniform highp sampler2DArray uE,uF;uniform vec3 uME[${HN}];uniform highp sampler2DArray uA,uB;uniform vec3 uMean[${NL}];uniform vec4 uXv;uniform vec3 uXk;uniform vec4 uXv2[2];uniform vec3 uXk2[2];
