@@ -115,7 +115,7 @@ export function terrainH(x,z){const fx=clamp((x+HALF)/CELL,0,N-1.001),fz=clamp((
 export function grad(x,z){const e=1.6;return[(terrainH(x+e,z)-terrainH(x-e,z))/(2*e),(terrainH(x,z+e)-terrainH(x,z-e))/(2*e)]}
 
 // ---------- shared shader state ----------
-export const G={uSunL:{value:new T.Color()},uTime:{value:0},uWind:{value:.35},uSunDir:{value:new T.Vector3(.5,.5,.5)},uSunGlow:{value:new T.Color()},uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uNight:{value:0},uPl:{value:new T.Vector3()},uNoise:{value:null},uFog:{value:1/1500},uXv:{value:new T.Vector4(0,-999,0,1)},uXk:{value:new T.Color(0,0,0)},uTe:{value:TE},uCv:{value:null},uLi:{value:null},uGd:{value:new T.Vector2(0,1)}};
+export const G={uSunL:{value:new T.Color()},uTime:{value:0},uWind:{value:.35},uSunDir:{value:new T.Vector3(.5,.5,.5)},uSunGlow:{value:new T.Color()},uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uNight:{value:0},uPl:{value:new T.Vector3()},uPv:{value:new T.Vector3(0,0,9)},uNoise:{value:null},uFog:{value:1/1500},uXv:{value:new T.Vector4(0,-999,0,1)},uXk:{value:new T.Color(0,0,0)},uTe:{value:TE},uCv:{value:null},uLi:{value:null},uGd:{value:new T.Vector2(0,1)}};
 // แสงจากสกิลและกองไฟ (ดวงที่แรงที่สุด) ส่องพื้น หญ้า และสิ่งของ ในพิกัดกล้อง
 // สีฝุ่นตามพื้นที่เหยียบ
 export function groundAt(x,z){const i=clamp(Math.round((x+HALF)/CELL),0,N-1),j=clamp(Math.round((z+HALF)/CELL),0,N-1),k=(j*N+i)*4,g=MW[k]/255,d=MW[k+1]/255,s=MW[k+2]/255,w=MW[k+3]/255,t=[.52,.45,.35],o=[];for(let q=0;q<3;q++){let c=COL[k+q]/255*(.55-.25*g)+t[q]*(.45+.25*g);c=c*(1-s*.5)+[.80,.70,.52][q]*s*.5;c=c*(1-w)+[.90,.93,.97][q]*w;o.push(Math.min(.95,c*1.18))}const h=m=>'#'+o.map(v=>Math.round(v*m*255).toString(16).padStart(2,'0')).join('');return{a:h(1),b:h(.6),g,d,s,w,rgb:o}}
