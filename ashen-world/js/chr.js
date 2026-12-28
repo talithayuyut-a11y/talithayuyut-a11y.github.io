@@ -7,7 +7,7 @@ import {Lod} from './lod.js';
 import {once} from './lite.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),QI=new T.Quaternion(),Dn=V(0,-1,0),XA=V(1,0,0),YA=new T.Vector3(0,1,0);
 
-const b64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const b64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 async function img(s){const bl=new Blob([b64(s)],{type:'image/webp'});try{return await createImageBitmap(bl,{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch{return await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(bl)})}}
 let LQ=0;export const setQ=q=>{LQ=q};
 function tex(im,srgb,shrink){let s=im;if(shrink){const c=document.createElement('canvas'),w=shrink>1?512:shrink<1?1536:1024,k=Math.min(1,w/im.width);c.width=im.width*k|0;c.height=im.height*k|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);s=c;im.close&&im.close()}const t=new T.Texture(s);t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=LQ>1?4:LQ?2:1;t.needsUpdate=true;return once(t)}
@@ -141,14 +141,16 @@ export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(asy
   // โมเดลเบาสำหรับตัวที่อยู่ไกล (ไม่ทำกับผมและผ้าที่เป็นแผ่นโปร่ง)
   for(const[t,g]of geos)if(!/hair|clo|hdc|eye|deck/.test(t)){g.userData.lod=Lod.skin(g,[15,42]);await gap()}
   const bones=d.bones.map(b=>{const m=new T.Matrix4().set(...b.m.slice(0,4),...b.m.slice(4,8),...b.m.slice(8,12),0,0,0,1),p=V(),q=new T.Quaternion(),s=V();m.decompose(p,q,s);return{n:b.n,p:b.p,m,pos:p,q}});return{d,geos,tx,bones,meta:d.meta,name,hy,lid}})();CACHE.set(name,e);return e}
-export function unload(name){const e=CACHE.get(name);if(!e)return;CACHE.delete(name);e.then(a=>{a.geos.forEach(g=>{g[1].dispose();g[1].userData.lod?.forEach(e=>e.dispose());g[1].userData.hl?.forEach(e=>e.dispose())});for(const k in a.tx)a.tx[k].forEach(t=>{t.dispose();t.image?.close?.()})}).catch(()=>{})}
+// นับจำนวนตัวที่ใช้ไฟล์นี้อยู่ ยังมีคนใช้ห้ามคืนหน่วยความจำ (ไม่งั้นตัวที่กำลังเกิดจะผิวดำ)
+const USE=new Map(),use=(n,d)=>USE.set(n,(USE.get(n)||0)+d);
+export function unload(name){const e=CACHE.get(name);if(!e||USE.get(name)>0)return;CACHE.delete(name);e.then(a=>{if(USE.get(name)>0){CACHE.has(name)||CACHE.set(name,e);return}a.geos.forEach(g=>{g[1].dispose();g[1].userData.lod?.forEach(e=>e.dispose());g[1].userData.hl?.forEach(e=>e.dispose())});for(const k in a.tx)a.tx[k].forEach(t=>{t.dispose();t.image?.close?.()})}).catch(()=>{})}
 
 // ---------- ตัวแสดง ----------
 const q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),e1=new T.Euler(),v1=V(),v2=V(),v3=V(),v4=V(),m1=new T.Matrix4();
 const EMI={kael:0xff4a10,vex:0x9a3cff,nyx:0xa050ff,mekha:0x6ad0ff,krieng:0xff8a2a,king:0xb0202a,guard:0xff8a2a,colossus:0xff6a14,golem:0x2affe0,horn:0xff5010,wolf:0xff7a10,nakha:0xff8a1c,det:0xffa040,granny:0xffb050,somchai:0x50c0ff,brute:0xff5a14,ogre:0xffb41e,fiend:0xa040ff};
 export const FIL={value:.10};
 export class Actor{
-  constructor(a,o={}){this.a=a;this.name=a.name;this.meta=a.meta;this.g=new T.Group();this.sc=o.scale||1;this.root=new T.Group();this.root.scale.setScalar(this.sc);this.g.add(this.root);const em=new T.Color(EMI[a.name]??0xff7a1c);
+  constructor(a,o={}){this.a=a;this.name=a.name;this.meta=a.meta;use(a.name,1);this.g=new T.Group();this.sc=o.scale||1;this.root=new T.Group();this.root.scale.setScalar(this.sc);this.g.add(this.root);const em=new T.Color(EMI[a.name]??0xff7a1c);
     this.u={uFil:FILN[a.name]?{value:FILN[a.name]}:FIL,uEmi:{value:em},uEk:{value:1},uFl:{value:V()},uDis:{value:0},uBl:{value:0},uLid:{value:a.lid||new T.Color(.3,.2,.16)},uHy:{value:a.hy||1.8},uKd:{value:KD[a.name]||0}};this.uw={...this.u,uEk:{value:1}};
     this.B={};this.list=a.bones.map(b=>{const n=new T.Bone();n.name=b.n;n.userData=b;this.B[b.n]=n;return n});a.bones.forEach((b,i)=>{const n=this.list[i];if(b.p<0){n.position.copy(b.pos);n.quaternion.copy(b.q);this.root.add(n)}else{const P=a.bones[b.p];m1.copy(P.m).invert().multiply(b.m).decompose(n.position,n.quaternion,v1);this.list[b.p].add(n)}n.userData.lp??=n.position.clone();n.userData.lq??=n.quaternion.clone()});
     this.sk=new T.Skeleton(this.list,a.bones.map(b=>b.m.clone().invert()));const M={};const SC=SWC[a.name]||{};this.sws=[];this.uF={value:0};const mk=(k,w,t)=>{const c=t&&SC[t],y=k+w+(c?t:'');return M[y]||(M[y]=mat(a.tx[k],k=='clo'||k=='hair',w=='w'||w===1||w===true?this.uw:this.u,{dbl:k=='gar'||k=='suit'||k=='arm'&&a.name=='wolf',name:a.name,ds:w=='h'?0:a.tx[k].ds,sz:this.sc,face:k=='face'||k=='eye',fd:this.uF,pt:k,hr:w=='h',sw:c&&this.swU(c)}))};this.M=M;this.parts={};
@@ -303,7 +305,7 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
   shadow(on){if(this.shw===on)return;this.shw=on;for(const t in this.parts)this.parts[t].castShadow=on&&t!='hair'}
   flash(r,g,b){this.fl=1;this.fc=[r,g,b]}
   tick(dt){const L=globalThis.__nfxL;if(L){const k=Math.min(3,L.k)*.3;XC.value.set(L.c.r*k,L.c.g*k,L.c.b*k);XP.value.set(L.p.x,L.p.y,L.p.z,L.r)}if(this.fl>0){this.fl=Math.max(0,this.fl-dt*7);const k=this.fl**2;this.u.uFl.value.set(this.fc[0]*k,this.fc[1]*k,this.fc[2]*k)}}
-  dispose(){this.g.removeFromParent();for(const k in this.M)this.M[k].dispose();this.sk.dispose()}
+  dispose(){if(!this.off){this.off=1;use(this.name,-1)}const d=this.g.userData;d.off=1;this.g.removeFromParent();const go=()=>{for(const k in this.M)this.M[k].dispose();this.sk.dispose()};d.prep?setTimeout(go,15000):go()}
 }
 const MW1={leg:1,tor:1,arm:[1,1]},ARMS=[['L','r',CH.cr,CH.ar,CH.fr,CH.hr,0],['R','l',CH.cl,CH.al,CH.fl,CH.hl,1]],LEGS=[['L','r',CH.tr,CH.sr,CH.or,CH.br],['R','l',CH.tl,CH.sl,CH.ol,CH.bl]],mkF=()=>({qt:new T.Quaternion(),qc:new T.Quaternion(),qf:new T.Quaternion(),h:V(),k:V(),a:V(),c:V(),lo:0,g:0}),qm=new T.Quaternion(),qi=new T.Quaternion(),qh=new T.Quaternion();
 const m2=new T.Matrix4(),m3=new T.Matrix4(),ia=V(),ib=V(),ic=V(),id=V(),ie=V(),bx=V(),by=V(),bz=V();

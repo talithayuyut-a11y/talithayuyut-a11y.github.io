@@ -29,7 +29,10 @@ export const FLAT={village:[0,470,46,13,70],s1:[185,665,13,66,95],s2:[760,800,20
 const LAWN=[[-637,-200,22,7],[-50,790,50,34],[-700,-200,40,36],[665,-420,16,16]];
 // แม่น้ำจากทะเลสาบออกทะเล
 const RIV=[[60,70],[105,120],[177,181],[255,280],[345,325],[500,330]];const rivD=(x,z)=>{let m=1e9;for(let i=1;i<RIV.length;i++)m=Math.min(m,segD(x,z,RIV[i-1],RIV[i]));return m};
-const PATHS=[[[0,470],[-30,340],[-60,215],[-190,120],[-330,70],[-560,60],[-690,170],[-800,250]],[[0,340],[120,250],[240,110],[330,0],[430,-70],[560,-120],[690,-190]],[[-190,120],[-225,-60],[-190,-240],[-70,-395],[-40,-520]],[[0,470],[80,560],[185,665]],[[0,470],[122,484]],[[-70,560],[-150,640],[-215,700]],[[0,470],[-130,430],[-262,440]],[[-60,-1000],[20,-1070]],[[690,-190],[760,-60],[800,40]],[[-800,250],[-900,90],[-930,-40]]];
+export const PATHS=[[[0,470],[-30,340],[-60,215],[-190,120],[-330,70],[-560,60],[-690,170],[-800,250]],[[0,340],[120,250],[240,110],[330,0],[430,-70],[560,-120],[690,-190]],[[-190,120],[-225,-60],[-190,-240],[-70,-395],[-40,-520]],[[0,470],[80,560],[185,665]],[[0,470],[122,484]],[[-70,560],[-150,640],[-215,700]],[[0,470],[-130,430],[-262,440]],[[-60,-1000],[20,-1070]],[[690,-190],[760,-60],[800,40]],[[-800,250],[-900,90],[-930,-40]]];
+// ลานไหม้ถ่านแดง [x,z,รัศมี,แรง]
+export const BURN=[[800,40,78,1],[20,-1070,112,1],[-215,700,88,.8],[-262,440,66,.55],[560,-20,42,.9],[690,-120,46,1],[704,88,40,1],[594,-55,30,.8],[264,-1060,48,.9],[-70,-970,40,.8],[-160,625,30,.8],[-110,360,24,.75],[-320,560,28,.7],[110,300,24,.7],[286,210,26,.8],[240,-22,30,.8],[-242,-220,28,.8],[-352,430,30,.8],[-480,-30,30,.6],[-650,80,24,.6],[430,-190,34,.9],[374,-726,30,.8],[-286,352,26,.8],[160,-330,30,.7],[-120,-250,26,.7]];
+export const burnV=(X,Z,x,z,R,p)=>{const t=Math.hypot(X-x,Z-z)/R+noise(X/17+x,Z/17)*.42+noise(X/6,Z/6+z)*.16;return clamp((1.15-t)/.65,0,1)*p};
 function segD(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)}
 export function pathD(x,z){let m=1e9;for(const p of PATHS)for(let i=1;i<p.length;i++)m=Math.min(m,segD(x,z,p[i-1],p[i]));return m}
 export function biome(x,z){const w=[0,0,0,0];let s=1e-6,i=0;for(const k in REG){const r=REG[k],d=((x-r[0])**2+(z-r[1])**2)/(r[2]*r[2]*.42);w[i]=Math.exp(-d);s+=w[i++]}for(i=0;i<4;i++)w[i]/=s;return w}
@@ -67,7 +70,7 @@ async function erode(){const i=await dhP;await teP;if(!i)return;const c=document
   for(let j=1;j<N-1;j++)for(let q=1;q<N-1;q++){const k=j*N+q,a=o[k];if(!a)continue;H[k]+=a*.4+(o[k-1]+o[k+1]+o[k-N]+o[k+N])*.1+(o[k-N-1]+o[k-N+1]+o[k+N-1]+o[k+N+1])*.05}}
 // แป้นดินเรียบใต้หีบ กองไฟ เสา ป้าย [x,z,รัศมี]: ปรับพื้นให้พอดีฐาน ของจึงไม่ยื่นลอยจากไหล่เขา
 // ปรางค์ใหญ่ที่อยู่ขอบลาน: ตัดไหล่เขาออก ไม่ให้เนินทับตัวอาคาร [.., สูง, ช่วงไล่]
-export const PADS=[[-235,650,10,16,16],[-193,647,9,16,16],[-173,656,7,16,16],[-263,658,8,16,16],[-22,-1106,9,9,18],[62,-1106,9,9,18],[-28,-1036,10,9,20],[68,-1036,10,9,20],[20,-1128,15,9,18]];
+export const PADS=[[262,512,25,null,16],[-235,650,10,16,16],[-193,647,9,16,16],[-173,656,7,16,16],[-263,658,8,16,16],[-22,-1106,9,9,18],[62,-1106,9,9,18],[-28,-1036,10,9,20],[68,-1036,10,9,20],[20,-1128,15,9,18]];
 function pads(){for(const[x,z,r,h_,fo]of PADS){const h=h_??terrainH(x,z);if(h<.4)continue;const R=r+(fo||7),i0=(x+HALF)/CELL,j0=(z+HALF)/CELL,n=Math.ceil(R/CELL);for(let j=Math.max(0,Math.floor(j0)-n);j<=Math.min(N-1,j0+n+1);j++)for(let i=Math.max(0,Math.floor(i0)-n);i<=Math.min(N-1,i0+n+1);i++){const d=Math.hypot(i-i0,j-j0)*CELL;if(d<R)H[j*N+i]=lerp(h,H[j*N+i],ss(r+2.2,R,d))}}
   // สะพานเหล็ก: ดินสองฝั่งต้องอยู่ใต้พื้นสะพาน
   const a=Math.atan2(71,-83),s=Math.sin(a),c=Math.cos(a);for(let j=490;j<660;j++)for(let i=480;i<680;i++){const x=i*CELL-HALF-177.5,z=j*CELL-HALF-180.5,t=x*s+z*c,u=Math.abs(x*c-z*s);if(Math.abs(t)<50&&u<14){const k=j*N+i;H[k]=Math.min(H[k],lerp(9.95,H[k]+.01,ss(6.5,14,u)))}}}
@@ -105,17 +108,19 @@ export async function buildData(prog){
     for(const f of[FLAT.village,FLAT.s1,FLAT.s3])if(Math.hypot(x-f[0],z-f[1])<f[2]*.45)den*=.25;
     // สนามตัดเรียบรอบโบราณสถาน และทางเดินอิฐที่หญ้าไม่ขึ้นทับ
     for(const n of['lmSanphet','lmMahathat','lmSwing']){const f=FLAT[n],d=Math.hypot(x-f[0],z-f[1])/(f[2]*1.18);if(d<1){const q=ss(1,.8,d)*(1-(mw?mw[2]:0)),v=noise(x/9,z/9)*.5+.5,u=noise(x/2.7+3,z/2.7)*.5+.5,L=n=='lmMahathat'?[96,112,48]:[126,124,60];c=c.map((a,i)=>lerp(a,L[i]*(.80+.30*v+.14*u)+(i<2?18:6)*v*v,q*.85))}}
+    if(Math.hypot(x-262,z-512)<24)den=0;
     for(const q of LAWN)if(Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3])den=0;
     for(const n of['yao','court','prang','moss','snow','lava','cita','lmSwing','lmSanphet','lmLuang','lmPhimai','lmMahathat'])if(Math.hypot(x-FLAT[n][0],z-FLAT[n][1])<FLAT[n][2]*.95)den=0;
     {const l=c[0]*.3+c[1]*.59+c[2]*.11,s=mw[3]>.4?1.12:mw[2]>.5?.70:.60,k_=noise(x/46+7,z/46)*.5+.5,L=(l*s+(mw[2]>.5?0:16))*(.86+.3*k_);c=[lerp(L*1.06,c[0]*s,.20),lerp(L*.97,c[1]*s,.10),lerp(L*.95,c[2]*s,.12)];den*=.46}
     COL[k*4]=clamp(c[0],0,255);COL[k*4+1]=clamp(c[1],0,255);COL[k*4+2]=clamp(c[2],0,255);COL[k*4+3]=den*255;for(let q=0;q<4;q++)MW[k*4+q]=clamp(mw[q],0,1)*255}
-    if(j%16==0)prog(.6+j/N*.3);await tick()}}
+    if(j%16==0)prog(.6+j/N*.3);await tick()}
+  for(const[x,z,R,p]of BURN){const i0=(x+HALF)/CELL,j0=(z+HALF)/CELL,n=Math.ceil(R*1.5/CELL);for(let j=Math.max(0,Math.floor(j0-n));j<=Math.min(N-1,j0+n);j++)for(let i=Math.max(0,Math.floor(i0-n));i<=Math.min(N-1,i0+n);i++){const k=(j*N+i)*4+3;COL[k]*=1-ss(.12,.55,burnV(i*CELL-HALF,j*CELL-HALF,x,z,R,p))}}}
 export function terrainH(x,z){const fx=clamp((x+HALF)/CELL,0,N-1.001),fz=clamp((z+HALF)/CELL,0,N-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*N+i;
   const a=H[k],b=H[k+1],c=H[k+N],d=H[k+N+1];return u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v)}
 export function grad(x,z){const e=1.6;return[(terrainH(x+e,z)-terrainH(x-e,z))/(2*e),(terrainH(x,z+e)-terrainH(x,z-e))/(2*e)]}
 
 // ---------- shared shader state ----------
-export const G={uSunL:{value:new T.Color()},uTime:{value:0},uWind:{value:.35},uSunDir:{value:new T.Vector3(.5,.5,.5)},uSunGlow:{value:new T.Color()},uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uNight:{value:0},uPl:{value:new T.Vector3()},uPv:{value:new T.Vector3(0,0,9)},uNoise:{value:null},uFog:{value:1/1500},uXv:{value:new T.Vector4(0,-999,0,1)},uXk:{value:new T.Color(0,0,0)},uTe:{value:TE},uCv:{value:null},uLi:{value:null},uGd:{value:new T.Vector2(0,1)}};
+export const G={uSunL:{value:new T.Color()},uTime:{value:0},uWind:{value:.35},uSunDir:{value:new T.Vector3(.5,.5,.5)},uSunGlow:{value:new T.Color()},uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uNight:{value:0},uPl:{value:new T.Vector3()},uPv:{value:new T.Vector3(0,0,9)},uNoise:{value:null},uFog:{value:1/1500},uXv:{value:new T.Vector4(0,-999,0,1)},uXk:{value:new T.Color(0,0,0)},uTe:{value:TE},uCv:{value:null},uBn:{value:null},uCk:{value:null},uLi:{value:null},uGd:{value:new T.Vector2(0,1)}};
 // แสงจากสกิลและกองไฟ (ดวงที่แรงที่สุด) ส่องพื้น หญ้า และสิ่งของ ในพิกัดกล้อง
 // สีฝุ่นตามพื้นที่เหยียบ
 export function groundAt(x,z){const i=clamp(Math.round((x+HALF)/CELL),0,N-1),j=clamp(Math.round((z+HALF)/CELL),0,N-1),k=(j*N+i)*4,g=MW[k]/255,d=MW[k+1]/255,s=MW[k+2]/255,w=MW[k+3]/255,t=[.52,.45,.35],o=[];for(let q=0;q<3;q++){let c=COL[k+q]/255*(.55-.25*g)+t[q]*(.45+.25*g);c=c*(1-s*.5)+[.80,.70,.52][q]*s*.5;c=c*(1-w)+[.90,.93,.97][q]*w;o.push(Math.min(.95,c*1.18))}const h=m=>'#'+o.map(v=>Math.round(v*m*255).toString(16).padStart(2,'0')).join('');return{a:h(1),b:h(.6),g,d,s,w,rgb:o}}
@@ -135,16 +140,16 @@ export function noiseTex(){const S=256,d=new Uint8Array(S*S*4);
 // เว้า/นูนของพื้น (เก็บในอัลฟาสี): แอ่งชื้นมืด สันแห้งสว่าง
 const CI=(i)=>i<0?0:i>N-1?N-1:i,CAV=(i,j)=>{const h=H[j*N+i],a=(H[j*N+CI(i-2)]+H[j*N+CI(i+2)]+H[CI(j-2)*N+i]+H[CI(j+2)*N+i])*.25-h,b=(H[j*N+CI(i-6)]+H[j*N+CI(i+6)]+H[CI(j-6)*N+i]+H[CI(j+6)*N+i])*.25-h;return clamp(128+a*40+b*14,0,255)|0};
 export class Terrain{
-  constructor(scene){this.C=64;this.n=(N-1)/64;this.idx={};this.list=[];
+  constructor(scene,q=2){const FD=q>1?330:190,FA=q>1?50:42;this.C=64;this.n=(N-1)/64;this.idx={};this.list=[];
     this.mat=std({vertexColors:true},'ter2',s=>{
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aT;varying vec4 vT;varying vec3 vWP,vWN;').replace('#include <color_vertex>','vColor=vec4(pow(color.rgb,vec3(2.2)),color.a);vT=aT;').replace('#include <begin_vertex>','vec3 transformed=position;vWP=position;vWN=normal;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vT;varying vec3 vWP,vWN;uniform sampler2D uNoise,uWf,uTe,uCv,uLi;uniform float uTime,uWind,uRain,uNight,uCalm;').replace('#include <color_fragment>',`
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vT;varying vec3 vWP,vWN;uniform sampler2D uNoise,uWf,uTe,uCv,uLi,uBn,uCk;uniform float uTime,uWind,uRain,uNight,uCalm;vec3 bem_=vec3(0.);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=bem_;').replace('#include <color_fragment>',`
         vec4 te_=texture2D(uTe,vWP.xz*.00032552083+.50024414);vec3 N0;N0.xz=te_.rg*2.-1.004;N0.y=sqrt(max(1.-dot(N0.xz,N0.xz),.02));N0=normalize(mix(normalize(vWN),N0,.92));float gu_=te_.b-.31,Dv=length(vViewPosition),fN=smoothstep(34.,9.,Dv),fF=smoothstep(45.,190.,Dv);vec3 dn=vec3(0.),al=vec3(0.);float st=1.-N0.y,tot=0.,ro_=0.,hh=0.;vec2 P=vWP.xz,dX=dFdx(P),dY=dFdy(P);float yX=dFdx(vWP.y),yY=dFdy(vWP.y);
         float m1=texture2D(uNoise,P*.013).r,m2=texture2D(uNoise,P*.11).g,m3=texture2D(uNoise,P*.0037).r,mh=texture2D(uNoise,P*.41+.17).g;
         vec4 w=vT;vec4 cv4_=texture2D(uCv,P*.00032520325+.5);float can_=smoothstep(.06,.62,cv4_.r+(m2-.5)*.42)*(1.-w.z)*(1.-w.w);w.xy*=vec2(.7+m2*.6,.5+m1);{float so_=smoothstep(.56,.70,mh*.42+texture2D(uNoise,P*.047+.23).r*.62)*w.x*smoothstep(90.,30.,Dv);w.y+=so_*.95+can_*.8;w.x*=1.-so_*.45-can_*.5;}float rk=smoothstep(.155,.245,st+(m2-.5)*.20+(mh-.5)*.17*smoothstep(.04,.12,st)+((m1-.5)*.34-clamp(gu_,-.3,.3)*.30)*smoothstep(.05,.14,st));w.xyz*=1.-rk;w.w*=1.-rk*.75;
         #define LY(I,W,C,K,CT) if(W>.02){vec3 u_=vec3(P*C,float(I));vec4 a=textureGrad(uA,u_,dX*C,dY*C);vec4 a2=a;if(fz_>.01){vec2 p2=mat2(.8,-.6,.6,.8)*P*C*.37;a2=textureGrad(uA,vec3(p2,float(I)),mat2(.8,-.6,.6,.8)*dX*C*.37,mat2(.8,-.6,.6,.8)*dY*C*.37);}vec4 b=textureGrad(uB,u_,dX*C,dY*C);float q=W*(.12+mix(a.a,a2.a,fz_));q=q*q*q;tot+=q;hh+=q*a.a;al+=q*mix(vec3(1.),mix(tint_(a,I),tint_(a2,I),fz_),CT);dn+=q*vec3(b.x*2.-1.,0.,b.y*2.-1.)*K;ro_+=q*b.z;}
         float fz_=.5*smoothstep(22.,60.,Dv);
-        if(Dv<330.){
+        if(Dv<${FD}.){
         LY(0,w.x,.42,.38,.74*(1.-smoothstep(.05,.24,st)*.45)) LY(1,w.y,.30,.72,.88) LY(3,w.z,.22,.6,.92) LY(4,w.w,.16,.38,.8)
         }else{vec4 q=w*w*w*.32;float q_=q.x+q.y+q.z+q.w;tot+=q_;al+=vec3(q_);hh+=q_*.55;ro_+=q_*.9;}
         if(rk>.02){vec3 tw=abs(mix(N0,normalize(cross(dFdx(vWP),dFdy(vWP))),.75));tw=pow(tw,vec3(6.));tw/=tw.x+tw.y+tw.z;const float C=.125;float q=0.;vec4 a=vec4(0.),b=vec4(0.),am=vec4(0.);vec3 d=vec3(0.);
@@ -158,7 +163,7 @@ export class Terrain{
           rc*=(.93+.14*vs)*mix(1.,(.78+.46*n1_)*(1.+.24*u1_*k1_)*(1.-.50*d1_*k1_)*(1.+.13*u2_*k2_)*(1.-.34*d2_*k2_),st_);d.y+=st_*((u1_*1.1-d1_*1.0)*k1_+(u2_*.55-d2_*.6)*k2_);rc*=mix(vec3(1.),vec3(1.08,.99,.84),smoothstep(.35,.7,m3));
           float gr=step(vColor.r,vColor.g*1.32)*step(vColor.g,.45),ms=smoothstep(.52,.66,texture2D(uNoise,vWP.xy*.03+vWP.z*.021).r+(1.-st)*.14+a.a*.1-.05)*gr;rc=mix(rc,vec3(.42,.62,.24),ms*.75);rc=pow(max(rc,vec3(.02)),vec3(.68));
           al+=z*rc;dn+=z*d*1.25;ro_+=z*b.z;}
-        tot=max(tot,1e-5);al/=tot;dn/=tot;ro_/=tot;hh/=tot;{float D_=length(vViewPosition),f_=smoothstep(50.,340.,D_)*(1.-rk*.3);al=mix(al,vec3(1.),f_*.92);dn*=1.-f_*.8;hh=mix(hh,.7,f_);float e1=texture2D(uNoise,P*.013+vec2(.012,0.)).r,e2=texture2D(uNoise,P*.013+vec2(0.,.012)).r;dn+=vec3(m1-e1,0.,m1-e2)*2.6*smoothstep(12.,70.,D_);}AO_=.62+.46*hh;
+        tot=max(tot,1e-5);al/=tot;dn/=tot;ro_/=tot;hh/=tot;{float D_=length(vViewPosition),f_=smoothstep(${FA}.,${FD+10}.,D_)*(1.-rk*.3);al=mix(al,vec3(1.),f_*.92);dn*=1.-f_*.8;hh=mix(hh,.7,f_);float e1=texture2D(uNoise,P*.013+vec2(.012,0.)).r,e2=texture2D(uNoise,P*.013+vec2(0.,.012)).r;dn+=vec3(m1-e1,0.,m1-e2)*2.6*smoothstep(12.,70.,D_);}AO_=.62+.46*hh;
         diffuseColor.rgb*=vColor.rgb*al*(.74+.36*m1+.2*m3)*mix(vec3(.95,1.02,.93),vec3(1.05,.99,.87),m3);
         // ใบไม้ทับถมใต้ร่ม และดินใต้กอหญ้าที่มืดกว่า
         if(can_>.03&&rk<.95){vec3 lc_=vec3(.062,.040,.022);float lm_c=can_*.62;if(Dv<120.){vec2 lu_=P*.40,l2_=mat2(.8,-.6,.6,.8)*P*.40*.83+.37;vec4 la_=textureGrad(uLi,lu_,dX*.40,dY*.40),lb_=textureGrad(uLi,l2_,mat2(.8,-.6,.6,.8)*dX*.332,mat2(.8,-.6,.6,.8)*dY*.332);float sw_=step(.5,texture2D(uNoise,P*.09).g+(la_.a-lb_.a)*.35);vec4 li_=mix(lb_,la_,sw_);vec3 c_=pow(li_.rgb,vec3(2.2));c_=mix(vec3(dot(c_,vec3(.3,.59,.11))),c_,.74)*.70;float cvr_=smoothstep(.04,.24,can_*1.15*(1.-rk)-(1.-li_.a)*.55),nr_=smoothstep(120.,60.,Dv);lc_=mix(lc_,c_,nr_);lm_c=mix(lm_c,cvr_,nr_);
@@ -171,6 +176,13 @@ export class Terrain{
           // พุ่มไม้ไกล: กลุ่มเข้มบนเนินเขียว หนาในร่องน้ำ
           float bf_=smoothstep(70.,240.,Dv)*vT.x*(1.-smoothstep(.30,.42,st))*(1.-vT.z)*smoothstep(1.02,1.22,vColor.g/max(vColor.r,.01));if(bf_>.01){vec2 q_=P*.031;float b1_=texture2D(uNoise,q_).g,b2_=texture2D(uNoise,q_+vec2(.012,.014)).g,cl_=texture2D(uNoise,P*.0045+.2).r,bm_=smoothstep(.60,.70,b1_+(cl_-.5)*.55+gu_*.35);diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.60,.36)*(.75+.5*m2),bm_*bf_*.85);dn+=vec3(b1_-b2_,0.,b1_-b2_)*3.2*bf_*smoothstep(.45,.65,b1_+(cl_-.5)*.55);}}
         {float cv_=vColor.a*2.-1.,ho_=smoothstep(.03,.45,cv_+(m2-.5)*.12)*(1.-rk*.5),rd_=smoothstep(-.04,-.4,cv_);diffuseColor.rgb*=(1.-ho_*.3)*(1.+rd_*.07);ro_=mix(ro_,ro_*.7,ho_*.65);AO_*=1.-ho_*.22;}
+        // หิมะปนเถ้า: ลอนลมพัดกับริ้วเขม่า
+        {float sn_=vT.w*(1.-rk)*(1.-uCalm*.6);if(sn_>.02){vec2 q_=mat2(.86,.5,-.5,.86)*P,k1=vec2(.011,.062),k2=vec2(.052,.29);float r1=texture2D(uNoise,q_*k1).r,r2=texture2D(uNoise,q_*k2+.2).g,e1=texture2D(uNoise,(q_+vec2(0.,1.1))*k1).r,e2=texture2D(uNoise,(q_+vec2(0.,.28))*k2+.2).g;float nr_=smoothstep(150.,30.,Dv);vec2 sl2=vec2(-.5,.86)*((r1-e1)*5.5+(r2-e2)*1.5*nr_);dn+=vec3(sl2.x,0.,sl2.y)*sn_;float so2=smoothstep(.50,.72,r1*.62+r2*.38+gu_*.25);diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.74,.80)*(.80+.36*r1),sn_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.135,.122,.122)*(.7+.6*m2),so2*sn_*.62);}}
+        // ลานไหม้: ดินเป็นถ่าน รอยแยกเรืองแดงหายใจช้าๆ
+        float bn_=texture2D(uBn,P*.00032552083+.5).r;if(bn_>.01){float bk_=smoothstep(.10,.55,bn_+(m2-.5)*.34)*(1.-rk*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.036,.031,.031)*(.55+.9*m2+.5*mh),bk_*.90);ro_=mix(ro_,.86,bk_);if(Dv<230.){vec2 ck_=texture2D(uCk,P*.043).rg;ck_+=(mh-.5)*vec2(.13,.10)+(m2-.5)*.06;float aa_=clamp(Dv*.0022,0.,.13),hot_=smoothstep(.50,.66,texture2D(uNoise,P*.021+.7).r*.72+m1*.28+(bn_-.75)*.22),w1_=smoothstep(.875-aa_,1.005,ck_.r)*hot_,w2_=smoothstep(.90-aa_,1.01,ck_.g)*.42*hot_*hot_,cr_=max(w1_,w2_)*smoothstep(.30,.80,bn_)*(1.-rk*.75)*mix(1.,.45,smoothstep(25.,120.,Dv)),glw_=pow(clamp(ck_.r,0.,1.),4.)*hot_*smoothstep(.35,.9,bn_);float dk_=max(smoothstep(.74,.96,ck_.r),smoothstep(.82,.98,ck_.g)*.6)*smoothstep(.25,.6,bn_)*smoothstep(70.,25.,Dv);diffuseColor.rgb*=1.-dk_*.72;float pu_=.45+.75*texture2D(uNoise,P*.011+vec2(uTime*.006,-uTime*.004)).r+.12*sin(uTime*1.1+m1*30.);
+          bem_=(vec3(.95,.13,.018)*cr_+vec3(1.1,.52,.13)*cr_*cr_*cr_*.75+vec3(.105,.010,.002)*glw_)*pu_*smoothstep(230.,120.,Dv)*(1.-uCalm)*(1.-uRain*.6);dn*=1.-cr_*.5;AO_*=1.-glw_*.25;}}
+        // แอ่งน้ำขังสะท้อนฟ้า
+        {float pw_=smoothstep(.10,.34,(vColor.a*2.-1.)+(m2-.5)*.34+(mh-.5)*.16-st*7.)*(1.-rk)*(1.-vT.w)*(1.-vT.z)*smoothstep(1.6,3.2,vWP.y)*smoothstep(170.,70.,Dv)*(1.-smoothstep(.05,.3,bn_));diffuseColor.rgb*=1.-pw_*.58;ro_=mix(ro_,.17,pw_);dn*=1.-pw_*.96;AO_=mix(AO_,1.,pw_*.6);}
         if(uRain>.01){float pd_=smoothstep(.02,.30,(vColor.a*2.-1.)+(m2-.5)*.22+(1.-hh)*.25-st*2.5),rw_=uRain*(1.-rk*.45);diffuseColor.rgb*=1.-rw_*(.30+pd_*.22);ro_=mix(ro_,mix(.50,.07,pd_),rw_*.85);dn*=1.-rw_*pd_*.85;}
         if(vWP.y<.1){float dw_=-vWP.y;vec2 cs_=vWP.xz;float c1=texture2D(uWf,cs_*.135+vec2(uTime*.021,uTime*.013)).g,c2=texture2D(uWf,mat2(.8,.6,-.6,.8)*cs_*.115-vec2(uTime*.017,-uTime*.019)).g;diffuseColor.rgb*=1.+(min(c1,c2)*3.4+c1*c2*3.-.10)*smoothstep(-.1,.7,dw_)*smoothstep(11.,1.5,dw_)*(1.-uNight*.8)*(1.-uRain*.8);}
         float wet=smoothstep(1.3,.1,vWP.y+m2*.5);diffuseColor.rgb*=1.-wet*.45;{float L_=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(L_)*vec3(.98,.93,.95),diffuseColor.rgb*mix(vec3(1.),vec3(.92,1.22,.72),uCalm),mix(.30,1.,uCalm));}ro_=mix(ro_,.28,wet*.8);

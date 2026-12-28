@@ -22,7 +22,7 @@ export const SCAN=std({roughness:.95},'propscan',s=>{
    diffuseColor.rgb*=al_;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(b_.z+as_*.3,.25,1.);')
   .replace('#include <normal_fragment_maps>','normal=pnS_(normal,vS,(b_.xy*2.-1.)*1.1);normal=normalize(normal+(viewMatrix*vec4((gb_.x-.5)*kd_*.7,0.,(gb_.y-.5)*kd_*.7,0.)).xyz);')});
-const D=b=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
+const D=b=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b).buffer;const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
 export async function load(q){const sf=q>1?'':'s',J=await(await fetch('tex/pp.json')).json(),A=await pic('tex/pa'+sf+'.webp'),B=await pic('tex/pb'+sf+'.webp');
   const tx=i=>{const t=once(new T.Texture(i));t.flipY=false;t.anisotropy=q>1?8:4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return t};G.uPA={value:tx(A)};G.uPB={value:tx(B)};
   for(const k in J){const e=J[k],p=new Int16Array(D(e.p)),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]/32767*e.s;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(D(e.n)),3,true));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(D(e.u)),2,true));g.setIndex(new T.BufferAttribute(new Uint16Array(D(e.i)),1));g.computeBoundingBox();g.computeBoundingSphere();g.userData.keep=1;SP[k]=g}}
