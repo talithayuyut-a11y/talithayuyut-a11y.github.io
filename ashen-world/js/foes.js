@@ -16,6 +16,7 @@ export const PZ={
  cast:(ph)=>ph=='w'?[{body:[-.2,0,0],head:[-.2,0,0]},{n,r:[-.35,.72,.30],l:[.35,.72,.30],w:[0,1,.2],rate:7}]:[{body:[.28,0,0]},{n,r:[-.15,.05,.9],l:[.15,.05,.9],w:[0,.2,1],rate:20}],
  plant:(ph)=>ph=='w'?[{body:[-.3,0,0]},{n,r:[.2,.8,.2],w:[0,-1,.15],l:.2,rate:7}]:[{...SQ,body:[.55,0,0]},{n,r:[.22,-.35,.6],w:[0,-1,.1],l:.2,rate:ph=='a'?28:6}],
  spin:(ph)=>[{...SQ,body:[.15,0,0]},{n,r:[-.9,-.05,.25],w:[-1,-.05,.1],e:[0,0,1],rate:12}],
+ stare:()=>[{body:[.20,0,0],head:[-.30,0,0],armL:[.1,0,-.35],armR:[.1,0,.35],foreL:[-.5,0,0],foreR:[-.5,0,0]},{rate:5}],
  hit:()=>[{body:[-.28,.2,0],head:[-.3,0,0],armL:[-.3,0,-.6],armR:[-.3,0,.6]},{rate:22}],
  fall:()=>[{body:[1.0,0,.1],head:[.4,0,0],legL:[-1.3,0,0],shinL:[2.1,0,0],legR:[-1.1,0,0],shinR:[2.1,0,0],armL:[-.6,0,-.2],armR:[-.6,0,.2]},{rate:4}]};
 // ท่าหมาป่า
@@ -60,4 +61,17 @@ export const FOE={
  nakha:{n:'พญานาคา',en:'PHYA NAKHA',asset:'nakha',el:'venom',sc:6.4,hp:1400,dmg:26,spd:0,r:3.2,soul:1100,boss:1,serpent:1,at:'isle',mv:[
    {p:'bite',w:.95,a:.3,r:2.7,rg:60,do:(c,f)=>{const q=c.pp();f.aim=q;c.at(q,4.2,.95,1.25,{fx:'quake'})}},{p:'breath',w:1.15,a:1.9,r:.9,rg:60,cd:6,name:'ลมหายใจพิษหลอมเหลว',do:(c,f)=>{c.cone(f,46,.20,1.15,1,{fx:'venom'});for(let i=1;i<6;i++)c.cone(f,46,.20,1.15+i*.3,.45,{quiet:1})}},
    {p:'tail',w:1.05,a:.3,r:.8,rg:60,cd:5,do:(c,f)=>{const a=Math.random()*6.28,q=c.pp();c.bar(q,a,44,3.4,1.05,1.15,{fx:'tail'})}},{p:'rise',w:.9,a:1.9,r:.7,rg:60,cd:11,ph:1,name:'แมกมาพวยพุ่ง',do:(c,f)=>{for(let i=0;i<10;i++)c.later(i*.2,()=>c.at(c.pp(i%2?5.5:0),2.9,1.0,1,{fx:'erupt'}))}},{p:'dive',w:.6,a:.9,r:.2,rg:60,cd:9,do:(c,f)=>{f.goto=f.goto+rnd(1.4,3)}}]}};
+// ul: ไม้ตาย (มีคัทซีน) p1 p2 ท่าในคัทซีน p ท่าปล่อย
+const spread=(c,n,gap,j,R,d,k,fx,t0=0)=>{for(let i=0;i<n;i++)c.later(t0+i*gap,()=>c.at(c.pp(i%3?j:0),R,d,k,{fx}))};
+const UL={
+ golem:{n:'พิพากษาพงไพร',en:'VERDICT OF THE BURIED FOREST',p1:'stare',p2:'roar',p:'fists',w:1.5,a:.5,r:2.4,do:(c,f)=>{c.rz('dl:ent',f.pos,c.pp(),2.6,'poison');c.circ(f,4.5,7.5,1.5,1.35,{fx:'quake'});for(let i=0;i<3;i++)c.ring(f,30,1.6+i*.85,.9);spread(c,12,.24,4.5,2.6,.95,.8,'roots',.5)}},
+ wolf:{n:'จันทร์เพลิงกลืนฟ้า',en:'THE MOON THAT BURNS',p1:'howl',p2:'howl',p:'howl',w:1.3,a:2.6,r:1.4,do:(c,f)=>{c.rz('dl:hy_dragonlord',f.pos,c.pp(),1.7,'fire');spread(c,15,.17,6,3,1.15,1,'meteor',.35);for(let i=0;i<4;i++)c.line(f,34,2.4,1.5+(i%2)*.7,1,{ang:f.yaw+(i-1.5)*.5,fx:'fissure'})}},
+ horn:{n:'เปิดประตูนรก',en:'THE GATE OF INFERNO',p1:'stare',p2:'cast',p:'plant',w:1.5,a:1.8,r:2,do:(c,f)=>{c.rz('dl:boss',f.pos,c.pp(),2,'fire');c.circ(f,0,6.5,1.5,1.4,{fx:'quake'});for(let w=0;w<3;w++)for(let i=0;i<6;i++)c.line(f,34,2.1,1.6+w*.75,1,{ang:(i+w*.5)*Math.PI/3+w*.12,fx:'fissure'});spread(c,8,.3,5,2.6,1.05,.9,'erupt',1.2)}},
+ king:{n:'พันคมราตรี',en:'NIGHT OF A THOUSAND BLADES',p1:'stare',p2:'cast',p:'cast',w:1.4,a:2.8,r:1.8,do:(c,f)=>{c.rz('dl:g_sin:p2',f.pos,c.pp(),1.7,'dark');spread(c,24,.115,5.5,2,1,.85,'blade',.3);for(let i=0;i<4;i++)c.line(f,40,2,2.9+(i%2)*.35,1.25,{ang:f.yaw+i*Math.PI/4,fx:'void'});c.ring(f,34,3.4,1)}},
+ colossus:{n:'วันสิ้นเถ้า',en:'THE LAST ASHFALL',p1:'stare',p2:'roar',p:'slam',w:2.2,a:.5,r:3,do:(c,f)=>{c.rz('dl:boss:p2',f.pos,c.pp(),2.8,'fire');c.circ(f,8,16,2.2,1.6,{fx:'cataclysm'});for(let i=0;i<4;i++)c.ring(f,54,2.3+i*.8,1);spread(c,16,.2,9,3.8,1.3,1,'meteor',.8)}},
+ nakha:{n:'มหาสมุทรเพลิงกลืนฟ้า',en:'THE SEA OF BURNING VENOM',sd:.35,p1:'rise',p2:'breath',p:'rise',w:1.4,a:2.8,r:1.4,do:(c,f)=>{c.rz('dl:hy_dragonknight',f.hd||f.pos,c.pp(),1.6,'fire');spread(c,16,.17,6,3.1,1.05,1,'erupt',.3);for(let i=0;i<3;i++)c.later(1+i*.8,()=>c.bar(c.pp(),i*1.1+.4,46,3.2,1.05,1.1,{fx:'tail'}))}},
+ brute:{n:'หมัดเตาหลอม',en:'FURNACE FIST',p2:'roar',p:'fists',w:1.05,a:.3,r:1.8,do:(c,f)=>{c.rz('dl:hx_brawler',f.pos,c.pp(),1.3,'fire',1);c.circ(f,2.6,4.6,1.05,1.4,{fx:'quake'});c.ring(f,16,1.15,.8,{off:2.6})}},
+ ogre:{n:'หนองกลืนวิญญาณ',en:'SOULROT MIRE',p2:'roar',p:'cast',w:1.1,a:1.4,r:1.6,do:(c,f)=>{c.rz('dl:mushroom',f.pos,c.pp(),1.5,'poison',1);spread(c,8,.2,3.4,2.5,1,.85,'roots',.2)}},
+ fiend:{n:'กรงเล็บพันเงา',en:'THOUSAND SHADOW CLAWS',p2:'roar',p:'sweepR',w:.9,a:.4,r:1.6,do:(c,f)=>{c.rz('dl:ur4',f.pos,c.pp(),1.2,'dark',1);for(let i=0;i<5;i++)c.line(f,13,1.5,.9+i*.16,.9,{ang:f.yaw+(i-2)*.34,fx:'void'})}}};
+for(const k in UL)FOE[k].ul=UL[k];
 export const BOSSES=['golem','wolf','horn','nakha','king','colossus'];

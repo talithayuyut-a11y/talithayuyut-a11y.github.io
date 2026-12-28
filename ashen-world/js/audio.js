@@ -35,3 +35,18 @@ else if(k=='hit'){thump(190*rp,46,.16,1*v);hiss(3800*rp,500,.12,2.6*v,.7);thump(
 // เสียงเท้าเบาๆ (ตึบ + ครืดเล็กน้อย) v 0..1 ตามความเร็ว
 export function foot(v=.5){if(!A||!on)return;const rp=.85+Math.random()*.3;hiss(420*rp,110,.08,.2*v,.7,'lowpass');hiss(2400*rp,1300,.05,.055*v,1.2)}
 let boss=0,bt=0;export function setBoss(v){if(v&&!boss&&A){boss=v;const go=()=>{if(!boss)return;if(A.state=='running'&&on&&!document.hidden){const b=bt++%16;if([0,3,6,8,10,14].includes(b))thump(b%8?92:74,30,.32,b%8?.32:.55);if(b%4==2)hiss(7000,4200,.05,.5,.6,'highpass');if(b==0||b==8){const f=[55,51.9,46.2,49][(bt/16|0)%4];for(const m of[1,1.498,2.01])thump(f*m,f*m*.992,2.1,.075,'sawtooth')}if(b%2==0&&Math.random()<.5)wood([0,1,4,5,7][Math.random()*5|0]-7,.10)}setTimeout(go,150)};go()}else boss=v}
+
+// ---------- เสียงคัทซีน ----------
+function brass(f,t,d,v){for(const[m,a]of[[1,1],[1.003,.8],[2.005,.45],[3.01,.2],[.5,.7]]){const o=A.createOscillator(),g=A.createGain(),q=A.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*m*.985,t);o.frequency.linearRampToValueAtTime(f*m,t+.12);q.type='lowpass';q.frequency.setValueAtTime(120,t);q.frequency.exponentialRampToValueAtTime(1500,t+.16);q.frequency.exponentialRampToValueAtTime(160,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}}
+export function cue(k){if(!A||!on||A.state!='running')return;const t=A.currentTime;
+  if(k=='sting'){hiss(180,5200,.95,1.3,1.2,'bandpass',t);for(const m of[1,1.06,1.5])thump(210*m,640*m,.95,.05,'sawtooth',t);thump(60,30,.5,.5,'sine',t)}
+  else if(k=='ult'){thump(74,22,1.6,.85,'sine',t);brass(49,t,1.7,.17);brass(73.4,t+.02,1.5,.09);hiss(3200,70,1.5,2.2,.5,'lowpass',t);gong(-14,.3)}
+  else if(k=='drop'){thump(120,26,.7,.6,'sine',t);hiss(5200,300,.4,1.2,.7,'bandpass',t)}
+  else if(k=='page'){gong(-14,.16);wood(0,.12);wood(4,.10,t+.16);wood(7,.09,t+.34)}
+  else if(k=='logo'){thump(58,20,2.6,.9,'sine',t);brass(43.65,t,3.2,.16);brass(65.4,t+.04,3,.1);brass(87.3,t+.08,2.8,.07);gong(-14,.35);gong(-7,.2);hiss(7000,140,2.6,1.6,.5,'lowpass',t)}}
+// ดนตรีเล่าเรื่อง: เสียงทุ้มยืนพื้น + ระนาดห่าง ๆ · m 0 สงบ 1 มืด 2 ศึก
+let sco=null;
+export function score(m){if(m==null){if(sco){const s=sco;sco=null;s.g.gain.setTargetAtTime(.0001,A.currentTime,.8);setTimeout(()=>{s.o.forEach(o=>{try{o.stop()}catch{}});s.g.disconnect()},4000);clearTimeout(s.t)}return}if(!A||!on)return;
+  if(!sco){const g=A.createGain(),q=A.createBiquadFilter();g.gain.value=.0001;q.type='lowpass';q.frequency.value=240;q.connect(g);g.connect(master);const o=[55,55.3,82.4,110.2,27.5].map((f,i)=>{const x=A.createOscillator(),k=A.createGain();x.type=i==4?'sine':'sawtooth';x.frequency.value=f;k.gain.value=[.10,.10,.06,.045,.22][i];x.connect(k);k.connect(q);x.start();return x});sco={g,q,o,m,n:0};
+    const go=()=>{const s=sco;if(!s)return;if(A.state=='running'){const n=s.n++,M=s.m,S=M?[0,1,3,4,7,8]:[0,2,4,5,7,9,11];if(M<2&&n%3==0)wood(S[Math.random()*S.length|0]-(M?7:0),.10);if(M<2&&n%12==0)gong(M?-14:-7,.10);if(M==2){thump(n%4?78:96,28,.4,n%4?.28:.5);if(n%8==0)brass([49,46.2,55,41.2][(n/8|0)%4],A.currentTime,2.2,.06)}}s.t=setTimeout(go,sco.m==2?330:420)};go()}
+  sco.m=m;sco.g.gain.setTargetAtTime([.5,.8,.95][m],A.currentTime,.9);sco.q.frequency.setTargetAtTime([210,300,520][m],A.currentTime,.8);[[55,55.3,82.4,110.2],[55,55.5,77.8,103.8],[49,49.4,73.4,98]][m].forEach((f,i)=>sco.o[i].frequency.setTargetAtTime(f,A.currentTime,.6))}
