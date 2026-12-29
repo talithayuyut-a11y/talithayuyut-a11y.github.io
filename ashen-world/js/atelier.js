@@ -4,7 +4,7 @@ import * as T from './three.module.min.js';
 import {G} from './world.js';
 import {ENV,SPEC} from './pbr.js';
 import {HSF} from './hs.js';
-import {wireStyle} from './wardrobe.js?v=2';
+import {wireStyle} from './wardrobe.js?v=3602';
 import {HSC} from './chr.js';
 const PI=Math.PI, heroes=new Set(['kael','vex','nyx','mekha','krieng']);
 const smooth=T.MathUtils.smoothstep;
@@ -12,6 +12,7 @@ const bind=(a,i,j)=>{a.skinIndex.setXYZW(i,j,0,0,0);a.skinWeight.setXYZW(i,1,0,0
 
 // NYX's pistol shares a texture atlas with the hat. Mirror just the pistol
 // triangles, preserve UV islands, reverse winding and rebuild the tangent frame.
+export function mirrorPistol(p,O){return p.set(-p.x-.004,p.y+.008,p.z+.011).add(O)}
 function secondPistol(g,bones,rig){
  const gun=bones.indexOf('sword'),hand=bones.indexOf('hand_l');
  if(gun<0||hand<0)return;
@@ -32,9 +33,11 @@ function secondPistol(g,bones,rig){
   for(const [i,j] of map)out.copyWithin(j*s,i*s,i*s+s);
   g.setAttribute(key,new T.BufferAttribute(out,s,v.normalized));
  }
+ g.userData.leftStart=base;
+ const point=new T.Vector3();
  for(const j of map.values()){
   const p=A.position,n=A.normal;
-  p.setXYZ(j,-p.getX(j)-.004+O.x,p.getY(j)+.008+O.y,p.getZ(j)+.011+O.z);
+  mirrorPistol(point.fromBufferAttribute(p,j),O);p.setXYZ(j,point.x,point.y,point.z);
   n.setX(j,-n.getX(j));bind(A,j,hand);
  }
  g.setIndex([...I,...extra]);g.deleteAttribute('tangent');g.computeTangents();
@@ -46,8 +49,8 @@ export function cut(name,geos,rig){
  if(!heroes.has(name))return;
  const bones=rig.map(b=>b.n),hip=bones.indexOf('pelvis');
  for(const [k,g] of geos){
-  if(k==='rf'||k==='rfw'){g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));continue}
-  if(!['gar','suit','clo','foot','wpn','face'].includes(k))continue;
+  if(k==='rf'){g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));continue}
+  if(!['rfw','gar','suit','clo','foot','wpn','face'].includes(k))continue;
   if(name==='nyx'&&k==='suit')secondPistol(g,bones,rig);
   const A=g.attributes,p=A.position,colors=new Float32Array(p.count*3);
   let moved=false;
@@ -55,7 +58,13 @@ export function cut(name,geos,rig){
    let x=p.getX(i),y=p.getY(i),z=p.getZ(i),b=bones[A.skinIndex.getX(i)],c=[1,1,1];
    const upper=b.startsWith('upperarm'),torso=b.startsWith('spine'),coat=b.startsWith('coat');
    if(k==='foot')c=[1,1,1];
-   else if(k==='wpn')c=[1.32,1.17,1.04];
+   else if(k==='rfw'||k==='wpn'||b==='sword'||i>=g.userData.leftStart){
+    // Pigment only the weapon islands. Preserve the atlas and metal map.
+    const tint=name==='nyx'?(b==='hand_l'||i>=g.userData.leftStart?[.82,1.14,1.43]:[1.42,1.08,.79]):
+     name==='kael'?[1.37,1.06,.88]:name==='vex'?[1.12,.94,1.4]:name==='mekha'?[.86,1.18,1.32]:[1.4,1.21,.86];
+    const edge=Math.abs(A.normal.getY(i));
+    c=tint.map(v=>v*(.91+.18*edge));
+   }
    else if(k==='face')c=name==='nyx'?[1,.90,.82]:[1.08,.91,.80];
    else if(name==='kael'){
     c=[1,1,1];
@@ -81,6 +90,7 @@ export function cut(name,geos,rig){
    colors.set(c,i*3);
   }
   g.setAttribute('color',new T.BufferAttribute(colors,3));
+  if(k==='rfw')g.userData.finish=colors.slice();
   if(moved)g.computeTangents();
  }
 }

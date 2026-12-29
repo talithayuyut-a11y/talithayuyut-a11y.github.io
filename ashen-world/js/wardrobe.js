@@ -48,7 +48,7 @@ export function wireStyle(h,mesh,groups){
    const n=h.list[b.getComponent(i,q)].name;if(/^(upperarm|clavicle)_/.test(n)){on[+n.endsWith('_l')].push(i);all.push(i)}
   }
   const mid=on.map(ids=>{const c=[0,0,0];for(const i of ids)for(let j=0;j<3;j++)c[j]+=src[i*3+j]/ids.length;return c});
-  forged.push({A,src,on,all,mid});
+  forged.push({finish:g.userData.finish,A,src,on,all,mid});
  }
  let old={};
  h.setOutfit=raw=>{
@@ -58,7 +58,7 @@ export function wireStyle(h,mesh,groups){
    const C=m.color.clone().setHex(styles[v.metal][2]).toArray(),color=geo.attributes.color;
    for(let i=0;i<color.count;i++)for(let j=0;j<3;j++)color.array[3*i+j]=base[3*i+j]*(geo.attributes.shine.getX(i)>0?1:C[j]);
    color.needsUpdate=true;
-   for(const f of forged){const c=f.A.color;for(const i of f.all)for(let j=0;j<3;j++)c.array[i*3+j]=C[j];c.needsUpdate=true}
+   for(const f of forged){const c=f.A.color;for(const i of f.all)for(let j=0;j<3;j++)c.array[i*3+j]=C[j]*(f.finish?.[i*3+j]??1);c.needsUpdate=true}
   }
   if(old.shoulders!==v.shoulders){
    sides.forEach((ids,b)=>{for(const i of ids)for(let k=0;k<3;k++){

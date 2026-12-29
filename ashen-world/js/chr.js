@@ -1,5 +1,5 @@
 import {sculpt,fitFauna} from './fauna.js';
-import {cut,fit} from './atelier.js?v=2990';
+import {cut,fit,mirrorPistol} from './atelier.js?v=3602';
 // ตัวละครปั้น: โหลดไฟล์แพ็ก สร้างโครงกระดูก แปลงท่าจากตารางข้อต่อของเกม ผ้าและโซ่ไหว
 import * as T from './three.module.min.js';
 import {G} from './world.js';
@@ -271,25 +271,42 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
         const a=V(),b=V(),q=new T.Quaternion();for(let n=0;n<14;n++)for(let j=2;j>=0;j--){a.subVectors(P[3],P[j]).normalize();b.subVectors(g,P[j]).normalize();q.setFromUnitVectors(a,b).slerp(QI,j?.55:.72);const t=Q[j].clone().premultiply(q);if(2*Math.acos(Math.min(1,Math.abs(t.w)))>[.75,.7,1.0][j])continue;for(let k=j;k<3;k++)Q[k].premultiply(q);for(let k=j+1;k<4;k++)P[k].sub(P[j]).applyQuaternion(q).add(P[j])}
         for(let j=0;j<3;j++){const b=Tn[j],pq=j?Q[j-1].clone().multiply(Tn[j-1].userData.q):b.parent.userData.q.clone();h.q['thumb'+j]=[b,pq.invert().multiply(Q[j]).multiply(b.userData.q),b.userData.lq.clone()]}}
       h.k=0}
-    const h=H.r,p=V(S[0],S[2],-S[1]),d=V(S[3],S[5],-S[4]).normalize(),D=V();if(c.g)D.copy(h.up).multiplyScalar(c.D[0]).addScaledVector(h.sd,c.D[1]).addScaledVector(h.pm,-c.D[2]);else D.copy(h.C).sub(p).addScaledVector(d,-V().copy(h.C).sub(p).dot(d));p.add(D);this.G0=[p.x,-p.z,p.y,...S.slice(3)];const b=this.B.sword;if(b){b.userData.lp=b.userData.lp.clone().add(D.applyQuaternion(b.parent.userData.q.clone().invert()));b.position.copy(b.userData.lp)}}
+    if(this.name==='nyx'&&this.meta.muzzle){
+      const {up,sd,pm}=H.l,O=up.clone().multiplyScalar(.058).addScaledVector(sd,.016).addScaledVector(pm,.004);
+      const mirror=a=>mirrorPistol(V(a[0],a[2],-a[1]),O);
+      this.leftTip=mirror(this.meta.muzzle).applyMatrix4(m2.copy(this.B.hand_l.userData.m).invert());
+      this.leftGrip=mirror(S).sub(H.l.w);
+    }
+    const h=H.r,p=V(S[0],S[2],-S[1]),d=V(S[3],S[5],-S[4]).normalize(),D=V();if(c.g)D.copy(h.up).multiplyScalar(c.D[0]).addScaledVector(h.sd,c.D[1]).addScaledVector(h.pm,-c.D[2]);else D.copy(h.C).sub(p).addScaledVector(d,-V().copy(h.C).sub(p).dot(d));p.add(D);this.G0=[p.x,-p.z,p.y,...S.slice(3)];const b=this.B.sword;if(b){b.userData.bindLP??=b.userData.lp.clone();b.userData.lp=b.userData.bindLP.clone().add(D.applyQuaternion(b.parent.userData.q.clone().invert()));b.position.copy(b.userData.lp)}}
   // น้ำหนักการกำ: ขวากำเมื่อถืออาวุธ (คลายตอนสะพายหลัง) ซ้ายกำเมื่อจับด้ามร่วม
-  gripF(dt){const H=this.HG;if(!H)return;for(const s of['l','r']){const h=H[s],I=this.I,w=s=='r'||this.name=='nyx'?(this.stow||this.noW?0:1):I&&I.l.grip!=null&&!this.stow?Math.min(1,I.l.k*1.15)*(I.l.gb??1):0;h.k+=(w-h.k)*(1-Math.exp(-13*dt));if(Math.abs(w-h.k)<.004)h.k=w;if(h.k<.004&&s=='l')continue;for(const n in h.q){const e=h.q[n];if(s=='r')e[0].quaternion.copy(e[2]);e[0].quaternion.slerp(e[1],h.k)}}}
+  gripF(dt){const H=this.HG;if(!H)return;for(const s of['l','r']){const h=H[s],I=this.I,w=s=='r'||this.name=='nyx'?(this.stow||this.noW?0:1):I&&I.l.grip!=null&&!this.stow?Math.min(1,I.l.k*1.15)*(I.l.gb??1):0;h.k+=(w-h.k)*(1-Math.exp(-13*dt));if(Math.abs(w-h.k)<.004)h.k=w;if(h.k<.004&&s=='l')continue;for(const n in h.q){const e=h.q[n];if(s=='r'||this.name==='nyx')e[0].quaternion.copy(e[2]);e[0].quaternion.slerp(e[1],h.k)}}}
   // นิ้วมืองอพักตามธรรมชาติ มือที่จับอาวุธคงท่าเดิม
   fingers(g){if(this.fg===undefined){this.fg=[];const has=!!this.meta.sword;for(const s of['l','r'])for(const[f,k]of[['index',.55],['middle',.75],['ring',.9],['pinky',1]])for(const j of['01','02','03']){const b=this.B[f+'_'+j+'_'+s];if(b)this.fg.push([b,s,k*(j=='02'?.62:j=='01'?.42:.36),has&&s=='r',b.userData.lq.clone(),this.B['hand_'+s]])}for(const e of this.fg){const s=e[1],i=this.B['index_01_'+s]?.userData.pos,p=this.B['pinky_01_'+s]?.userData.pos,b=e[0];if(!i||!p){e[5]=null;continue}// แกนงอนิ้ว = แนวโคนนิ้วก้อยไปนิ้วชี้
           const ax=V().copy(i).sub(p).normalize().multiplyScalar(s=='l'?-1:1);e[6]=ax.applyQuaternion(b.userData.q.clone().invert())}this.fv=-1}
-    const v=(g??1)+Math.sin(G.uTime.value*.7+(this.ph||0))*.06;if(Math.abs(v-this.fv)<.012&&!(this.HG&&this.HG.l.k>.003))return;this.fv=v;for(const e of this.fg)if(!e[3]&&e[6])e[0].quaternion.copy(e[4]).multiply(q1.setFromAxisAngle(e[6],e[2]*v*this.fs))}
+    const v=(g??(HGR[this.name] ? .64 : 1))+Math.sin(G.uTime.value*.7+(this.ph||0))*.06;if(Math.abs(v-this.fv)<.012&&!(this.HG&&this.HG.l.k>.003))return;this.fv=v;for(const e of this.fg)if(!e[3]&&e[6])e[0].quaternion.copy(e[4]).multiply(q1.setFromAxisAngle(e[6],e[2]*v*this.fs))}
   // แขนสองข้อ: ปลายมืออยู่ที่ K.p (พิกัดอกท่าพัก หน่วยเมตรของโมเดล) มือขวาหันอาวุธตาม K.q
   ik(s,K,all){const B=this.B,S=B['upperarm_'+s].userData.pos,L=B['lowerarm_'+s].userData.pos,H=B['hand_'+s].userData.pos,l1=S.distanceTo(L),l2=L.distanceTo(H),r=(this._ik??={l:[new T.Quaternion(),new T.Quaternion(),new T.Quaternion()],r:[new T.Quaternion(),new T.Quaternion(),new T.Quaternion()]})[s];
-    const G0=this.G0||this.meta.sword,t=ia.copy(K.p);let lq=null;if(s=='r'&&G0&&K.q){ib.set(G0[0],G0[2],-G0[1]).sub(H).applyQuaternion(K.q);t.sub(ib)}else if(s=='l'&&K.grip!=null&&all.r&&G0){ib.set(G0[3],G0[5],-G0[4]).applyQuaternion(all.r.q);t.copy(all.r.p).addScaledVector(ib,K.grip);const h=this.HG&&this.HG.l;if(h){/* ฝ่ามือหันเข้าหาด้าม นิ้วโป้งชี้ไปทางปลายอาวุธ ข้อมือตรงกับแขน */const A=ib.normalize(),f=(this._lf??=V());if(!this._lo)f.copy(t).sub(S);else f.copy(this._lo);f.addScaledVector(A,-f.dot(A));if(f.lengthSq()<1e-4)f.set(0,.3,1);f.normalize();if(this.palm('l',[f.x,f.y,f.z],[A.x,A.y,A.z],q2)){lq=(this._lq??=new T.Quaternion()).copy(q2);ic.copy(h.C).sub(h.w).applyQuaternion(lq);t.copy(all.r.p).addScaledVector(ie.set(G0[3],G0[5],-G0[4]).applyQuaternion(all.r.q),K.grip).sub(ic)}}else{ic.copy(t).sub(S).normalize();t.addScaledVector(ic,-.085)}if(K.gb<.985)t.lerpVectors(K.p,t,K.gb*K.gb*(3-2*K.gb));else K.p.copy(t);K.v.set(0,0,0)}
+    const G0=this.G0||this.meta.sword,t=ia.copy(K.p);let lq=null;
+    if(s==='l'&&K.pistol&&this.leftGrip){
+      lq=K.pistol;t.sub(ib.copy(this.leftGrip).applyQuaternion(lq))
+    }else if(s=='r'&&G0&&K.q){ib.set(G0[0],G0[2],-G0[1]).sub(H).applyQuaternion(K.q);t.sub(ib)}else if(s=='l'&&K.grip!=null&&all.r&&G0){ib.set(G0[3],G0[5],-G0[4]).applyQuaternion(all.r.q);t.copy(all.r.p).addScaledVector(ib,K.grip);const h=this.HG&&this.HG.l;if(h){/* ฝ่ามือหันเข้าหาด้าม นิ้วโป้งชี้ไปทางปลายอาวุธ ข้อมือตรงกับแขน */const A=ib.normalize(),f=(this._lf??=V());if(!this._lo)f.copy(t).sub(S);else f.copy(this._lo);f.addScaledVector(A,-f.dot(A));if(f.lengthSq()<1e-4)f.set(0,.3,1);f.normalize();if(this.palm('l',[f.x,f.y,f.z],[A.x,A.y,A.z],q2)){lq=(this._lq??=new T.Quaternion()).copy(q2);ic.copy(h.C).sub(h.w).applyQuaternion(lq);t.copy(all.r.p).addScaledVector(ie.set(G0[3],G0[5],-G0[4]).applyQuaternion(all.r.q),K.grip).sub(ic)}}else{ic.copy(t).sub(S).normalize();t.addScaledVector(ic,-.085)}if(K.gb<.985)t.lerpVectors(K.p,t,K.gb*K.gb*(3-2*K.gb));else K.p.copy(t);K.v.set(0,0,0)}
     const d=ib.copy(t).sub(S);let D=d.length();const mx=(l1+l2)*.985;if(D>mx){D=mx}if(D<Math.abs(l1-l2)+.04)D=Math.abs(l1-l2)+.04;d.normalize();const x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));const sd=s=='l'?1:-1;ic.set(sd*.55,-1,-.35);if(K.pole)ic.set(K.pole[0]*sd,K.pole[1],K.pole[2]);ic.addScaledVector(d,-ic.dot(d)).normalize();
-    const E=id.copy(S).addScaledVector(d,x).addScaledVector(ic,h),T1=ie.copy(S).addScaledVector(d,D);r[0].setFromUnitVectors(ic.copy(L).sub(S).normalize(),ib.copy(E).sub(S).normalize());r[1].setFromUnitVectors(ic.copy(H).sub(L).normalize().applyQuaternion(r[0]),ib.copy(T1).sub(E).normalize()).multiply(r[0]);if(s=='r'&&K.q&&G0)r[2].copy(K.q);else if(lq)r[2].copy(r[1]).slerp(lq,Math.min(1,K.gb??1));else r[2].copy(r[1]);if(s=='l'&&lq){(this._lo??=V()).copy(T1).sub(E).normalize().lerp(ic.copy(T1).sub(S).normalize(),.35)}if(K.hq&&K.hk>.01)r[2].slerp(K.hq,K.hk);return r}
+    const E=id.copy(S).addScaledVector(d,x).addScaledVector(ic,h),T1=ie.copy(S).addScaledVector(d,D);r[0].setFromUnitVectors(ic.copy(L).sub(S).normalize(),ib.copy(E).sub(S).normalize());r[1].setFromUnitVectors(ic.copy(H).sub(L).normalize().applyQuaternion(r[0]),ib.copy(T1).sub(E).normalize()).multiply(r[0]);if(s=='r'&&K.q&&G0)r[2].copy(K.q);else if(lq)r[2].copy(r[1]).slerp(lq,K.pistol?1:Math.min(1,K.gb??1));else r[2].copy(r[1]);if(s=='l'&&lq){(this._lo??=V()).copy(T1).sub(E).normalize().lerp(ic.copy(T1).sub(S).normalize(),.35)}if(K.hq&&K.hk>.01)r[2].slerp(K.hq,K.hk);
+    // Limit palm bend independently of forearm roll. Keep both contact points on long handles.
+    if(this.HG&&HGR[this.name]&&all.l?.grip==null&&!K.pistol&&!this.leftGrip&&!K.hq){
+      const a=ic.copy(T1).sub(E).normalize(),b=ib.copy(this.HG[s].up).applyQuaternion(r[2]);
+      const angle=a.angleTo(b),limit=s==='l'?.49:.72;
+      if(angle>limit)r[2].premultiply(q2.setFromAxisAngle(ia.crossVectors(b,a).normalize(),angle-limit));
+    }
+    return r}
   // ทิศฝ่ามือ (พิกัดอก): up แนวนิ้ว, side จากนิ้วก้อยไปนิ้วชี้
   palm(s,up,side,o){const R=n=>this.B[n+'_'+s]?.userData.pos,m=R('middle_01'),i=R('index_01'),p=R('pinky_01'),w=R('hand');if(!m||!i||!p)return 0;ia.copy(m).sub(w).normalize();ib.copy(i).sub(p).normalize();bas(ia,ib,m1);ic.fromArray(up).normalize();bas(ic,id.fromArray(side),m3);o.setFromRotationMatrix(m3.multiply(m1.transpose()));return 1}
   // หมุนอาวุธให้ชี้ w หันคม e (พิกัดอก)
   aim(w,e,o){const s=this.meta.sword;if(!s)return o.identity();ia.set(s[3],s[5],-s[4]).normalize();ib.set(s[6],s[8],-s[7]);bas(ia,ib,m1);ic.fromArray(w).normalize();id.fromArray(e||[0,1,0]);if(Math.abs(ic.dot(id))>.97*id.length())id.set(0,.3,1);bas(ic,id,m3);return o.setFromRotationMatrix(m3.multiply(m1.transpose()))}
   // เดินค่าท่าเข้าหาเป้าหมาย แล้ววางท่า: tb ตารางข้อต่อ, r/w/e มือขวาและทิศอาวุธ, l มือซ้าย [x,y,z] หรือระยะจับบนด้าม
   drive(dt,tb,g={},o={}){
-    if(this.name==='nyx'&&g.r&&g.l==null&&!g.stow&&g.r[1]<1.1)g={...g,l:[.385,.982,.18]};
+    const twin=this.leftGrip&&g.r&&!g.stow&&!g.n;
+    if(twin)g={...g,l:Array.isArray(g.l)?g.l:[.345,1.01,.16],lh:null};
     const c=this.c??={},cv=this.cv??={},rate=g.rate||14,zz=1.5,lr=o.legs||14;for(const n in tb)c[n]??=[0,0,0];for(const n in c){const q=c[n],v=cv[n]??=[0,0,0],k=/leg|shin|foot/.test(n)?lr:rate,a=tb[n];for(let i=0;i<3;i++){const x=q[i],gt=a?a[i]||0:0,w=k*zz,h=dt*w*w,d=1/(1+2*dt*w+dt*h);q[i]=((1+2*dt*w)*x+dt*v[i]+dt*h*gt)*d;v[i]=(v[i]+h*(gt-x))*d}}
     const I=this.I??={r:{k:0,p:V(-.3,1.1,.2),q:new T.Quaternion(),v:V(),w:V()},l:{k:0,p:V(.3,1.1,.2),grip:null,v:V(),gv:0}};const f=1-Math.exp(-rate*dt),kk=(a,b)=>a+(b-a)*(1-Math.exp(-10*dt)),kl=(a,b)=>{if(rate>=9)return I.l.kt=kk(a,b);I.l.kt=(I.l.kt??a)+(b-(I.l.kt??a))*(1-Math.exp(-7*dt));return a+(I.l.kt-a)*(1-Math.exp(-9*dt))};
     const nz=(v,sd)=>{ia.fromArray(v);if(g.n){const S=this.B['upperarm_'+sd].userData.pos,L=this.AR??=S.distanceTo(this.B['lowerarm_'+sd].userData.pos)+this.B['lowerarm_'+sd].userData.pos.distanceTo(this.B['hand_'+sd].userData.pos);ia.multiplyScalar(L).add(S)}return ia};
@@ -298,6 +315,12 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
     if(g.r){hand(I.r,'r',nz(g.r,'r'));this.aim(g.w||[0,0,1],g.e,q2);if(I.r.k<.02){I.r.q.copy(q2);I.r.w.set(0,0,0)}else{// หมุนอาวุธด้วยสปริงหน่วงน้อยนิด ปลายจึงเลยเป้าเล็กน้อยแล้วกลับ
         q1.copy(q2).multiply(q3.copy(I.r.q).invert());if(q1.w<0)q1.set(-q1.x,-q1.y,-q1.z,-q1.w);const sn=Math.hypot(q1.x,q1.y,q1.z),an=2*Math.atan2(sn,q1.w),w=rate*zz,z=.82,h=dt*w*w,d=1/(1+2*dt*z*w+dt*h);ib.set(q1.x,q1.y,q1.z).multiplyScalar(sn>1e-6?an/sn:0);I.r.w.addScaledVector(ib,h).multiplyScalar(d);const L=I.r.w.length();if(L>1e-5){q3.setFromAxisAngle(ic.copy(I.r.w).multiplyScalar(1/L),L*dt);I.r.q.premultiply(q3).normalize()}}I.r.k=kk(I.r.k,1)}else I.r.k=kk(I.r.k,0);I.r.pole=g.pr;
     if(typeof g.l=='number'){if(I.l.grip==null)I.l.gb=I.l.k<.05?1:0;{const q=I.l.gb??1;I.l.gb=q+(1-q)*(1-Math.exp(-(rate<9?4.5:12)*dt))}I.l.grip=I.l.grip==null?g.l:I.l.grip+(g.l-I.l.grip)*f;I.l.k=kl(I.l.k,1)}else if(g.l){I.l.grip=null;hand(I.l,'l',nz(g.l,'l'));I.l.k=kl(I.l.k,1)}else I.l.k=kl(I.l.k,0);if(g.l!=null||I.l.k<.03)I.l.pole=g.pl;{const K=I.l,H=g.l&&g.lh;if(H&&this.palm('l',H.up,H.side,q2)){if(!K.hq){K.hq=q2.clone();K.hk=0}else if(K.hk<.02)K.hq.copy(q2);else K.hq.slerp(q2,1-Math.exp(-rate*1.1*dt));K.hk=kk(K.hk,1)}else if(K.hk)K.hk=kk(K.hk,0)}
+    if(twin){
+      const [x,y,z]=g.lw||[.12,-.75,.63];
+      this.aim([-x,y,z],null,q2);
+      q2.set(q2.x,-q2.y,-q2.z,q2.w);
+      (I.l.pistol??=q2.clone()).slerp(q2,1-Math.exp(-rate*1.65*dt));
+    }else I.l.pistol=null;
     // มือที่ถืออาวุธแกว่งตามแขนจริงในโมแคป
     let ik=I;const m=o.m;if(m&&g.r&&(o.sway??.5)>0){const q=m.q,a=CH.ar*4,b=CH.fr*4,e=CH.sp3*4;q1.set(q[e],q[e+1],q[e+2],q[e+3]).invert();ia.copy(Dn).applyQuaternion(q2.set(q[a],q[a+1],q[a+2],q[a+3])).multiplyScalar(.27);ib.copy(Dn).applyQuaternion(q2.set(q[b],q[b+1],q[b+2],q[b+3])).multiplyScalar(.25);ia.add(ib).applyQuaternion(q1);const M=this.hm??=ia.clone();M.lerp(ia,1-Math.exp(-1.4*dt));ia.sub(M).multiplyScalar((o.sway??.5)*this.k);if(ia.length()>.22)ia.setLength(.22);const K=this.Is??={r:{p:V(),q:new T.Quaternion()},l:null};K.r.k=I.r.k;K.r.pole=I.r.pole;K.r.p.copy(I.r.p).add(ia);K.r.q.copy(I.r.q).premultiply(q1.setFromEuler(e1.set(-ia.z*.8,0,ia.x*.6)));K.l=I.l;ik=K}
     // สปริงแรงกระแทกบนลำตัว
@@ -331,7 +354,9 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
   tipFix(dt,gy,on,fast){let u=this.tu||0;const L=(this.meta.blade?.[1]||0)*this.sc;if(!on||!L){this.tu=u*Math.exp(-10*dt);return}const p=this.weapon(this.meta.blade[1]*1.02,this._tp??=V()),d=(gy(p.x,p.z,p.y+.7)+.025-p.y)/L;u=d>0?u+Math.min(.5,d):u+Math.max(-u,d)*(1-Math.exp(-(fast?26:9)*dt));this.tu=Math.min(1.1,Math.max(0,u))}
   // จุดบนอาวุธ: ระยะตามด้าม (หน่วยโมเดล)
   weapon(a,o=V()){const s=this.meta.sword;if(!s)return this.bonePos('hand_r',o);const b=this.B.sword||this.B.hand_r;o.set(s[0]+s[3]*a,s[2]+s[5]*a,-(s[1]+s[4]*a));o.applyMatrix4(m2.copy(b.userData.m).invert());return o.applyMatrix4(b.matrixWorld)}
-  muzzle(o=V()){const s=this.meta.muzzle;if(!s)return this.weapon(this.meta.blade?.[1]||.8,o);const b=this.B.sword||this.B.hand_r;return o.set(s[0],s[2],-s[1]).applyMatrix4(m2.copy(b.userData.m).invert()).applyMatrix4(b.matrixWorld)}
+  muzzle(o=V(),side='r'){
+    if(side==='l'&&this.leftTip)return o.copy(this.leftTip).applyMatrix4(this.B.hand_l.matrixWorld);
+    const s=this.meta.muzzle;if(!s)return this.weapon(this.meta.blade?.[1]||.8,o);const b=this.B.sword||this.B.hand_r;return o.set(s[0],s[2],-s[1]).applyMatrix4(m2.copy(b.userData.m).invert()).applyMatrix4(b.matrixWorld)}
   // เงา: ปิดเมื่อร่างสลายไปแล้ว (เงาไม่สลายตาม จึงเหลือเงาลอยบนพื้น)
   // ระยะจากกล้อง (เมตร) หารด้วยขนาดตัว
   lod(d){d/=this.sc;if(this.fauna)this.fauna.visible=d<(this.lq?24:13)&&this.u.uDis.value<.02;const H=this.parts.hair,hl=H&&(H.userData.g1??=H.geometry).userData.hl;if(hl){const p=this.hv??3;let n=0;for(let i=0;i<3;i++)if(d>HLD[i]*(p>i?.92:1))n=i+1;if(n!=p||!this.hv){this.hv=n;H.geometry=hl[n]}}const h=this.lv||0,l=d>42*(h>1?.9:1)?2:d>15*(h>0?.9:1)?1:0;if(l==h)return;this.lv=l;for(const t in this.parts){const m=this.parts[t],e=(m.userData.g0??=m.geometry).userData.lod;if(e)m.geometry=e[l]}}
