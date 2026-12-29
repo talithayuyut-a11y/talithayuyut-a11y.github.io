@@ -6,13 +6,46 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),q1=new T.Quaternion(),q2=new T.Quate
 const OW=[.75,.25,.5,0],OT=[.5,0,0,.5],OG=[.62,.50,.12,0]; // เดิน เหยาะ ควบ : หน้าขวา หน้าซ้าย หลังขวา หลังซ้าย
 const LG=[['f','r',-1],['f','l',1],['h','r',-1],['h','l',1]];
 // สถานะที่ส่งเข้ามา: v ความเร็ว(ม./วิ) turn อัตราเลี้ยว air 0..1 vy up ยกหน้า(ผาดโผน) kick ยกหลัง nk ก้มคอ jaw อ้าปาก lk [หัน,ก้ม] idle gr(x,z)->สูงพื้นเทียบตัว
+function attention(r,S,t,dt){
+ const p=r.A.faMotion?.value;if(!p)return;
+ p.x=sm(.4,14,r.vv);p.y=dm(p.y,cl(S.turn||0,-1,1),6,dt);
+ p.z=dm(p.z,cl((S.lk?.[0]||0)+p.y*.6,-1,1),11,dt);p.w=t;
+}
+// Rest-space contact envelope sampled once per model. The lowest point moves
+// from heel to toe as a foot rolls. No per-frame mesh readback or raycasts.
+const soles=new WeakMap();
+function pads(A,legs,bird=false){
+ const geo=A.parts.foot.geometry;
+ if(soles.has(geo))return soles.get(geo);
+ const {position:p,skinIndex:J}=geo.attributes;
+ const tables=legs.map(()=>new Float32Array(37).fill(-1));
+ const ids=legs.map(L=>A.list.indexOf(L.b[3]));
+ for(let i=0;i<p.count;i++){
+  const j=ids.indexOf(J.getX(i));if(j<0)continue;
+  const L=legs[j],z=p.getZ(i)-L.H[0],y=p.getY(i)-L.H[1];
+  // Keep the toe pads, not the shins or decorative cuffs.
+  if(y>.085)continue;
+  const h=tables[j];
+  for(let k=0;k<h.length;k++){
+   const a=(k-4)*.04;
+   h[k]=max(h[k],z*sin(a)-y*cos(a));
+  }
+ }
+ for(const h of tables)for(let i=0;i<h.length;i++)
+   h[i]=cl(h[i]-(bird?.07:0),-.025,.13);
+ soles.set(geo,tables);return tables;
+}
+function contact(h,angle){
+ const k=cl(angle*25+4,0,35.999),i=k|0;
+ return lp(h[i],h[i+1],k-i);
+}
 export class Quad{
   constructor(A){this.A=A;const B=this.B=A.B,P=n=>B[n].userData.pos;this.s=A.sc;this.ph=Math.random();this.vv=0;this.ga=this.tr=0;this.o=[...OW];this.k=Math.random()*9;this.t=Math.random()*20;this.by=0;this.gz=0;this.ai=0;this.ln=0;this.sp={p:0,v:0};this.tq=[0,0,0,0];this.j=0;this.u=0;this.kk=0;this.nk=0;this.roll=0;
     this.R=P('root');this.C=P('chest');const te=A.meta.toe;this.L=LG.map(([a,s,x])=>{const J=[0,1,2,3].map(i=>P(a+i+'_'+s)),t=te[a=='f'?0:1],q=[...J.map(p=>[p.z,p.y]),[t[2],t[1]]],l=[],an=[];for(let i=0;i<4;i++){const z=q[i+1][0]-q[i][0],y=q[i+1][1]-q[i][1];l.push(hypot(z,y));an.push(atan2(z,-y))}return{b:[0,1,2,3].map(i=>B[a+i+'_'+s]),S:q[0],H:q[4],x:J[3].x,l,a:an,f:a=='f',gy:0}});
     this.tail=[0,1,2,3].map(i=>B['tail'+i]);this.tk=[0,1,2,3].map(i=>B['tr'+i]).filter(Boolean);// Stride, lift and respiration follow build, independent of top speed.
     this.style=({nin:[1.06,1.12,1.48],ratcha:[1.04,1.0,1.22],kotcha:[.97,.92,1.04],kwai:[.95,.76,.95]})[A.name]||[1,1,1.3];
-    this.cfg={ex:.92,len:1,...(A.meta.cfg||{})};this.step=0;this.foot=[0,0,0,0]}
-  update(dt,S){const B=this.B,s=this.s;if(!(dt>0))return;dt=min(dt,.06);const t=this.t+=dt,v=abs(S.v||0)/s;this.vv+=(v-this.vv)*(1-exp(-9*dt));const Fr=v*v*s/9.8,m=sm(.05,.6,this.vv),H=this.C.y;
+    this.pads=pads(A,this.L);this.cfg={ex:.92,len:1,...(A.meta.cfg||{})};this.step=0;this.foot=[0,0,0,0]}
+  update(dt,S){const B=this.B,s=this.s;if(!(dt>0))return;dt=min(dt,.06);const t=this.t+=dt,v=abs(S.v||0)/s;this.vv+=(v-this.vv)*(1-exp(-9*dt));attention(this,S,t,dt);const Fr=v*v*s/9.8,m=sm(.05,.6,this.vv),H=this.C.y;
     const G=Fr>2.6?1:0,TR=Fr>.75&&!G?1:0;this.ga=dm(this.ga,G,5,dt);this.tr=dm(this.tr,TR,5,dt);this.ai=dm(this.ai,S.air||0,(S.air||0)>this.ai?14:18,dt);this.u=dm(this.u,S.up||0,9,dt);this.kk=dm(this.kk,S.kick||0,12,dt);this.j=dm(this.j,S.jaw||0,14,dt);this.nk=dm(this.nk,S.nk||0,8,dt);this.ln=dm(this.ln,cl(-(S.turn||0)*min(v,16)*.018,-.28,.28),5,dt);this.roll=dm(this.roll,S.roll||0,10,dt);
     const g=this.ga,tr=this.tr*(1-g),wk=m*(1-g)*(1-tr),r=m*g,q=m*tr,lam=max(1.05,2.35*max(Fr,.02)**.3)*H/1.3*this.style[0],ex=lp(lp(.74,.86,tr),1.10,g)*H/1.3*this.cfg.ex/.92,du=min(lp(lp(.64,.46,tr),.32,g),ex/lam),half=du*lam/2,dp=v*dt/lam;this.ph=fr(this.ph+dp);const P=this.ph*TAU,br=sin(t*this.style[2]+this.k)*.009*(1-m*.5),air=this.ai,al=1-air;
     // ลำตัว
@@ -37,7 +70,7 @@ export class Quad{
     }
     if(this.A.name==='ratcha')B.tail3.rotation.z+=.18*sin(t*2.3+this.k);
     if(this.A.name==='nin')B.neck1.rotation.x+=.024*m*sin(P-.5);
-    for(let i=0;i<4;i++){const O=lp(OW[i],OT[i],this.tr>.5?1:0);this.o[i]+=cl((g>.5?OG[i]:O)-this.o[i],-dp*.6-dt*.1,dp*.6+dt*.1);const p=fr(this.ph-this.o[i]);let z,h=0,f=0,rl=0;if(p<du){z=half-p*lam;rl=sm(.70,1,p/du);if(!this.foot[i]&&m>.4&&al>.6)this.step++;this.foot[i]=1}else{this.foot[i]=0;const u=(p-du)/(1-du),u2=u*u,u3=u2*u,mm=-min(.7,(1-du)*lam*.4);z=(2*u3-3*u2+1)*-half+(3*u2-2*u3)*half+(u3-2*u2+u)*mm+(u3-u2)*mm*.6;h=sin(PI*u**.80);f=h;rl=1-sm(0,.35,u)}
+    for(let i=0;i<4;i++){const O=lp(OW[i],OT[i],this.tr>.5?1:0);this.o[i]+=cl((g>.5?OG[i]:O)-this.o[i],-dp*.6-dt*.1,dp*.6+dt*.1);const p=fr(this.ph-this.o[i]);let z,h=0,f=0,rl=0;if(p<du){z=half-p*lam;rl=sm(.70,1,p/du);if(!this.foot[i]&&m>.4&&al>.6){this.step++;this.last=i}this.foot[i]=1}else{this.foot[i]=0;const u=(p-du)/(1-du),u2=u*u,u3=u2*u,mm=-min(.7,(1-du)*lam*.4);z=(2*u3-3*u2+1)*-half+(3*u2-2*u3)*half+(u3-2*u2+u)*mm+(u3-u2)*mm*.6;h=sin(PI*u**.80);f=h;rl=1-sm(0,.35,u)}
       const L=this.L[i],F=L.f,l=L.l,a=L.a;z*=m*al;h*=m*this.style[1]*lp(lp(.14,.20,tr),.30,g)*H/1.3*al;f*=m*al;rl*=m*al;
       // ลอยตัว: หน้าเก็บงอ หลังเหยียดส่ง แล้วยื่นรับพื้น
       const dn=cl(-(S.vy||0)*.09,0,1),fold=F?air*(1-dn*.75)+up*(.85+.15*sin(t*9+i*2)):air*.45*(1-dn)+this.kk*.15;z+=F?air*lp(.10,.34,dn)+up*.10:air*lp(-.52,.06,dn)-this.kk*.75;h+=fold*(F?.42:.22)*H/1.3+(F?0:this.kk*.62*H/1.3)+air*.10;f=max(f,fold);rl=max(rl,fold*.5);
@@ -46,9 +79,14 @@ export class Quad{
         const prep=S.paw||0,strike=S.lift||0;
         z+=.19*prep+.67*strike;h+=.44*prep+.39*strike;f=max(f,.82*prep+.22*strike);
       }
-      const pz=L.S[0]-Rp.z,yo=L.S[1]-Rp.y,bpt=F?pit+cp:pit;let Sz=Rp.z+pz*cos(pit)+yo*sin(pit),Sy=Rp.y+py+yo*cos(pit)-pz*sin(pit);const Tz=L.H[0]+z+(F?up*.25:0);let Ty=h+(F?up*this.L[0].S[1]*.50:0);if(S.gr&&al>.3){const gy=cl(S.gr(L.x,Tz),-.36,.36)*al*(F?1-up:1);L.gy=dm(L.gy,gy,16,dt)}else L.gy=dm(L.gy,0,10,dt);Ty+=L.gy;
-      const sa=atan2(Tz-Sz,Sy-Ty)-atan2(L.H[0]-L.S[0],L.S[1]),a0=a[0]+sa*(F?.62:.80)+f*(F?.20:.34),a3=a[3]-(F?1.25:1.05)*f-rl*.55,Ez=Sz+l[0]*sin(a0),Ey=Sy-l[0]*cos(a0),Fz=Tz-l[3]*sin(a3),Fy=Ty+l[3]*cos(a3);let dz=Fz-Ez,dy=Ey-Fy,D=hypot(dz,dy);D=min(max(D,abs(l[1]-l[2])+.03),(l[1]+l[2])*.997);const c=atan2(dz,dy),x=acos(cl((l[1]*l[1]+D*D-l[2]*l[2])/(2*l[1]*D),-1,1)),y=acos(cl((l[2]*l[2]+D*D-l[1]*l[1])/(2*l[2]*D),-1,1)),sg=F?1:-1,a1=c+sg*x,a2=c-sg*y,R0=-(a0-a[0]),R1=-(a1-a[1]),R2=-(a2-a[2]),R3=-(a3-a[3]);
-      L.b[0].rotation.set(R0-bpt,0,-rol*(F?.3:1));L.b[1].rotation.x=R1-R0;L.b[2].rotation.x=R2-R1;L.b[3].rotation.x=R3-R2}}
+      const pz=L.S[0]-Rp.z,yo=L.S[1]-Rp.y,bpt=F?pit+cp:pit;
+      const tilt=F?rol+B.chest.rotation.z:rol;
+      const Sz=Rp.z+pz*cos(pit)+yo*sin(pit)-(F?yaw+B.chest.rotation.y:yaw)*L.x;
+      const Sy=Rp.y+py+yo*cos(pit)-pz*sin(pit)+L.x*sin(tilt)-(F?(L.S[0]-this.C.z)*sin(cp):0);const Tz=L.H[0]+z+(F?up*.25:0);let Ty=h+(F?up*this.L[0].S[1]*.50:0);if(S.gr&&al>.3){const gy=cl(S.gr(L.x,Tz),-.36,.36)*al*(F?1-up:1);L.gy=dm(L.gy,gy,16,dt)}else L.gy=dm(L.gy,0,10,dt);Ty+=L.gy;
+      const peel=(F?1.25:1.05)*f+rl*.55;
+      Ty+=contact(this.pads[i],peel)*al*(1-up)*(1-this.kk);
+      const sa=atan2(Tz-Sz,Sy-Ty)-atan2(L.H[0]-L.S[0],L.S[1]),a0=a[0]+sa*(F?.62:.80)+f*(F?.20:.34),a3=a[3]-peel,Ez=Sz+l[0]*sin(a0),Ey=Sy-l[0]*cos(a0),Fz=Tz-l[3]*sin(a3),Fy=Ty+l[3]*cos(a3);let dz=Fz-Ez,dy=Ey-Fy,D=hypot(dz,dy);D=min(max(D,abs(l[1]-l[2])+.03),(l[1]+l[2])*.997);const c=atan2(dz,dy),x=acos(cl((l[1]*l[1]+D*D-l[2]*l[2])/(2*l[1]*D),-1,1)),y=acos(cl((l[2]*l[2]+D*D-l[1]*l[1])/(2*l[2]*D),-1,1)),sg=F?1:-1,a1=c+sg*x,a2=c-sg*y,R0=-(a0-a[0]),R1=-(a1-a[1]),R2=-(a2-a[2]),R3=-(a3-a[3]);
+      L.b[0].rotation.set(R0-bpt,0,-tilt);L.b[1].rotation.x=R1-R0;L.b[2].rotation.x=R2-R1;L.b[3].rotation.x=R3-R2}}
 }
 // ---------- นก ----------
 const basis=(d,n,o)=>{v1.copy(d).normalize();v2.copy(n).addScaledVector(v1,-v1.dot(n)).normalize();v3.crossVectors(v1,v2);return o.setFromRotationMatrix(m1.makeBasis(v1,v2,v3))};
@@ -56,28 +94,41 @@ const frm=(d0,n0,d1,n1)=>basis(d1,n1,new T.Quaternion()).multiply(basis(d0,n0,q3
 export class Bird{
   constructor(A){this.A=A;const B=this.B=A.B,P=n=>B[n].userData.pos;this.s=A.sc;this.t=Math.random()*20;this.k=Math.random()*9;this.f=1;this.ph=0;this.wp=0;this.am=0;this.vv=0;this.j=0;this.bk=0;this.pt=0;this.by=0;this.step=0;this.foot=[0,0];this.fl=0;this.nk=0;this.gz=0;this.R=P('root');this.C=P('chest');const te=A.meta.toe[0];
     this.L=[['r',-1],['l',1]].map(([s,x])=>{const J=[0,1,2,3].map(i=>P('t'+i+'_'+s)),l=[],a=[];for(let i=0;i<3;i++){const z=J[i+1].z-J[i].z,y=J[i+1].y-J[i].y;l.push(hypot(z,y));a.push(atan2(z,-y))}return{b:[0,1,2,3].map(i=>B['t'+i+'_'+s]),S:[J[0].z,J[0].y],H:[J[3].z,J[3].y],x:J[0].x,l,a,gy:0}});
-    this.W=[['l',1],['r',-1]].map(([s,x])=>{const w=[0,1,2].map(i=>B['w'+i+'_'+s]),k=[0,1,2,3,4].map(i=>B['k'+i+'_'+s]),p=[P('w0_'+s),P('w1_'+s),P('w2_'+s),P('k4_'+s)],U=V(0,1,0),fd=[V(x*.17,-.20,-1),V(x*.035,.26,1),V(x*.08,-.23,-1)],fn=V(x*.92,.38,0),d=[0,1,2].map(i=>p[i+1].clone().sub(p[i]));
+    this.pads=pads(A,this.L,true);this.W=[['l',1],['r',-1]].map(([s,x])=>{const w=[0,1,2].map(i=>B['w'+i+'_'+s]),k=[0,1,2,3,4].map(i=>B['k'+i+'_'+s]),p=[P('w0_'+s),P('w1_'+s),P('w2_'+s),P('k4_'+s)],U=V(0,1,0),fd=[V(x*.17,-.20,-1),V(x*.035,.26,1),V(x*.08,-.23,-1)],fn=V(x*.92,.38,0),d=[0,1,2].map(i=>p[i+1].clone().sub(p[i]));
       const A_=[[.02,-.02,-1],[.04,-.02,-1],[.22,-.02,-1],[.70,0,-.80],[1,.04,-.20]].map(a=>V(a[0]*x,a[1],a[2])),FK=[[.12,-.56,-1],[.08,-.43,-1],[.06,-.33,-1],[.05,-.27,-1],[.04,-.24,-1]].map(a=>V(a[0]*x,a[1],a[2]));
       return{x,w,k,QF:d.map((q,i)=>frm(q,U,fd[i],i==1?V(x*.92,.38,0):fn)),KF:A_.map((a,i)=>frm(a,U,FK[i],V(x*(.95-.04*i),.42+.05*i,0))),q:[0,1,2].map(()=>new T.Quaternion()),kq:[0,1,2,3,4].map(()=>new T.Quaternion())}});
     this.tail=[0,1,2].map(i=>B['tail'+i]);this.tk=[0,1,2,3].map(i=>B['tr'+i]).filter(Boolean);this.ck=0}
   // S: v fly 0..1 flap แรงกระพือ vy turn jaw lk idle gr up(กาง/ขู่) dive
   update(dt,S){if(!(dt>0))return;dt=min(dt,.06);const B=this.B,s=this.s,t=this.t+=dt,v=abs(S.v||0)/s;this.fl=dm(this.fl,S.fly||0,(S.fly||0)>this.fl?7:5,dt);const fl=this.fl;this.vv=dm(this.vv,v,9,dt);const m=sm(.05,.5,this.vv)*(1-fl);this.f=dm(this.f,S.fly?0:(S.up?.10:1),S.fly?9:3.2,dt);const f=this.f;this.am=dm(this.am,S.flap||0,4,dt);this.j=dm(this.j,S.jaw||0,14,dt);this.bk=dm(this.bk,cl(-(S.turn||0)*.42,-.75,.75),3.2,dt);this.pt=dm(this.pt,S.fly?cl(-(S.vy||0)*.030,-.45,.60):0,3,dt);this.nk=dm(this.nk,S.nk||0,8,dt);
-    const heavy=this.tk.length>0,am=this.am,rate=lp(.55,heavy?1.06:1.25,am)*(1.35/sqrt(s))*(S.up&&!S.fly?1.5:1);this.wp+=dt*rate*TAU;const w=this.wp,dn=cos(w+.13*sin(w)),A0=(1-f)*(.10+.62*am+(S.dive?-.05:0));
-    this.ph=fr(this.ph+v*dt*(1-fl)/1.55);const P=this.ph*TAU,br=sin(t*1.4)*.012*(1-m);const by=br+fl*(-sin(w-.5)*.16*am)+m*(.035*cos(2*P)-.05)-(S.crouch||0)*.25+(S.dy||0),pit=this.pt+m*.05+(S.pit||0)-(S.up||0)*.18*(1-fl),rol=this.bk*fl+m*.05*sin(P)+(S.roll||0);this.by=by;B.root.position.set(0,this.R.y+by,this.R.z);B.root.rotation.set(pit,0,rol);B.chest.rotation.set(-(S.up||0)*.25*(1-fl)-fl*.05,0,0);
+    // Lower the legs before contact. Keep the wrists above the ground on
+    // the last downstroke, even if the body is still banking.
+    attention(this,S,t,dt);const clearance=S.clearance??(S.fly?8:0);
+    const safe=sm(.1,2.65,clearance),tuck=fl*sm(.04,1.05,clearance);
+    const flare=fl*(1-safe)*cl(-(S.vy||0)/2);
+    const heavy=this.tk.length>0,am=this.am,rate=lp(.55,heavy?1.06:1.25,am)*(1.35/sqrt(s))*(S.up&&!S.fly?1.5:1);if(S.fly&&!this.airborne&&clearance<.85&&this.f>.67)this.wp=-.58;
+    this.airborne=!!S.fly;
+    this.wp+=dt*rate*TAU;const w=this.wp,dn=cos(w+.13*sin(w)),A0=(1-f)*(.10+.62*am+(S.dive?-.05:0));
+    // Longer running stride, with a short suspension phase for fast birds.
+    const stride=1.55+.88*sm(2.4,9,v);
+    this.ph=fr(this.ph+v*dt*(1-fl)/stride);const P=this.ph*TAU,br=sin(t*1.4)*.012*(1-m);const by=br+fl*(-sin(w-.5)*.16*am)+m*(.035*cos(2*P)-.05)-(S.crouch||0)*.25+(S.dy||0),pit=this.pt-.13*flare+m*.05+(S.pit||0)-(S.up||0)*.18*(1-fl),rol=this.bk*fl*(.15+.85*safe)+m*.05*sin(P)+(S.roll||0);this.by=by;B.root.position.set(0,this.R.y+by,this.R.z);B.root.rotation.set(pit,0,rol);B.chest.rotation.set(-(S.up||0)*.25*(1-fl)-fl*.05,0,0);
     // คอ: ยืนโก่งเป็นตัว S บินยืดไปข้างหน้า เดินผงกหัว
     const id=S.idle?1:0,gz=this.gz=dm(this.gz,id*(1-fl)*(1-m)*sm(.35,.7,sin(t*.19+this.k))*(S.graze??1),1.4,dt),L=S.lk||[0,0],lo=(1-m)*(1-fl)*(id?sin(t*.33+this.k)*.5:0)+L[0],hb=m*sin(2*P-.6)*.10,K=this.tk.length?.62:1,n=this.nk;
-    const F=fl*(1-(S.brake||0)*.6);B.neck0.rotation.set(F*.62*K+hb+gz*.75+n*.35+sin(w-.9)*.05*am*fl,lo*.2,0);B.neck1.rotation.set(F*.42*K-hb*.6+gz*.55+n*.25,lo*.25,0);B.neck2.rotation.set(-F*.10+gz*.35-hb*.4+n*.1,lo*.25,0);B.neck3.rotation.set(-F*.30*K-gz*.1,lo*.2,0);B.head.rotation.set(-F*.52*K-pit*.7-gz*.75+hb*.4+L[1]-n*.35,lo*.3,-rol*.72+(1-m)*sin(t*.9)*.03);B.jaw.rotation.x=this.j*.42+max(0,sin(t*3.1))**12*.05;
+    const F=fl*(1-max(S.brake||0,flare)*.6);B.neck0.rotation.set(F*.62*K+hb+gz*.75+n*.35+sin(w-.9)*.05*am*fl,lo*.2,0);B.neck1.rotation.set(F*.42*K-hb*.6+gz*.55+n*.25,lo*.25,0);B.neck2.rotation.set(-F*.10+gz*.35-hb*.4+n*.1,lo*.25,0);B.neck3.rotation.set(-F*.30*K-gz*.1,lo*.2,0);B.head.rotation.set(-F*.52*K-pit*.7-gz*.75+hb*.4+L[1]-n*.35,lo*.3,-rol*.72+(1-m)*sin(t*.9)*.03);B.jaw.rotation.x=this.j*.42+max(0,sin(t*3.1))**12*.05;
     // ปีก
-    for(const W of this.W){const x=W.x,a=x*(A0*(dn*.95+.12)+(1-f)*(.10+.12*abs(this.bk)*(this.bk*x>0?-1:1)*fl)),b=x*A0*(cos(w-.65)*.55+.05),c=x*A0*(cos(w-1.25)*.60-.05),up=max(0,sin(w))*am*(1-f),sw=(S.dive?.55:0)+up*.32,tw=sin(w-.26)*.30*am*(1-f);
+    for(const W of this.W){const x=W.x;
+      const lift=(1-f)*(1-safe)*(.17+.18*flare);
+      const stroke=h=>A0*h*(h<0?.26+.74*safe:1);
+      const a=x*(stroke(dn*.95+.12)+lift+(1-f)*(.10+.12*abs(this.bk)*(this.bk*x>0?-1:1)*fl)),
+            b=x*stroke(cos(w-.65)*.55+.05),c=x*stroke(cos(w-1.25)*.60-.05),up=max(0,sin(w))*am*(1-f),sw=(S.dive?.55:0)+up*.32,tw=sin(w-.26)*.30*am*(1-f);
       q1.setFromAxisAngle(v4.set(0,1,0),x*sw*.55);W.q[0].setFromAxisAngle(v4.set(0,0,1),a).multiply(q1).slerp(W.QF[0],f);q1.setFromAxisAngle(v4.set(0,1,0),-x*sw*.55);W.q[1].setFromAxisAngle(v4.set(0,0,1),a+b).multiply(q1).slerp(W.QF[1],f);q1.setFromAxisAngle(v4.set(0,1,0),x*sw*1.0);W.q[2].setFromAxisAngle(v4.set(0,0,1),a+b+c).multiply(q1).slerp(W.QF[2],f);
       W.w[0].quaternion.copy(W.q[0]);W.w[1].quaternion.copy(q1.copy(W.q[0]).invert()).multiply(W.q[1]);W.w[2].quaternion.copy(q1.copy(W.q[1]).invert()).multiply(W.q[2]);
       for(let i=0;i<5;i++){const e=W.kq[i],pa=i<2?W.q[0]:i<3?W.q[1]:W.q[2];if(i==0)e.identity().slerp(W.q[0],.5);else if(i==1)e.copy(W.q[0]).slerp(W.q[1],.5);else if(i==2)e.copy(W.q[1]).slerp(W.q[2],.5);else e.copy(W.q[2]);q1.setFromAxisAngle(v4.set(1,0,0),tw*(1-.12*i)+(.024+.009*i)*sin(w-1.45-i*.21)*fl*am+.022*sin(t*2.1+i*.56)*f);e.multiply(q1).slerp(W.KF[i],f);W.k[i].quaternion.copy(q1.copy(pa).invert()).multiply(e)}}
     const breath=sin(t*(heavy?1.14:1.55)+this.k);
     B.chest.scale.set(1+.011*breath,1+.006*breath,1);
-    const bk=this.bk*fl;this.tail[0].rotation.set(-.16*(1-fl)-fl*.05-this.pt*.35+sin(w-1.4)*.10*am*fl+(S.brake||0)*.45+(S.up||0)*-.35,bk*.25+.05*sin(t*.9),bk*.4);this.tail[1].rotation.set(.05+sin(w-2.2)*.12*am*fl+sin(t*1.6)*.04,bk*.35+.07*sin(t*1.1-.6),0);this.tail[2].rotation.set(.05+sin(w-3.)*.14*am*fl+sin(t*1.6-.8)*.06,bk*.35+.09*sin(t*1.1-1.3),0);
+    const bk=this.bk*fl;this.tail[0].rotation.set(-.16*(1-fl)-fl*.05-this.pt*.35+sin(w-1.4)*.10*am*fl+max(S.brake||0,flare)*.45+(S.up||0)*-.35,bk*.25+.05*sin(t*.9),bk*.4);this.tail[1].rotation.set(.05+sin(w-2.2)*.12*am*fl+sin(t*1.6)*.04,bk*.35+.07*sin(t*1.1-.6),0);this.tail[2].rotation.set(.05+sin(w-3.)*.14*am*fl+sin(t*1.6-.8)*.06,bk*.35+.09*sin(t*1.1-1.3),0);
     this.tk.forEach((b,i)=>{b.rotation.set(-fl*(i<2?.22:.02)+sin(t*1.15-i*.75+this.k)*(.07+.03*i)-(S.trunk||0)*(.30+.28*i)+gz*-.15,0,sin(t*.8-i*.6)*(.05+.03*i)+bk*.3+(S.sweep||0)*(.19+i*.13))});if(B.ear_l){const e=.10*sin(t*1.7+this.k)+fl*.45+.35*max(0,sin(t*.6))**8*sin(t*9);B.ear_l.rotation.set(0,e,0);B.ear_r.rotation.set(0,-e,0)}
-    for(let i=0;i<2;i++){const L=this.L[i],p=fr(this.ph+i*.5),du=.58,lam=1.55,ha=min(du*lam,.95)/2;let z,h=0,fo=0,rl=0;if(p<du){z=ha-p/du*2*ha;rl=sm(.7,1,p/du);if(!this.foot[i]&&m>.4&&fl<.2)this.step++;this.foot[i]=1}else{this.foot[i]=0;const u=(p-du)/(1-du);z=lp(-ha,ha,u*u*(3-2*u));h=sin(PI*u);fo=h;rl=1-sm(0,.4,u)}z*=m;h*=m*.24;fo*=m;rl*=m;
-      const l=L.l,a=L.a,yo=L.S[1]-this.R.y,pz=L.S[0]-this.R.z,Sz=this.R.z+pz*cos(pit)+yo*sin(pit),Sy=this.R.y+by+yo*cos(pit)-pz*sin(pit);let gy=0;if(S.gr&&fl<.4)gy=cl(S.gr(L.x,L.H[0]+z),-.4,.4);L.gy=dm(L.gy,gy,14,dt);const Tz=L.H[0]+z+.10*0,Ty=L.H[1]+h+L.gy;const a2=a[2]-fo*1.1-rl*.35,Az=Tz-l[2]*sin(a2),Ay=Ty+l[2]*cos(a2);let dz=Az-Sz,dy=Sy-Ay,D=min(max(hypot(dz,dy),abs(l[0]-l[1])+.03),(l[0]+l[1])*.997);const c=atan2(dz,dy),X=acos(cl((l[0]*l[0]+D*D-l[1]*l[1])/(2*l[0]*D),-1,1)),Y=acos(cl((l[1]*l[1]+D*D-l[0]*l[0])/(2*l[1]*D),-1,1)),a0=c+X,a1=c-Y,fd=(i?1:-1)*sin(t*1.3)*.03;
-      const R0=lp(-(a0-a[0]),1.05+fd,fl)-pit*(1-fl),R1=lp(-(a1-a[1])+(a0-a[0]),-.35,fl),R2=lp(-(a2-a[2])+(a1-a[1]),.75,fl),R3=lp((a2-a[2])+fo*.9,.65,fl);L.b[0].rotation.set(R0,0,-rol*(1-fl));L.b[1].rotation.x=R1;L.b[2].rotation.x=R2;L.b[3].rotation.x=R3}}
+    for(let i=0;i<2;i++){const L=this.L[i],p=fr(this.ph+i*.5),du=.58-.195*sm(2.4,9,v),lam=stride,ha=min(du*lam,.95)/2;let z,h=0,fo=0,rl=0;if(p<du){z=ha-p/du*2*ha;rl=sm(.7,1,p/du);if(!this.foot[i]&&m>.4&&fl<.2){this.step++;this.last=i}this.foot[i]=1}else{this.foot[i]=0;const u=(p-du)/(1-du);z=lp(-ha,ha,u*u*(3-2*u));h=sin(PI*u);fo=h;rl=1-sm(0,.4,u)}z*=m;h*=m*(heavy?.155:.174);fo*=m;rl*=m;
+      const l=L.l,a=L.a,yo=L.S[1]-this.R.y,pz=L.S[0]-this.R.z,Sz=this.R.z+pz*cos(pit)+yo*sin(pit),Sy=this.R.y+by+yo*cos(pit)-pz*sin(pit)+L.x*sin(rol);let gy=0;if(S.gr&&fl<.4&&!S.fly)gy=cl(S.gr(L.x,L.H[0]+z),-.4,.4);L.gy=dm(L.gy,gy,14,dt);const Tz=L.H[0]+z,Ty=L.H[1]+h+L.gy+contact(this.pads[i],.32*fo)*(1-fl);const a2=a[2]-fo*.81-rl*.29,Az=Tz-l[2]*sin(a2),Ay=Ty+l[2]*cos(a2);let dz=Az-Sz,dy=Sy-Ay,D=min(max(hypot(dz,dy),abs(l[0]-l[1])+.03),(l[0]+l[1])*.997);const c=atan2(dz,dy),X=acos(cl((l[0]*l[0]+D*D-l[1]*l[1])/(2*l[0]*D),-1,1)),Y=acos(cl((l[1]*l[1]+D*D-l[0]*l[0])/(2*l[1]*D),-1,1)),a0=c+X,a1=c-Y,fd=(i?1:-1)*sin(t*1.3)*.03;
+      const R0=lp(-(a0-a[0]),1.05+fd,tuck)-pit*(1-tuck),R1=lp(-(a1-a[1])+(a0-a[0]),-.35,tuck),R2=lp(-(a2-a[2])+(a1-a[1]),.75,tuck),R3=lp((a2-a[2])+fo*.32,.65,tuck);L.b[0].rotation.set(R0,0,-rol*(1-tuck));L.b[1].rotation.x=R1;L.b[2].rotation.x=R2;L.b[3].rotation.x=R3}}
 }
 export const rigOf=A=>A.meta.bird?new Bird(A):new Quad(A);

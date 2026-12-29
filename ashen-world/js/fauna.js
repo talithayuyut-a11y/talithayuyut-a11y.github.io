@@ -80,19 +80,43 @@ export function sculpt(name,geos,bones){
 
 // One material variant for the whole family. No extra texture downloads.
 // Region tests in rest space keep fibres and lids anchored during skinning.
+// Eye aim and drag share one small per-actor uniform. Keep the pupil
+// motion inside the sclera so the eyelids stay attached to the socket.
+function flow(m,a){
+ if(!m)return;
+ const old=m.onBeforeCompile,key=m.customProgramCacheKey(),bird=!!a.meta.bird;
+ m.customProgramCacheKey=()=>key+(bird?'-plume2':'-mane2');
+ m.onBeforeCompile=function(s,r){
+  old.call(this,s,r);s.uniforms.faMotion=a.faMotion;
+  s.vertexShader='uniform vec4 faMotion;\n'+s.vertexShader;
+  const flex=bird?`
+    float feather=clamp((abs(position.x)-1.45)*.48,0.,1.);
+    float stream=smoothstep(1.22,2.65,-position.z);
+    transformed.y+=(feather*.035+stream*.058)*faMotion.x*sin(faMotion.w*12.-abs(position.x)*3.+position.z*1.6);
+    transformed.x-=stream*faMotion.y*.125;
+  `:`
+    float tips=uv.y*uv.y;
+    float falloff=tips*faMotion.x;
+    transformed.z-=.064*falloff;
+    transformed.x+=tips*(faMotion.y*.048+falloff*.018*sin(faMotion.w*11.+position.z*6.));
+    transformed.y+=falloff*.021*cos(faMotion.w*13.+position.x*9.);
+  `;
+  s.vertexShader=s.vertexShader.replace('#include <project_vertex>',flex+'\n#include <project_vertex>');
+ };
+}
 function finish(m,a,e){
  const prior=m.onBeforeCompile,key=m.customProgramCacheKey();
- m.customProgramCacheKey=()=>key+'-fauna1';
+ m.customProgramCacheKey=()=>key+'-fauna2';
  m.onBeforeCompile=function(s,r){
   prior.call(this,s,r);
   const [x,y,z,rad,angle,skin,iris]=e;
   Object.assign(s.uniforms,{
-   faEye:{value:new T.Vector4(x,y,z,rad)},faIris:{value:new T.Color(iris)},
+   faMotion:a.faMotion,faEye:{value:new T.Vector4(x,y,z,rad)},faIris:{value:new T.Color(iris)},
    faSkin:{value:new T.Color(skin)},faType:{value:new T.Vector4(
     ['kwai','nin','ratcha','kotcha','hong','hasadi','nakha'].indexOf(a.name),
     sin(angle),cos(angle),Math.random()*5)}
   });
-  s.fragmentShader='uniform vec4 faEye,faType; uniform vec3 faIris,faSkin;\n'+s.fragmentShader;
+  s.fragmentShader='uniform vec4 faEye,faType,faMotion; uniform vec3 faIris,faSkin;\n'+s.fragmentShader;
   s.fragmentShader=s.fragmentShader.replace('float dl_=',`
    {
     float kind=faType.x;
@@ -127,11 +151,14 @@ function finish(m,a,e){
     vec3 de=(pos-faEye.xyz)/faEye.w;
     if(dot(de,de)<3.5 && nearK>.0){
       vec2 uv=vec2(dot(de.xz,vec2(-faType.z,faType.y)),de.y);
-      float tm=mod(uTime+faType.w,4.7);
+      float tm=mod(uTime+faType.w,3.5+.19*kind);
       float blink=smoothstep(.0,.078,tm)*(1.-smoothstep(.085,.21,tm));
       float aperture=.84-.29*uv.x*uv.x-blink*1.68;
       float edge=nearK*(1.-smoothstep(.98,1.16,length(uv*vec2(.88,1.1))));
       float lid=smoothstep(aperture-.08,aperture+.04,uv.y);
+      float micro=sin((uTime+faType.w)*1.73);
+      uv.x+=sign(vRp.x)*(.18*faMotion.z+.045*micro);
+      uv.y+=.04*cos(uTime*1.68+faType.w);
       float iris=1.-smoothstep(.6,.86,length(uv));
       float pupil=1.-smoothstep(.30,.405,length(uv*vec2(kind>5.5||kind==1.?2.35:kind<.5?.77:1.,kind<.5?1.6:1.)));
       float ring=.68+.2*cos(length(uv)*11.)+.11*sin(atan(uv.y,uv.x+.00001)*27.);
@@ -151,6 +178,9 @@ function finish(m,a,e){
 export function fitFauna(a,world){
  const e=eyes[a.name];if(!e||!a.B.head)return;
  const [x,y,z,r,ang,skin]=e,n=a.name;
+ a.faMotion={value:new T.Vector4(0,0,0,0)};
+ if(a.meta.bird)flow(a.parts.clo?.material,a);
+ else if(n!=='kwai')flow(a.parts.hair?.material,a);
  const mat=a.parts.foot?.material||a.parts.arm?.material;
  if(mat)finish(mat,a,e);
  const p=[],rgb=[],idx=[],tau=PI*2;

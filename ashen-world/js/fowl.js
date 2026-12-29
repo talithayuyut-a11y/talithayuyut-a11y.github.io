@@ -48,8 +48,17 @@ function geo(fly,hawk=false){const p=[],n=[],c=[],w=[],I=[];const vt=(P,N,C,W=0)
   for(let i=-2;i<=2;i++){const y=fly?.01:.35,z=fly?-.30:-.26,A=vt([i*.012,y,z],[0,1,0],W),B=vt([i*.030-.016,y-.01,z-.17-(hawk?.055*abs(i):0)],[0,1,0],S),C=vt([i*.030+.016,y-.01,z-.17-(hawk?.055*abs(i):0)],[0,1,0],S);I.push(A,B,C)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('aw',new T.Float32BufferAttribute(w,1));g.setIndex(I);return g}
 const mat=()=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...G},vertexShader:`attribute vec3 color;attribute float aw;attribute vec4 ib;varying vec3 vC,vN,vV;varying float d;uniform float uTime;
- void main(){vec3 p=position,n=normal;float ph=uTime*ib.x+ib.y,s=sign(p.x),w=aw;if(w>.0){float a=(sin(ph)*.62+.12)*ib.z+(1.-ib.z)*.12,b=(sin(ph-.9)*.75-.10)*ib.z-(1.-ib.z)*.10;float x1=min(w,.48),x2=max(w-.48,0.);float k=abs(p.x)-w;p.x=s*(cos(a)*x1+cos(a+b)*x2+k);p.y+=sin(a)*x1+sin(a+b)*x2;p.z+=-max(0.,-cos(ph))*ib.z*x2*.35;float t=w>.48?a+b:a;n=normalize(vec3(-s*sin(t)*n.y,cos(t)*n.y,n.z));}else if(ib.x>0.)p.y-=sin(ph-.4)*.046*ib.z;
- else{
+ void main(){vec3 p=position,n=normal;float ph=uTime*ib.x+ib.y,s=sign(p.x),w=aw;
+ float bob=ib.x>0.?-sin(ph-.4)*.046*ib.z:0.;
+ p.y+=bob;
+ if(w>.0){float a=(sin(ph)*.62+.12)*ib.z+(1.-ib.z)*.12+.43*ib.w,b=(sin(ph-.9)*.75-.10)*ib.z-(1.-ib.z)*.10;float x1=min(w,.48),x2=max(w-.48,0.);float k=abs(p.x)-w;p.x=s*(cos(a)*x1+cos(a+b)*x2+k);p.y+=sin(a)*x1+sin(a+b)*x2;p.z+=-max(0.,-cos(ph))*ib.z*x2*.35;float t=w>.48?a+b:a;n=normalize(vec3(-s*sin(t)*n.y,cos(t)*n.y,n.z));}
+ else if(ib.x>0.){
+   // Legs trail in flight and swing down before the egret touches water.
+   if(position.z<-.35&&position.y<-.03){
+     float q=ib.w*1.22;
+     p.yz=mat2(cos(q),-sin(q),sin(q),cos(q))*(p.yz-vec2(-.05,-.2))+vec2(-.05,-.2);
+   }
+ }else{
    // Hinge the neck at the shoulder, leaving wading feet on the bed.
    float bend=ib.w*smoothstep(.48,.84,p.y);
    float sn=sin(bend),cs=cos(bend);
@@ -76,6 +85,6 @@ export class Fowl{
     this.g.forEach((b,i)=>{b.t+=dt;const d=hypot(P.x-b.x,P.z-b.z);let vis=1;if(b.st==0){const h=max(terrainH(b.x,b.z),-.16);if(d<13&&abs(P.y-h)<9){b.st=1;b.t=0;b.a=atan2(b.x-P.x,b.z-P.z)+(random()-.5);b.y=h+.4}else{if(b.t>b.w||!b.w){b.w=2+random()*5;b.t=0;b.k=random()<.45;b.a+=(random()-.5)*2}if(b.k){const nx=b.x+sin(b.a)*.32*dt,nz=b.z+cos(b.a)*.32*dt,q=terrainH(nx,nz);if(q>-.16&&q<4&&hypot(nx-b.hx,nz-b.hz)<16){b.x=nx;b.z=nz}else b.a+=2.2*dt}const pk=b.k?0:max(0,sin(b.t*1.7+b.ph))**6*.55;b.walk=(b.walk||0)+(b.k?dt*5.35:0);b.stride=(b.stride||0)+((b.k?1:0)-(b.stride||0))*min(1,dt*7);this.put(S,i,b.x,h,b.z,b.a,0,0,b.s,0,b.walk,b.stride,pk*1.95);vis=0}}
       if(b.st==1){const u=b.t;b.a+=sin(u*.5+b.ph)*.35*dt;const v=min(11,3+u*4);b.x+=sin(b.a)*v*dt;b.z+=cos(b.a)*v*dt;b.y+=(u<6?4.2:u<16?.3:-1)*dt*min(1,u*2);b.y=max(b.y,terrainH(b.x,b.z)+.48,.24);if(hypot(b.x-b.hx,b.z-b.hz)>150)b.a+=atan2(sin(atan2(b.hx-b.x,b.hz-b.z)-b.a),cos(atan2(b.hx-b.x,b.hz-b.z)-b.a))*1.5*dt;if(u>20&&hypot(P.x-b.hx,P.z-b.hz)>34){b.st=2;b.t=0;b.x0=b.x;b.y0=b.y;b.z0=b.z}}
       if(b.st==2){const D=hypot(b.hx-b.x,b.hz-b.z),h=max(terrainH(b.hx,b.hz),-.16)+.4;b.a+=atan2(sin(atan2(b.hx-b.x,b.hz-b.z)-b.a),cos(atan2(b.hx-b.x,b.hz-b.z)-b.a))*min(1,3*dt);const v=min(10,1.5+D*.6);b.x+=sin(b.a)*v*dt;b.z+=cos(b.a)*v*dt;b.y+=(h+min(D*.35,20)-b.y)*min(1,1.6*dt);b.y=max(b.y,terrainH(b.x,b.z)+.40);if(D<1.2){b.x=b.hx;b.z=b.hz;b.st=0;b.t=0;b.w=3;b.k=0}}
-      if(vis){b.beat=(b.beat??b.ph)+dt*(b.st===1&&b.t<4?13:8);this.put(F,28+i,b.x,b.y,b.z,b.a,b.st==1&&b.t<5?-.32:0,sin(b.t*.5+b.ph)*.2,b.s*(1+.13*min(1,b.st===2?hypot(b.hx-b.x,b.hz-b.z)*.19:b.t)),8,b.beat-8*G.uTime.value,1);this.put(S,i,0,-99,0,0,0,0,.001,0,0,0)}else this.put(F,28+i,0,-99,0,0,0,0,.001,0,0,0)});
+      if(vis){b.beat=(b.beat??b.ph)+dt*(b.st===1&&b.t<4?13:8);this.put(F,28+i,b.x,b.y,b.z,b.a,b.st==1&&b.t<5?-.32:0,sin(b.t*.5+b.ph)*.2,b.s*(1+.13*min(1,b.st===2?hypot(b.hx-b.x,b.hz-b.z)*.19:b.t)),8,b.beat-8*G.uTime.value,1,b.st===2?max(0,1-hypot(b.hx-b.x,b.hz-b.z)/6):b.st===1?max(0,1-b.t*1.7):0);this.put(S,i,0,-99,0,0,0,0,.001,0,0,0)}else this.put(F,28+i,0,-99,0,0,0,0,.001,0,0,0)});
     for(const M of[F,S,this.H]){M.instanceMatrix.needsUpdate=true;M.geometry.attributes.ib.needsUpdate=true}}
 }
