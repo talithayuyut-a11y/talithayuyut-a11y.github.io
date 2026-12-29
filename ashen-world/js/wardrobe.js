@@ -37,6 +37,19 @@ export function wireStyle(h,mesh,groups){
   const sum=[0,0,0];for(const i of ids)for(let k=0;k<3;k++)sum[k]+=source[i*3+k]/ids.length;
   return sum;
  });
+ // Baked shoulder pieces and weapons live in the hero file. They follow the same sliders.
+ const forged=[];
+ for(const k of['rf','rfw']){
+  const g=h.parts[k]?.geometry;if(!g||!g.attributes.color)continue;
+  const A=g.attributes,src=g.userData.src??=new Float32Array(A.position.array),on=[[],[]],all=[];
+  for(let i=0;i<A.position.count;i++){
+   if(k==='rfw'){all.push(i);continue}
+   const w=A.skinWeight,b=A.skinIndex;let q=0;for(let j=1;j<4;j++)if(w.getComponent(i,j)>w.getComponent(i,q))q=j;
+   const n=h.list[b.getComponent(i,q)].name;if(/^(upperarm|clavicle)_/.test(n)){on[+n.endsWith('_l')].push(i);all.push(i)}
+  }
+  const mid=on.map(ids=>{const c=[0,0,0];for(const i of ids)for(let j=0;j<3;j++)c[j]+=src[i*3+j]/ids.length;return c});
+  forged.push({A,src,on,all,mid});
+ }
  let old={};
  h.setOutfit=raw=>{
   const v=clean(raw);
@@ -45,14 +58,16 @@ export function wireStyle(h,mesh,groups){
    const C=m.color.clone().setHex(styles[v.metal][2]).toArray(),color=geo.attributes.color;
    for(let i=0;i<color.count;i++)for(let j=0;j<3;j++)color.array[3*i+j]=base[3*i+j]*(geo.attributes.shine.getX(i)>0?1:C[j]);
    color.needsUpdate=true;
+   for(const f of forged){const c=f.A.color;for(const i of f.all)for(let j=0;j<3;j++)c.array[i*3+j]=C[j];c.needsUpdate=true}
   }
   if(old.shoulders!==v.shoulders){
    sides.forEach((ids,b)=>{for(const i of ids)for(let k=0;k<3;k++){
     const q=3*i+k;p.array[q]=source[q]+(source[q]-pivots[b][k])*(v.shoulders/100-1);
    }});
    p.needsUpdate=true;
+   for(const f of forged){const q=f.A.position;f.on.forEach((ids,b)=>{for(const i of ids)for(let k=0;k<3;k++)q.array[3*i+k]=f.src[3*i+k]+(f.src[3*i+k]-f.mid[b][k])*(v.shoulders/100-1)});q.needsUpdate=true}
   }
-  glow.value=v.power/100;crest.value=v.crest;mesh.visible=!!v.gear;old=v;
+  glow.value=v.power/100;if(h.uP)h.uP.value=glow.value;crest.value=v.crest;mesh.visible=!!v.gear;old=v;
  };
  h.setOutfit(readStyle(h.name));
 }

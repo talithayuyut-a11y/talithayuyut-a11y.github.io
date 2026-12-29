@@ -596,7 +596,7 @@ $('cd').onclick=async()=>{if(await dropChar())panel()};
 $('awOpen').onclick=async()=>{
  const b=$('awOpen');b.disabled=true;
  try{
-  const {openStudio}=await import('./studio.js?v=1');
+  const {openStudio}=await import('./studio.js?v=2');
   if(paused&&!$('pset').hidden)openStudio(R,()=>fight?.h,!!gl,()=>{draw();b.focus()});
  }catch(err){console.warn(err);fileNote('เปิดห้องแต่งตัวไม่ได้ กรุณาโหลดหน้าใหม่')}
  finally{b.disabled=false}
@@ -616,7 +616,7 @@ const use=()=>{if(dlg)return next();if(P.ride)inp.use=true;else if(act){const a=
 for(const e of[cv,$('hud'),joy,$('title')])e&&e.addEventListener('touchstart',ev=>{const t=ev.target;const b=t.closest&&t.closest('button,a,input,textarea,label,select,[data-tap]');if(!b||b.classList.contains('rb')||b.id=='use')ev.preventDefault()},{passive:false});for(const n of['contextmenu','selectstart','gesturestart','dblclick'])document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('textarea,input')))e.preventDefault()});
 press('jump',()=>{if(dlg)next();else inp.jump=true});press('use',use);press('run',()=>{if(P.mode=='glide'){inp.run=true;P.hold=1}else{inp.run=!inp.run;P.hold=0;$('run').classList.toggle('on',inp.run)}},()=>{if(P.hold){inp.run=false;P.hold=0;$('run').classList.remove('on')}});
 let hold=0;press('atk',()=>{if(dlg)return next();fight.attack();clearInterval(hold);hold=setInterval(()=>paused||dlg?clearInterval(hold):fight.attack(),130)},()=>clearInterval(hold));press('skb',()=>fight.skill());press('ulb',()=>fight.ult());press('dge',()=>fight.dodge());press('potb',()=>fight.heal());
-$('hs').replaceChildren(...HO.map(k=>{const b=document.createElement('button'),i=new Image(),n=document.createElement('span');i.src='chr/p_'+k+'.webp?v=2970';i.alt='';n.textContent=HERO[k].n;b.dataset.h=k;b.append(i,n);b.onclick=()=>{$('hs').hidden=true;fight.swap(k)};return b}));$('pfb').onclick=()=>{$('hs').hidden=!$('hs').hidden;for(const b of $('hs').children)b.setAttribute('aria-current',b.dataset.h==sv.hero)};
+$('hs').replaceChildren(...HO.map(k=>{const b=document.createElement('button'),i=new Image(),n=document.createElement('span');i.src='chr/p_'+k+'.webp?v=2990';i.alt='';n.textContent=HERO[k].n;b.dataset.h=k;b.append(i,n);b.onclick=()=>{$('hs').hidden=true;fight.swap(k)};return b}));$('pfb').onclick=()=>{$('hs').hidden=!$('hs').hidden;for(const b of $('hs').children)b.setAttribute('aria-current',b.dataset.h==sv.hero)};
 addEventListener('keydown',e=>{if(!playing)return;if(cine&&cine.on){if(!e.repeat&&/Escape|Space|Enter|KeyE/.test(e.code)){e.preventDefault();e.code=='Escape'?cine.skip():cine.tap()}return}if(TR){if(e.repeat)return;if(e.code=='Escape')$('tx').click();else if(e.code=='Space'||e.code=='Enter'){e.preventDefault();$('tn').click()}return}if(e.code=='Escape'||e.code=='KeyM'){panel(paused?null:e.code=='KeyM'?'map':'set');return}if(paused)return;if(e.repeat)return;inp.k[e.code]=1;if(e.code=='Space'){e.preventDefault();dlg?next():inp.jump=true}if(e.code=='KeyE'){if(dlg||P.ride||act)use();else fight.skill()}if(e.code=='Enter')use();if(dlg)return;if(e.code=='KeyJ')fight.attack();if(e.code=='KeyK'||e.code=='KeyQ')fight.skill();if(e.code=='KeyR')fight.ult();if(e.code=='KeyC'||e.code=='KeyL')fight.dodge();if(e.code=='KeyF')fight.heal();if(/^Digit[1-5]$/.test(e.code))fight.swap(HO[e.code[5]-1])});addEventListener('keyup',e=>inp.k[e.code]=0);addEventListener('blur',()=>{inp.k={};joyReset()});
 for(const n of['contextmenu','gesturestart','dblclick'])document.addEventListener(n,e=>e.preventDefault());
 

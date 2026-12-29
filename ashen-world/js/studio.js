@@ -3,7 +3,7 @@ import * as T from './three.module.min.js';
 import {Actor,load,unload} from './chr.js';
 import {HERO} from './heroes.js';
 import {Mixer} from './motion.js';
-import {readStyle,saveStyle,styles,clean,roster} from './wardrobe.js?v=1';
+import {readStyle,saveStyle,styles,clean,roster} from './wardrobe.js?v=2';
 
 export function stepActor(actor,mixer,run,dt){
  const h=HERO[actor.name],m=mixer.step(dt,{sp:run?5.2:0,ready:0,air:false});

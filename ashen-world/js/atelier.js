@@ -4,7 +4,7 @@ import * as T from './three.module.min.js';
 import {G} from './world.js';
 import {ENV,SPEC} from './pbr.js';
 import {HSF} from './hs.js';
-import {wireStyle} from './wardrobe.js?v=1';
+import {wireStyle} from './wardrobe.js?v=2';
 import {HSC} from './chr.js';
 const PI=Math.PI, heroes=new Set(['kael','vex','nyx','mekha','krieng']);
 const smooth=T.MathUtils.smoothstep;
@@ -46,6 +46,7 @@ export function cut(name,geos,rig){
  if(!heroes.has(name))return;
  const bones=rig.map(b=>b.n),hip=bones.indexOf('pelvis');
  for(const [k,g] of geos){
+  if(k==='rf'||k==='rfw'){g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));continue}
   if(!['gar','suit','clo','foot','wpn','face'].includes(k))continue;
   if(name==='nyx'&&k==='suit')secondPistol(g,bones,rig);
   const A=g.attributes,p=A.position,colors=new Float32Array(p.count*3);
@@ -53,12 +54,11 @@ export function cut(name,geos,rig){
   for(let i=0;i<p.count;i++){
    let x=p.getX(i),y=p.getY(i),z=p.getZ(i),b=bones[A.skinIndex.getX(i)],c=[1,1,1];
    const upper=b.startsWith('upperarm'),torso=b.startsWith('spine'),coat=b.startsWith('coat');
-   if(k==='foot')c=name==='vex'?[.76,.75,.8]:[1.15,1.01,.88];
+   if(k==='foot')c=[1,1,1];
    else if(k==='wpn')c=[1.32,1.17,1.04];
-   else if(k==='face')c=name==='nyx'?[1,.92,.85]:[1.08,.91,.80];
+   else if(k==='face')c=name==='nyx'?[1,.90,.82]:[1.08,.91,.80];
    else if(name==='kael'){
-    c=k==='clo'?[1.63,.46,.38]:k==='suit'?[.88,.87,.94]:[.86,.84,.85];
-    if(b==='head')c=z>.141?[.39,.32,.3]:[1.24,1.17,1.13];
+    c=[1,1,1];
     if(b.startsWith('cape')){
      // Shoulder mantle with an open back over the split coat.
      y=1.45+(y-1.45)*.36;x*=.86;z*=.91;
@@ -66,25 +66,15 @@ export function cut(name,geos,rig){
     if(coat||b.startsWith('tabard'))y-=.14*(1-smooth(y,.54,.97));
     if(upper&&k==='suit')x*=1.055;
    }else if(name==='vex'){
-    c=k==='gar'?[.52,.53,.52]:[.68,.64,.8];
-    if(b==='sword')c=[1.14,.87,1.6];
-    if(b==='head'){x=(x+.01)*1.055-.01;y+=.018*smooth(y,1.65,1.76)}
+    c=[1,1,1];
    }else if(name==='nyx'){
-    c=k==='clo'?[1.8,.47,.52]:k==='gar'?[1.07,.65,.49]:[1.24,.88,.69];
-    if(b==='lantern'){
-     x=.224+(x-.332)*.71;y=.952+(y-.875)*.71;z=-.057+(z-.264)*.71;
-     bind(A,i,hip);c=[.55,1.52,1.95];
-    }
+    c=[1,1,1];
     if(coat){x*=1+.25*(1-smooth(y,.36,.84));z-=.068*(1-smooth(y,.38,.83))}
-    if(b==='head'&&k==='suit')y+=.048*smooth(Math.abs(x),.12,.228);
-    if(b==='sword'||b==='hand_l'&&k==='suit')c=[1.6,1.24,.92];
    }else if(name==='mekha'){
-    c=b.startsWith('deck')?[1,1,1]:k==='clo'?[.59,.89,.37]:torso||b==='neck_01'?[.66,.9,.44]:[1.12,.98,.74];
-    if(torso){const k=smooth(-z,.13,.158);c=c.map((v,j)=>v+([1.12,.96,.78][j]-v)*k)}
+    c=[1,1,1];
     if(b.startsWith('sk')){x*=1.06;y-=.056*(1-smooth(y,.62,.89))}
-    if(upper&&z<.1&&y>1.38)x*=1+.045*smooth(y,1.38,1.5);
    }else if(name==='krieng'){
-    c=k==='clo'?[1.26,.70,.36]:[1.06,.94,.83];
+    c=[1,1,1];
     if(b.startsWith('ov')){x*=1+.058*(1-smooth(y,.61,.96));y-=.046*(1-smooth(y,.62,.92))}
    }
    if(x!==p.getX(i)||y!==p.getY(i)||z!==p.getZ(i)){p.setXYZ(i,x,y,z);moved=true}
@@ -151,9 +141,9 @@ function design(name){
 }
 
 function stitch(h){
- const isVex=h.name==='vex',m=h.parts[isVex?'suit':'clo'].material;
+ const isVex=h.name==='vex',m=h.parts[isVex?'rf':'clo'].material;
  const [y,w,height,tint]={
-  kael:[.68,.43,.36,'1.,.105,.012'],vex:[1.625,.186,.166,'.52,.06,1.'],
+  kael:[.68,.43,.36,'1.,.105,.012'],vex:[1.612,.150,.170,'.52,.06,1.'],
   nyx:[.59,.43,.395,'.1,.55,1.'],mekha:[.746,.31,.204,'.12,.59,.69'],
   krieng:[.748,.32,.24,'1.,.52,.06']
  }[h.name];
@@ -244,54 +234,20 @@ export function fit(h){
  function buckle(x,y,z,w,a,c){const r=.0026,q=(i,j)=>V(x+i*w,y+j*a,z);tube([q(-1,-1),q(0,-1.04),q(1,-1),q(1.03,0),q(1,1),q(0,1.04),q(-1,1),q(-1.03,0)],r,c,0,null,true);link([x-w,y,z+.001],[x+w*.9,y,z+.003],r*.7,c)}
  const sides=[-1,1];
  if(h.name==='kael'){
-  wrap(0,1.532,.006,.150,.158,.030,hide,1,.006);wrap(0,1.562,.010,.140,.156,.022,red,2.3,.010);
-  gem(0,1.353,.183,.026,amber);
   for(const s of sides){
-   pauldron(s,{r:s>0?.116:.133,st:.047,n:4,a:1.42,c:iron,e:gold,m:METAL,dent:.0045,rd:1.6,t:-.062});
-   bone='head';M=GLASS;link([s*.009,1.665,.1905],[s*.055,1.690,.169],.0024,amber,1.5);M=METAL;link([s*.006,1.641,.1915],[s*.060,1.662,.1715],.0020,brass);link([s*.009,1.633,.1915],[s*.036,1.595,.168],.0018,brass);
    bone='calf_'+(s>0?'l':'r');cop(s,s*.168,.494,.112,.068,.078,.060,iron,brass);
   }
  }else if(h.name==='vex'){
-  bone='head';M=HIDE;orb(-.01,1.633,.150,.108,.066,.056,black);M=METAL;orb(-.01,1.636,.168,.104,.050,.049,0x4a4456);M=GLASS;
-  orb(-.01,1.636,.1790,.0965,.0425,.0500,0x67249e,.42,40);link([-.060,1.658,.2175],[.018,1.658,.2235],.0015,0xe3baff,.9);
-  for(const s of sides){
-   M=METAL;for(let j=0;j<4;j++)add(new T.CylinderGeometry(j%2?.0350:.0385,j%2?.0350:.0385,.0125,30,1).rotateX(PI/2).translate(s*.078-.01,1.555,.190+j*.0125),j==1?0x5a3a70:j%2?black:iron);
-   add(new T.TorusGeometry(.0345,.0036,8,34).translate(s*.078-.01,1.555,.234),steel);for(let j=-2;j<=2;j++)box(s*.078-.01,1.555+j*.0115,.236,.052-Math.abs(j)*.008,.0046,.005,black);
-   pauldron(s,{r:.089,st:.050,n:3,a:1.35,c:0x24222b,e:0x6a6080,m:METAL,dent:.0012,rd:.6,t:-.060,glow:violet,er:.0026});
-   bone='spine_03';M=HIDE;box(s*.122,1.308,.176,.036,.30,.016,black,s*.16);M=METAL;box(s*.130,1.368,.196,.050,.052,.018,iron);M=GLASS;box(s*.130,1.370,.2065,.030,.006,.004,violet,0,.9);
-  }
-  // เป้: ผ้าใบอมนูน ฝาม้วน สายรัด กระเป๋าหน้า
-  bone='spine_03';M=CLOTH;box(0,1.292,-.190,.270,.350,.120,0x25222b,0,0,.022);box(0,1.215,-.262,.215,.150,.050,0x2c2833,0,0,.016);
-  M=CLOTH;surf(28,16,(u,v,q)=>{const t=-u*2*PI,X=v*2-1,R=.052*(1+.05*Math.sin(X*17)+.04*Math.sin(t*3+X*4))*(Math.abs(X)>.92?Math.sqrt(Math.max(0,1-Math.pow((Math.abs(X)-.92)/.08,2))):1);q.set(X*.150,1.462+Math.sin(t)*R,-.200+Math.cos(t)*R)},0x302b38,{wrap:1});
-  for(const s of sides){M=HIDE;box(s*.080,1.300,-.262,.024,.33,.010,black);tube([V(s*.080,1.45,-.250),V(s*.080,1.505,-.232),V(s*.080,1.52,-.195),V(s*.082,1.500,-.155)],.0085,black);M=METAL;buckle(s*.080,1.325,-.272,.017,.013,steel);M=GLASS;link([s*.004,1.372,-.272],[s*.066,1.400,-.262],.0026,violet,.75)}
   M=METAL;
   for(const s of sides){bone='calf_'+(s>0?'l':'r');cop(s,s*.170,.478,.112,.062,.080,.062,0x26242c,0x5d5570,METAL,0xb961f5)}
  }else if(h.name==='nyx'){
-  for(const s of sides)pauldron(s,{r:.074,st:.040,n:3,a:1.30,c:0x55251f,e:brass,m:HIDE,dent:.0050,rd:.9,t:-.052,er:.0022});
-  // แว่นขยายตาเดียว: กรอบทอง เห็นดวงตาข้างใน สร้อยห้อยข้างแก้ม
-  bone='head';M=METAL;add(new T.TorusGeometry(.0225,.0026,10,40).translate(-.038,1.618,.1425),gold);add(new T.TorusGeometry(.0192,.0014,8,36).translate(-.038,1.618,.1450),brass);link([-.0605,1.620,.1415],[-.083,1.628,.110],.0018,gold);
-  for(const a of[.8,2.4,4.0,5.6])orb(-.038+.0225*Math.cos(a),1.618+.0225*Math.sin(a),.1450,.0026,.0026,.0026,brass,0,8);
-  tube([V(-.056,1.603,.140),V(-.071,1.575,.120),V(-.082,1.562,.094),V(-.090,1.585,.066)],.0012,gold);
-  feather([-.098,1.712,.055],[-.196,1.868,.010],.017,0x9a5a1e,0x20130c,V(.3,.2,1),.012);feather([-.099,1.708,.045],[-.170,1.835,-.040],.013,0x5b2a16,0x130b08,V(.3,.2,1),.010);
-  bone='spine_03';wrap(0,1.470,.030,.112,.122,.022,plum,3.1,.012);
-  bone='pelvis';link([.19,.957,-.035],[.226,.912,-.057],.0055,gold);M=GLASS;orb(.224,.79,-.057,.046,.062,.047,0x43caff,.95);M=METAL;
  }else if(h.name==='mekha'){
-  gem(-.004,1.338,.182,.024,0x46c5d9);wrap(-.005,1.532,.012,.146,.134,.026,0x24382f,4.2,.012);
-  for(const s of sides){const S='l r'.split(' ')[s>0?0:1];bone='clavicle_'+S;const w2=(x,y)=>smooth(Math.abs(x),.235,.33)*.85;
-   for(let L=0;L<2;L++){const N=L?10:12;for(let i=0;i<N;i++){
-    const t=(i-(N-1)/2)*(L?.30:.26),j=hs(i+L*20,s),x=s*(.205+.066*Math.cos(t)-L*.012),z=.010+.128*Math.sin(t),y=1.530+L*.014+.008*j;
-    feather([x,y,z],[x+s*(.105+.020*j-L*.020)*Math.cos(t*.55),1.360+L*.058+.030*hs(i,7+L),z+.075*Math.sin(t)],.0185+.004*j,[0x5a3a20,0x7a5c38,0x46382a][(i+L)%3],[0x17110c,0x2a1c10,0xb09a72][(i*2+L)%3],V(s*.5,1,0),.012,['upperarm_'+S,w2])}}
-   M=HIDE;tube([-1.5,-1,-.5,0,.5,1,1.5].map(t=>V(s*(.198+.070*Math.cos(t)),1.541+.004*Math.sin(t*5),.010+.130*Math.sin(t))),.0085,0x3f2716);M=METAL;for(const t of[-1,-.33,.33,1])orb(s*(.203+.070*Math.cos(t)),1.546,.010+.133*Math.sin(t),.0062,.0062,.0062,brass,0,10);
-  }
-  bone='head';M=HIDE;band(-.007,1.716,.016,.1245,.1625,.0055,0x4a2f1f);M=METAL;
+  bone='spine_03';
  }else{
-  pauldron(1,{r:.081,st:.043,n:4,a:1.40,c:0x6b2415,e:brass,m:HIDE,dent:.0038,rd:1.3,t:-.058});
-  bone='spine_03';M=BEAD;for(let j=0;j<30;j++){const g=new T.SphereGeometry(1,14,10).scale(.0168,.0156,.0168).rotateZ(j*1.7).translate(MALA[j*3]/1000,MALA[j*3+1]/1000,MALA[j*3+2]/1000);M=j%6?BEAD:METAL;add(g,j%6?0x3a1f12:brass)}
-  gem(-.015,1.368,.187,.020,0xffab25);
-  bone='pelvis';M=METAL;surf(36,20,(u,v,q)=>{const t=-u*2*PI,a=v*PI*.80+.02,r=Math.sin(a);q.set(-.251+Math.sin(t)*r*.088,.905-Math.cos(a)*.074,-.094+Math.cos(t)*r*.084)},0x3a2c22,{wrap:1,flip:1,sh:(u,v)=>.7+.3*v});band(-.251,.9640,-.094,.0530,.0500,.0055,brass);band(-.251,.935,-.094,.0835,.0795,.0020,gold);
+  bone='pelvis';M=METAL;surf(36,20,(u,v,q)=>{const t=-u*2*PI,a=v*PI*.80+.02,r=Math.sin(a);q.set(-.205+Math.sin(t)*r*.088,.905-Math.cos(a)*.074,-.094+Math.cos(t)*r*.084)},0x3a2c22,{wrap:1,flip:1,sh:(u,v)=>.7+.3*v});band(-.205,.9640,-.094,.0530,.0500,.0055,brass);band(-.205,.935,-.094,.0835,.0795,.0020,gold);
  }
  // Belt fittings and a recessed keeper matched to each waist.
- const [waist,level]={kael:[.227,1.034],vex:[.227,.981],nyx:[.192,.991],mekha:[.218,1.013],krieng:[.222,1.028]}[h.name];
+ const [waist,level]={kael:[.150,1.034],vex:[.180,.981],nyx:[.160,.991],mekha:[.178,1.013],krieng:[.176,1.028]}[h.name];
  const accent=h.name==='vex'?0x797680:brass;
  bone='pelvis';
  for(const s of sides){
