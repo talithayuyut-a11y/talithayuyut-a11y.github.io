@@ -1,3 +1,4 @@
+import {inspect as inspectAvatar,releaseAvatar,limit as avatarLimit} from './character-file.js?v=1';
 import * as T from './three.module.min.js';
 import * as W from './world.js';
 import * as M from './models.js';
@@ -168,16 +169,57 @@ async function build(){
   await Y();LMP.bake(scene,forest.all);terr.update(P.pos.x,P.pos.z,1e9);forest.update(P.pos.x,P.pos.z,terr);refresh()}
 // ---------- ตัวละครของผู้เล่นเอง (.glb) เก็บในเครื่อง ----------
 let deep=null;
-let gl=null;const idb=(m,f)=>new Promise((r,j)=>{const o=indexedDB.open('ashen-world',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=j;o.onsuccess=()=>{const t=o.result.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>r(q.result);t.onerror=j}});
-async function loadChar(buf,saved){try{if(saved){buf=await idb('readonly',s=>s.get('char'));if(!buf)return}
-  const{GLTFLoader}=await import('./GLTFLoader.js');const g=await new GLTFLoader().parseAsync(buf.slice(0),''),o=g.scene;o.updateMatrixWorld(true);
-  const bx=new T.Box3().setFromObject(o),sz=bx.getSize(V()),k=1.68/(sz.y||1),w=new T.Group();o.scale.multiplyScalar(k);o.position.set(-(bx.min.x+bx.max.x)/2*k,-bx.min.y*k,-(bx.min.z+bx.max.z)/2*k);w.add(o);
+let gl=null,avatarRev=0;
+const fileNote=t=>{$('awFile').textContent=t};
+const idb=(m,f)=>new Promise((r,j)=>{
+ const o=indexedDB.open('ashen-world',1);
+ o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=j;
+ o.onsuccess=()=>{
+  const db=o.result;
+  try{const t=db.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>r(q.result);t.onabort=j;t.onerror=j}
+  catch(e){j(e)}finally{db.close()}
+ }
+});
+function clearAvatar(){
+ if(!gl)return;
+ scene.remove(gl.w);gl.mx?.stopAllAction();releaseAvatar(gl.w);gl=null;
+}
+async function loadChar(buf,saved,rev=++avatarRev){
+ let pending=null;
+ try{
+  if(saved){buf=await idb('readonly',s=>s.get('char'));if(!buf)return}
+  if(rev!==avatarRev)return false;
+  inspectAvatar(buf);
+  const{GLTFLoader}=await import('./GLTFLoader.js');
+  const g=await new GLTFLoader().parseAsync(buf.slice(0),''),o=pending=g.scene;
+  o.updateMatrixWorld(true);
+  const bx=new T.Box3().setFromObject(o),sz=bx.getSize(V());
+  if(bx.isEmpty()||!sz.toArray().every(Number.isFinite)||sz.y<1e-6)throw Error('ขนาดโมเดลไม่ถูกต้อง');
+  const k=1.68/sz.y,w=new T.Group(),pivot=new T.Group();
+  pivot.scale.setScalar(k);pivot.position.set(-(bx.min.x+bx.max.x)/2*k,-bx.min.y*k,-(bx.min.z+bx.max.z)/2*k);
+  pivot.add(o);w.add(pivot);
   o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;for(const a of[].concat(m.material)){a.fog=true;if(a.isMeshStandardMaterial)PB.addEnv(a)}});
   const mx=g.animations.length?new T.AnimationMixer(o):null,A={},find=(...n)=>{for(const q of n){const c=g.animations.find(a=>a.name.toLowerCase().includes(q));if(c)return mx.clipAction(c)}};
   if(mx){A.idle=find('idle','stand','breath')||mx.clipAction(g.animations[0]);A.walk=find('walk','run','jog')||A.idle;A.run=find('run','sprint','jog')||A.walk;A.air=find('jump','fall','air')||A.idle;A.glide=find('glid','hang','fly')||A.air;A.climb=find('climb')||A.walk;A.swim=find('swim')||A.walk;A.sit=find('sit','ride','driv')||A.idle}
-  if(gl)scene.remove(gl.w);gl={w,mx,A,cur:null};scene.add(w);if(!saved){await idb('readwrite',s=>s.put(buf,'char'));toast(mx?`ใส่ตัวละครแล้ว พบท่าเคลื่อนไหว ${g.animations.length} ท่า`:'ใส่ตัวละครแล้ว ไฟล์นี้ไม่มีท่าเคลื่อนไหว จึงเป็นท่านิ่ง')}return true}
-  catch(e){console.warn(e);if(!saved)toast('เปิดไฟล์นี้ไม่ได้ ต้องเป็น .glb แบบไม่บีบอัด Draco');return false}}
-async function dropChar(){if(gl)scene.remove(gl.w);gl=null;try{await idb('readwrite',s=>s.delete('char'))}catch{}}
+  if(rev!==avatarRev)return false;
+  if(!saved)try{await idb('readwrite',s=>s.put(buf,'char'))}
+  catch{throw Error('บันทึกไม่ได้ โปรดตรวจพื้นที่ว่าง โมเดลเดิมยังอยู่')}
+  if(rev!==avatarRev)return false;
+  clearAvatar();gl={w,mx,A,cur:null};scene.add(w);pending=null;
+  const msg=mx?'ใช้ GLB • พบ '+g.animations.length+' ท่า':'ใช้ GLB • โมเดลนิ่ง ไม่มีท่าเคลื่อนไหว';
+  fileNote(msg);if(!saved)toast(msg);return true;
+ }catch(e){
+  console.warn(e);if(rev===avatarRev)fileNote(e.message&&/[ก-๙]/.test(e.message)?e.message:'เปิดโมเดลไม่ได้ ตรวจไฟล์ GLB หรือเลือกใช้ตัวละครเดิม');
+  return false;
+ }finally{releaseAvatar(pending)}
+}
+async function dropChar(){
+ const rev=++avatarRev;
+ try{await idb('readwrite',s=>s.delete('char'))}
+ catch{fileNote('ลบข้อมูล GLB ไม่สำเร็จ กรุณาลองใหม่');return false}
+ if(rev!==avatarRev)return false;
+ clearAvatar();fileNote('ใช้ฮีโร่ในเกมแล้ว');return true
+}
 function poseChar(dt){if(!gl)return;const{w,mx,A}=gl;w.position.copy(hero.position);w.rotation.copy(hero.rotation);if(P.mode=='climb'||(P.mode=='glide'&&mx))w.rotation.x*=.5;if(!mx)return;const s=Math.hypot(P.vel.x,P.vel.z),m=P.mode,k=m=='ground'?(s>3.4?'run':s>.6?'walk':'idle'):m=='boat'||m=='buf'||m=='naga'?'sit':m,a=A[k]||A.idle;if(a!==gl.cur){a.reset().fadeIn(.18).play();gl.cur&&gl.cur.fadeOut(.18);gl.cur=a}a.timeScale=k=='walk'?Math.max(.6,s/(A.walk===A.run?9:5)):1;mx.update(dt)}
 const KC=[[0xe2402c,0xfff1d6],[0x2a4fae,0xe8f2ff],[0xf0a81e,0xfff8d8]];
 function setKite(){if(kite){scene.remove(kite);kite.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.type=='MeshLambertMaterial')o.material.dispose()}})}const k=sv.hero||'kael';kite=glider(k,sv.kite||0);kite.userData.own=k+(sv.kite||0);kite.visible=false;kite.scale.setScalar(.01);kite.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(kite)}
@@ -542,7 +584,22 @@ $('cv').addEventListener('webglcontextlost',e=>{e.preventDefault();lost();if(pla
 
 dress(document);$('mini').onclick=()=>panel('map');$('nwc').onclick=()=>panel('map');nwChip();$('tn').onclick=()=>{if(TR&&TR.on>1){TR.on=3;stop1(TR.i+1)}};$('tx').onclick=()=>{if(TR)stop1(99)};$('gear').onclick=()=>panel('set');for(const b of $('nav').children)b.onclick=()=>{S.sfx('tap');panel(b.dataset.p)};$('px').onclick=()=>panel();$('snd').onclick=()=>{sv.mute=sv.mute?0:1;S.mute(!!sv.mute);save();$('snd').textContent=sv.mute?'เปิดเสียง':'ปิดเสียง'};
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{sv.q3=+b.dataset.q;sv.gl=null;save();reset();location.reload()});let arm=0;$('rst').onclick=()=>{if(!arm){arm=1;$('rst').textContent='แตะอีกครั้งเพื่อลบความคืบหน้า';setTimeout(()=>{arm=0;$('rst').textContent='เริ่มเกมใหม่'},3000);return}sv={...sv,f:[],s:[],p:[],b:[],q:{},rev:[],pos:null,fin:0,kite:0,t:7.2,...JSON.parse(JSON.stringify(NEW))};save();noSave=1;location.reload()};
-$('cf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('กำลังโหลดตัวละคร');if(await loadChar(await f.arrayBuffer()))panel()};$('cd').onclick=()=>{dropChar();panel()};
+$('cf').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>avatarLimit){fileNote('ขนาดไฟล์เกิน 32 MB');return}
+ const rev=++avatarRev;fileNote('กำลังตรวจโมเดล…');
+ try{if(await loadChar(await f.arrayBuffer(),false,rev))panel()}
+ catch{if(rev===avatarRev)fileNote('อ่านไฟล์ไม่ได้')}
+};
+$('cd').onclick=async()=>{if(await dropChar())panel()};
+$('awOpen').onclick=async()=>{
+ const b=$('awOpen');b.disabled=true;
+ try{
+  const {openStudio}=await import('./studio.js?v=1');
+  if(paused&&!$('pset').hidden)openStudio(R,()=>fight?.h,!!gl,()=>{draw();b.focus()});
+ }catch(err){console.warn(err);fileNote('เปิดห้องแต่งตัวไม่ได้ กรุณาโหลดหน้าใหม่')}
+ finally{b.disabled=false}
+};
 document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o;sv[k]=sv[k]?0:1;save();S.sfx('tap');panel('set')});
 $('noon').onclick=()=>{sv.t=8;panel()};$('nite').onclick=()=>{sv.t=19.6;panel()};
 

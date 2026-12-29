@@ -1,4 +1,4 @@
-import {cut,fit} from './atelier.js?v=2951-outfit1';
+import {cut,fit} from './atelier.js?v=2951-studio1';
 // ตัวละครปั้น: โหลดไฟล์แพ็ก สร้างโครงกระดูก แปลงท่าจากตารางข้อต่อของเกม ผ้าและโซ่ไหว
 import * as T from './three.module.min.js';
 import {G} from './world.js';

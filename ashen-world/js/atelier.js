@@ -1,6 +1,7 @@
 // Ashen World | Four-view wardrobe. Units are metres in the source bind pose.
 // All additions are local to the five player rigs. No changes to combat sockets.
 import * as T from './three.module.min.js';
+import {wireStyle} from './wardrobe.js?v=1';
 import {G} from './world.js';
 const PI=Math.PI, heroes=new Set(['kael','vex','nyx','mekha','krieng']);
 const smooth=T.MathUtils.smoothstep;
@@ -153,12 +154,12 @@ function stitch(h){
  m.customProgramCacheKey=()=>key()+'|woven2951-'+h.name;
  m.onBeforeCompile=function(s,r){
   before.call(this,s,r);
-  s.uniforms.awCrest={value:mask};
-  s.fragmentShader='uniform sampler2D awCrest;\n'+s.fragmentShader.replace('vec4 mt_=texture2D(map,vMapUv);diffuseColor.rgb*=mt_.rgb;',`
+  s.uniforms.awCrest={value:mask};s.uniforms.awStitch=h.outfitUniforms.crest;
+  s.fragmentShader='uniform sampler2D awCrest;uniform float awStitch;\n'+s.fragmentShader.replace('vec4 mt_=texture2D(map,vMapUv);diffuseColor.rgb*=mt_.rgb;',`
    vec4 mt_=texture2D(map,vMapUv);diffuseColor.rgb*=mt_.rgb;
    vec2 crestUV=vec2(.5-vRp.x/${w},.5+(${y}-vRp.y)/${height});
    vec4 silk=texture2D(awCrest,crestUV);
-   float coverage=silk.a*(1.-smoothstep(-.065,-.016,vRp.z));
+   float coverage=silk.a*awStitch*(1.-smoothstep(-.065,-.016,vRp.z));
    vec3 ink=vec3(${tint})*silk.g+vec3(${isVex?'.4,.22,.7':'.84,.405,.089'})*silk.r;
    diffuseColor.rgb=mix(diffuseColor.rgb,ink*.76+vec3(.012),coverage);
    totalEmissiveRadiance+=coverage*ink*.29;`);
@@ -173,7 +174,7 @@ export function fit(h){
  const mask=stitch(h),pos=[],norm=[],rgb=[],indices=[],bones=[],weights=[],glow=[];
  const gold=0xd39b51,brass=0x926338,black=0x221e22,hide=0x452a23,iron=0x393942,
  plum=0x652831,red=0x74291e,amber=0xff5718,violet=0xbf59ff;
- let bone='spine_03';
+ const groups=[];let bone='spine_03';
  function add(g,col,light=0){
   const k=h.list.indexOf(h.B[bone]),c=new T.Color(col),start=pos.length/3;
   if(k<0)throw Error('Unknown attachment '+bone);
@@ -184,7 +185,7 @@ export function fit(h){
    rgb.push(c.r,c.g,c.b);glow.push(light);bones.push(k,0,0,0);weights.push(1,0,0,0);
   }
   for(const i of g.index.array)indices.push(i+start);
-  g.dispose();
+  groups.push([start,pos.length/3,bone]);g.dispose();
  }
  function box(x,y,z,w,a,d,c,rz=0,l=0){
   add(new T.BoxGeometry(w,a,d).rotateZ(rz).translate(x,y,z),c,l)
@@ -329,15 +330,16 @@ export function fit(h){
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(bones,4));g.setIndex(indices);
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.59,metalness:.26,side:T.DoubleSide});
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,G,{awFade:h.uF,awHit:h.u.uFl,awFill:h.u.uFil,awDissolve:h.u.uDis});
+  Object.assign(s.uniforms,G,{awPower:h.outfitUniforms.glow,awFade:h.uF,awHit:h.u.uFl,awFill:h.u.uFil,awDissolve:h.u.uDis});
   s.vertexShader='attribute float shine; varying float awLight;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nawLight=shine;');
-  s.fragmentShader='varying float awLight;uniform float awFade,awFill,awDissolve; uniform vec3 awHit;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='varying float awLight;uniform float awPower,awFade,awFill,awDissolve; uniform vec3 awHit;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<max(awFade,awDissolve))discard;
-    outgoingLight+=awHit+diffuseColor.rgb*(awLight+awFill*.78);
+    outgoingLight+=awHit+diffuseColor.rgb*(awLight*awPower+awFill*.78);
     #include <opaque_fragment>`);
  };
  const mesh=new T.SkinnedMesh(g,m);mesh.name=h.name+' / atelier';mesh.bind(h.sk,new T.Matrix4());
  mesh.boundingSphere=new T.Sphere(new T.Vector3(0,1.1,0),3.6);
  mesh.castShadow=mesh.receiveShadow=true;h.root.add(mesh);h.parts.atelier=mesh;
+ wireStyle(h,mesh,groups);
  h.atelier=()=>{mask.dispose();m.dispose();g.dispose()};
 }

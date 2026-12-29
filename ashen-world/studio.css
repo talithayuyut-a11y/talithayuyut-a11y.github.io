@@ -1,0 +1,45 @@
+#awOpen{width:100%;margin:14px 0 4px;border:1px solid var(--ln);background:linear-gradient(110deg,#523820,#221f1e);color:#ffdda2;font:600 18px var(--ser);padding:13px;border-radius:6px}
+#awOpen small{font:400 14px var(--san);display:block;color:#ecdabc;margin-top:3px}
+#awFile{font-size:14px;color:#efd4ab;overflow-wrap:anywhere}
+body.awFitting>#panel{visibility:hidden}
+#awStudio{position:fixed;inset:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border:none;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:transparent;color:#eee5d9;font:15px/1.4 var(--san);grid-template-columns:1fr clamp(295px,34vw,410px);gap:10px}
+#awStudio[open]{display:grid}
+#awStudio::backdrop{background:transparent}
+#awStudio *{min-height:0;box-sizing:border-box}
+#awStudio .turn,#awStudio section{display:flex;flex-direction:column;overflow:hidden;background:#0f1319;border:1px solid #9e795344;border-radius:12px}
+#awStudio .turn{background:transparent}
+#awStudio header,#awStudio .angle,#awStudio .moves,#awStudio .toggles,#awStudio .tones,#awStudio footer,#awStudio label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#awStudio button,#awStudio select{font:500 15px var(--san);border-radius:6px;min-height:39px;padding:5px 9px;color:#ece3d7;border:1px solid #4e4a47;background:#21252a}
+#awStudio button:disabled{opacity:.4}
+#awStudio header,#awStudio .angle,#awStudio .moves,#awStudio footer{flex-shrink:0;background:#0f1319;padding:7px 10px}
+#awStudio header span{font:600 13px var(--ser);letter-spacing:2px;color:#dbba87}
+#awStudio .angle button,#awStudio .moves button,#awStudio .toggles button{flex:1}
+#awStudio button[aria-pressed=true],#awStudio #awSave{background:#e7bf80;border-color:#efce9a;color:#201910}
+#awStudio #awView{flex:1;touch-action:none;cursor:grab;display:grid;place-items:center;box-shadow:inset 0 0 50px #06080b70}
+#awStudio #awLoading:not(:empty){display:grid;place-items:center;background:#14191f;width:100%;height:100%}
+#awStudio .editor{overflow-y:auto;overscroll-behavior:contain;padding:15px 16px;flex:1;touch-action:pan-y}
+#awStudio h2{font:600 25px var(--ser);color:#f5d69d}
+#awStudio label,#awStudio .toggles,#awStudio fieldset{margin-top:14px}
+#awStudio small,#awStudio p,#awNote{font-size:13px;color:#c5b6a6}
+#awStudio small{display:block;margin-top:9px}
+#awStudio select{width:62%}
+#awStudio fieldset{padding:0;border:0}
+#awStudio legend{margin-bottom:5px}
+#awStudio .tones{gap:3px}
+#awStudio .tones button{flex:1;padding:2px;border:2px solid transparent;background:transparent}
+#awStudio .tones button::before{content:'';margin:auto;display:block;width:25px;height:25px;background:var(--tone);border-radius:50%;box-shadow:inset 1px 2px 5px #ffffff47,inset -2px -3px 5px #0005}
+#awStudio .tones button[aria-pressed=true]{border-color:#f5ce8c;background:#413524}
+#awStudio input[type=range]{width:100%;height:34px;accent-color:#e8bc79;touch-action:none}
+#awStudio #awSave{padding:8px 15px;white-space:nowrap}
+#awStudio footer{border-top:1px solid #ffffff21}
+@media(max-aspect-ratio:9/10),(max-width:585px){
+ #awStudio{grid-template-columns:1fr;grid-template-rows:54% 1fr;gap:6px}
+ #awStudio .editor{padding:10px 14px}
+ #awStudio h2{display:none}
+ #awStudio .editor label:first-of-type{margin-top:0}
+}
+@media(max-height:520px),(max-width:585px){
+ #awStudio header,#awStudio .moves,#awStudio .angle{padding:3px 6px}
+ #awStudio button,#awStudio select{min-height:33px;font-size:14px;padding:4px 5px}
+ #awStudio header span{font-size:11px}
+}
