@@ -17,7 +17,15 @@ function geo(fly,hawk=false){const p=[],n=[],c=[],w=[],I=[];const vt=(P,N,C,W=0)
   else if(fly)tube([[0,0,-.36,.012,S],[0,.01,-.24,.075,S],[0,.0,-.05,.115,W],[0,-.01,.12,.105,W],[0,.03,.24,.062,W],[0,.085,.27,.042,W],[0,.12,.20,.036,W],[0,.14,.24,.036,W],[0,.135,.31,.042,W],[0,.125,.36,.026,W],[0,.115,.39,.014,Y],[0,.10,.52,.003,Y]]);
   else tube([[0,.34,-.30,.012,S],[0,.39,-.20,.070,S],[0,.45,-.02,.110,W],[0,.52,.13,.085,W],[0,.60,.20,.046,W],[0,.70,.17,.032,W],[0,.82,.12,.027,W],[0,.90,.15,.030,W],[0,.915,.20,.036,W],[0,.905,.25,.022,W],[0,.90,.28,.012,Y],[0,.875,.41,.003,Y]]);
   for(const s of[-1,1]){
-   if(hawk){eye(s*.060,.081,.302);continue}
+   if(hawk){
+    eye(s*.060,.081,.302);
+    tube([[s*.046,.081,.324,.009,S],[s*.062,.093,.298,.011,W],[s*.049,.089,.234,.002,S]],5);
+    tube([[s*.037,-.06,-.024,.015,S],[s*.033,-.079,-.132,.011,Y],[s*.041,-.069,-.174,.005,K]],5);
+    continue
+   }
+   // Paired nape filaments and narrow lores.
+   if(fly)tube([[s*.016,.155,.293,.009,W],[s*.015,.18,.21,.006,W],[s*.024,.149,.112,.001,S]],4);
+   else tube([[s*.013,.942,.203,.008,W],[s*.018,.963,.142,.006,W],[s*.019,.912,.055,.001,W]],4);
    if(fly)eye(s*.042,.139,.319);
    else{
     eye(s*.036,.92,.21);
@@ -33,7 +41,7 @@ function geo(fly,hawk=false){const p=[],n=[],c=[],w=[],I=[];const vt=(P,N,C,W=0)
      const x=.065+.87*a,z=.13+.11*sin(PI*a)-.14*a*a;
      const end=z-.32-.095*sin(a*3.2)-primary*.085;
      const y=.032+.04*sin(PI*a),drift=.032+.145*primary;
-     const shade=hawk&&i>8?S:W;
+     const shade=hawk?(i>8?S:[.185,.117,.081]):[.73,.76,.76];
      const v=(X,Y,Z,col,tilt)=>vt([s*X,Y,Z],[0,1,tilt],col,X);
      const A=v(x,y,z,W,-.2),B=v(x+.078,y-.003,z-.015,shade,-.2);
      const C=v(x+drift*.55,y+.013,end+.125,shade,.1);
@@ -43,6 +51,9 @@ function geo(fly,hawk=false){const p=[],n=[],c=[],w=[],I=[];const vt=(P,N,C,W=0)
      // Layer of shorter coverts conceals gaps at the leading edge.
      const H=v(x+.048,y+.036,z-.145,shade,.05);
      I.push(A,H,B);
+     const K=v(x+.036,y+.016,z-.029,hawk?[.23,.17,.12]:W,-.08);
+     const L=v(x+drift*.59+.04,y+.015,end+.126,shade,.16);
+     I.push(A,K,H,H,K,B,C,H,L,L,H,D);
     }
    }else for(let i=0;i<5;i++){const z=.10-i*.05,L=.34-i*.02,A=vt([s*(.085+.006*i),.50-.012*i,z],[s,.4,0],W),B=vt([s*(.112),.43-.01*i,z-.02],[s,.1,0],W),C=vt([s*.05,.40-.01*i,z-L],[s,.4,0],S),D=vt([s*.065,.36-.01*i,z-L+.03],[s,.1,0],S);I.push(A,B,C,B,D,C)}}
   for(let i=-2;i<=2;i++){const y=fly?.01:.35,z=fly?-.30:-.26,A=vt([i*.012,y,z],[0,1,0],W),B=vt([i*.030-.016,y-.01,z-.17-(hawk?.055*abs(i):0)],[0,1,0],S),C=vt([i*.030+.016,y-.01,z-.17-(hawk?.055*abs(i):0)],[0,1,0],S);I.push(A,B,C)}
@@ -84,7 +95,9 @@ export class Fowl{
     for(let i=0;i<42;i++){const g=i/14|0,k=i%14,cx=[-60,500,-640][g],cz=[330,500,60][g],sg=g%2?-1:1,an=tm*.055*sg+g*2-k*.028*sg,rr=130+g*30,s=k%2?1:-1,f=(k+1>>1)*2.6,gl=.5+.5*sin(tm*.33+k*.35+g*2);this.put(g===1?this.H:F,g===1?k:g===2?14+k:k,cx+cos(an)*(rr+s*f),58+g*16+sin(tm*.3+g)*8+sin(k*3)*1.2+sin(tm*.7+k)*.6,cz+sin(an)*(rr+s*f),-an+(sg<0?PI:0),-.03,sg*.16+sin(tm*.6+k)*.05,g===1?1.74:1.27,g===1?4.1:5.2+(k%3)*.4,k*.8,.09+.91*min(1,max(0,(gl-(g===1?.68:.22))/.24)))}
     this.g.forEach((b,i)=>{b.t+=dt;const d=hypot(P.x-b.x,P.z-b.z);let vis=1;if(b.st==0){const h=max(terrainH(b.x,b.z),-.16);if(d<13&&abs(P.y-h)<9){b.st=1;b.t=0;b.a=atan2(b.x-P.x,b.z-P.z)+(random()-.5);b.y=h+.4}else{if(b.t>b.w||!b.w){b.w=2+random()*5;b.t=0;b.k=random()<.45;b.a+=(random()-.5)*2}if(b.k){const nx=b.x+sin(b.a)*.32*dt,nz=b.z+cos(b.a)*.32*dt,q=terrainH(nx,nz);if(q>-.16&&q<4&&hypot(nx-b.hx,nz-b.hz)<16){b.x=nx;b.z=nz}else b.a+=2.2*dt}const pk=b.k?0:max(0,sin(b.t*1.7+b.ph))**6*.55;b.walk=(b.walk||0)+(b.k?dt*5.35:0);b.stride=(b.stride||0)+((b.k?1:0)-(b.stride||0))*min(1,dt*7);this.put(S,i,b.x,h,b.z,b.a,0,0,b.s,0,b.walk,b.stride,pk*1.95);vis=0}}
       if(b.st==1){const u=b.t;b.a+=sin(u*.5+b.ph)*.35*dt;const v=min(11,3+u*4);b.x+=sin(b.a)*v*dt;b.z+=cos(b.a)*v*dt;b.y+=(u<6?4.2:u<16?.3:-1)*dt*min(1,u*2);b.y=max(b.y,terrainH(b.x,b.z)+.48,.24);if(hypot(b.x-b.hx,b.z-b.hz)>150)b.a+=atan2(sin(atan2(b.hx-b.x,b.hz-b.z)-b.a),cos(atan2(b.hx-b.x,b.hz-b.z)-b.a))*1.5*dt;if(u>20&&hypot(P.x-b.hx,P.z-b.hz)>34){b.st=2;b.t=0;b.x0=b.x;b.y0=b.y;b.z0=b.z}}
-      if(b.st==2){const D=hypot(b.hx-b.x,b.hz-b.z),h=max(terrainH(b.hx,b.hz),-.16)+.4;b.a+=atan2(sin(atan2(b.hx-b.x,b.hz-b.z)-b.a),cos(atan2(b.hx-b.x,b.hz-b.z)-b.a))*min(1,3*dt);const v=min(10,1.5+D*.6);b.x+=sin(b.a)*v*dt;b.z+=cos(b.a)*v*dt;b.y+=(h+min(D*.35,20)-b.y)*min(1,1.6*dt);b.y=max(b.y,terrainH(b.x,b.z)+.40);if(D<1.2){b.x=b.hx;b.z=b.hz;b.st=0;b.t=0;b.w=3;b.k=0}}
-      if(vis){b.beat=(b.beat??b.ph)+dt*(b.st===1&&b.t<4?13:8);this.put(F,28+i,b.x,b.y,b.z,b.a,b.st==1&&b.t<5?-.32:0,sin(b.t*.5+b.ph)*.2,b.s*(1+.13*min(1,b.st===2?hypot(b.hx-b.x,b.hz-b.z)*.19:b.t)),8,b.beat-8*G.uTime.value,1,b.st===2?max(0,1-hypot(b.hx-b.x,b.hz-b.z)/6):b.st===1?max(0,1-b.t*1.7):0);this.put(S,i,0,-99,0,0,0,0,.001,0,0,0)}else this.put(F,28+i,0,-99,0,0,0,0,.001,0,0,0)});
+      if(b.st==2){const D=hypot(b.hx-b.x,b.hz-b.z),h=max(terrainH(b.hx,b.hz),-.16)+.4;b.a+=atan2(sin(atan2(b.hx-b.x,b.hz-b.z)-b.a),cos(atan2(b.hx-b.x,b.hz-b.z)-b.a))*min(1,3*dt);// Ease into the landing and break off if a player crosses the approach.
+        if(hypot(P.x-b.hx,P.z-b.hz)<12&&abs(P.y-h)<8&&D<11){b.st=1;b.t=0;b.a=atan2(b.x-P.x,b.z-P.z)}
+        const v=min(10,.85+D*.68);b.x+=sin(b.a)*v*dt;b.z+=cos(b.a)*v*dt;b.y+=(h+min(D*.35,20)-b.y)*min(1,1.6*dt);b.y=max(b.y,terrainH(b.x,b.z)+.40);if(b.st===2&&D<.36&&abs(b.y-h)<.6){b.x=b.hx;b.z=b.hz;b.st=0;b.t=0;b.w=3;b.k=0}}
+      if(vis){b.beat=(b.beat??b.ph)+dt*(b.st===1&&b.t<4?13:8);this.put(F,28+i,b.x,b.y,b.z,b.a,b.st==1?-.32*max(0,1-b.t/5):-.15*max(0,1-hypot(b.hx-b.x,b.hz-b.z)/4),sin(b.t*.5+b.ph)*.2*(b.st===2?min(1,hypot(b.hx-b.x,b.hz-b.z)/6):1),b.s*(1+.13*min(1,b.st===2?hypot(b.hx-b.x,b.hz-b.z)*.19:b.t)),8,b.beat-8*G.uTime.value,1,b.st===2?max(0,1-hypot(b.hx-b.x,b.hz-b.z)/6):b.st===1?max(0,1-b.t*1.7):0);this.put(S,i,0,-99,0,0,0,0,.001,0,0,0)}else this.put(F,28+i,0,-99,0,0,0,0,.001,0,0,0)});
     for(const M of[F,S,this.H]){M.instanceMatrix.needsUpdate=true;M.geometry.attributes.ib.needsUpdate=true}}
 }

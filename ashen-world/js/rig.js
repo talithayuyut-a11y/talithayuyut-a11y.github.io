@@ -69,7 +69,33 @@ export class Quad{
       B.tail2.rotation.z+=.33*sin(t*7)*max(0,sin(t*.86+this.k))**10;
     }
     if(this.A.name==='ratcha')B.tail3.rotation.z+=.18*sin(t*2.3+this.k);
-    if(this.A.name==='nin')B.neck1.rotation.x+=.024*m*sin(P-.5);
+    if(this.A.name==='nin'){
+      B.neck1.rotation.x+=.024*m*sin(P-.5);
+      // The tail points down -Z. Positive pitch lifts the dock.
+      const lift=.12+.16*m+.66*r+.44*air+.38*up;
+      B.tail0.rotation.x+=lift;
+      B.tail1.rotation.x+=.14*r+.06*m;
+      B.tail2.rotation.x+=.11*r+.06*sin(P-.8)*m;
+      B.tail3.rotation.x+=.10*r;
+    }
+    // Short ear flicks and a slow scan have separate phases on each animal.
+    const rest=idle*(1-m)*(1-this.j)*(1-this.u)*(1-air);
+    if(this.A.name==='ratcha'){
+      const scent=rest*max(0,sin(.62*t+this.k))**7;
+      B.neck1.rotation.x-=.092*scent;
+      B.head.rotation.y+=.21*scent*sin(2.4*t);
+      B.jaw.rotation.x+=scent*(.10+.044*sin(t*9.2));
+      B.tail2.rotation.y+=rest*.26*sin(t*2.8+this.k);
+    }else if(this.A.name==='kotcha'){
+      const sniff=rest*max(0,sin(t*.52+this.k))**4;
+      B.tr1.rotation.x-=.47*sniff;B.tr2.rotation.x-=.79*sniff;
+      B.tr3.rotation.x-=.72*sniff;B.tr0.rotation.z+=sniff*.24*sin(t*2.1);
+      B.ear_l.rotation.y+=.18*sniff;B.ear_r.rotation.y-=.18*sniff;
+    }else if(this.A.name==='kwai'){
+      const flick=rest*max(0,sin(1.35*t+this.k))**10;
+      B.ear_l.rotation.z+=.26*flick*sin(18*t);
+      B.ear_r.rotation.z+=.22*flick*cos(18*t);
+    }
     for(let i=0;i<4;i++){const O=lp(OW[i],OT[i],this.tr>.5?1:0);this.o[i]+=cl((g>.5?OG[i]:O)-this.o[i],-dp*.6-dt*.1,dp*.6+dt*.1);const p=fr(this.ph-this.o[i]);let z,h=0,f=0,rl=0;if(p<du){z=half-p*lam;rl=sm(.70,1,p/du);if(!this.foot[i]&&m>.4&&al>.6){this.step++;this.last=i}this.foot[i]=1}else{this.foot[i]=0;const u=(p-du)/(1-du),u2=u*u,u3=u2*u,mm=-min(.7,(1-du)*lam*.4);z=(2*u3-3*u2+1)*-half+(3*u2-2*u3)*half+(u3-2*u2+u)*mm+(u3-u2)*mm*.6;h=sin(PI*u**.80);f=h;rl=1-sm(0,.35,u)}
       const L=this.L[i],F=L.f,l=L.l,a=L.a;z*=m*al;h*=m*this.style[1]*lp(lp(.14,.20,tr),.30,g)*H/1.3*al;f*=m*al;rl*=m*al;
       // ลอยตัว: หน้าเก็บงอ หลังเหยียดส่ง แล้วยื่นรับพื้น
@@ -125,6 +151,17 @@ export class Bird{
       for(let i=0;i<5;i++){const e=W.kq[i],pa=i<2?W.q[0]:i<3?W.q[1]:W.q[2];if(i==0)e.identity().slerp(W.q[0],.5);else if(i==1)e.copy(W.q[0]).slerp(W.q[1],.5);else if(i==2)e.copy(W.q[1]).slerp(W.q[2],.5);else e.copy(W.q[2]);q1.setFromAxisAngle(v4.set(1,0,0),tw*(1-.12*i)+(.024+.009*i)*sin(w-1.45-i*.21)*fl*am+.022*sin(t*2.1+i*.56)*f);e.multiply(q1).slerp(W.KF[i],f);W.k[i].quaternion.copy(q1.copy(pa).invert()).multiply(e)}}
     const breath=sin(t*(heavy?1.14:1.55)+this.k);
     B.chest.scale.set(1+.011*breath,1+.006*breath,1);
+    const watch=id*(1-fl)*(1-m)*(1-gz)*(1-this.j)*max(0,sin(t*.65+this.k))**6;
+    if(heavy){
+      B.head.rotation.z+=watch*.092;
+      B.neck1.rotation.x-=watch*.09;
+      B.neck2.rotation.y+=watch*.14;
+    }else{
+      B.neck1.rotation.y+=watch*.28;
+      B.neck3.rotation.y+=watch*.39;
+      B.head.rotation.x+=watch*.26;
+      B.head.rotation.z-=watch*.15;
+    }
     const bk=this.bk*fl;this.tail[0].rotation.set(-.16*(1-fl)-fl*.05-this.pt*.35+sin(w-1.4)*.10*am*fl+max(S.brake||0,flare)*.45+(S.up||0)*-.35,bk*.25+.05*sin(t*.9),bk*.4);this.tail[1].rotation.set(.05+sin(w-2.2)*.12*am*fl+sin(t*1.6)*.04,bk*.35+.07*sin(t*1.1-.6),0);this.tail[2].rotation.set(.05+sin(w-3.)*.14*am*fl+sin(t*1.6-.8)*.06,bk*.35+.09*sin(t*1.1-1.3),0);
     this.tk.forEach((b,i)=>{b.rotation.set(-fl*(i<2?.22:.02)+sin(t*1.15-i*.75+this.k)*(.07+.03*i)-(S.trunk||0)*(.30+.28*i)+gz*-.15,0,sin(t*.8-i*.6)*(.05+.03*i)+bk*.3+(S.sweep||0)*(.19+i*.13))});if(B.ear_l){const e=.10*sin(t*1.7+this.k)+fl*.45+.35*max(0,sin(t*.6))**8*sin(t*9);B.ear_l.rotation.set(0,e,0);B.ear_r.rotation.set(0,-e,0)}
     for(let i=0;i<2;i++){const L=this.L[i],p=fr(this.ph+i*.5),du=.58-.195*sm(2.4,9,v),lam=stride,ha=min(du*lam,.95)/2;let z,h=0,fo=0,rl=0;if(p<du){z=ha-p/du*2*ha;rl=sm(.7,1,p/du);if(!this.foot[i]&&m>.4&&fl<.2){this.step++;this.last=i}this.foot[i]=1}else{this.foot[i]=0;const u=(p-du)/(1-du);z=lp(-ha,ha,u*u*(3-2*u));h=sin(PI*u);fo=h;rl=1-sm(0,.4,u)}z*=m;h*=m*(heavy?.155:.174);fo*=m;rl*=m;

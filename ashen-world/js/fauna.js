@@ -1,5 +1,6 @@
 // Native animal pass. Work in bind space, before LOD generation. Keep the saddle,
 // bone origins, collision hulls and the original painted UV islands intact.
+import {regalia,locks} from './finery.js';
 import * as T from './three.module.min.js';
 const {abs,exp,sin,cos,PI}=Math;
 const V=(...a)=>new T.Vector3(...a);
@@ -70,8 +71,39 @@ export function sculpt(name,geos,bones){
      if(name==='ratcha')X*=1+.12*bell(z,1.31,.08)*bell(y,1.65,.08);
     }
    }
+   const bone=names[J.getX(i)];
+   if(horse&&part==='hair'&&bone.startsWith('tail')){
+    // Round the ends into a brush instead of dragging the cards under the hooves.
+    const low=clamp((.94-y)/1.33);
+    Y+=.54*low*low;Z-=.32*low*low;
+   }
+   if((name==='kotcha'||name==='hasadi')&&bone.startsWith('ear')){
+    const big=name==='hasadi',u=clamp((ax-(big?.21:.13))/(big?.38:.235));
+    const v=(y-(big?2.6:1.86))/(big?.24:.16);
+    Z+=(big?.045:.029)*sin(PI*u)*cos(2.1*v)-.028*u*v+.014*u*sin(6*v);
+    Y-=(big?.072:.034)*u*(1-v)*.65;
+    X+=Math.sign(x)*u*(.011*sin(8*v)+.006*sin(15*v));
+   }
+   if(ox&&bone.startsWith('ear')){
+    const f=clamp((ax-.148)/.23);
+    Y+=.045*sin(PI*f)-.048*f*f;Z+=.033*f*sin(PI*(y-1.16)/.1);
+   }
+   if(ox&&bone==='head'){
+    const lip=bell(y,.95,.102)*bell(z,1.45,.10);
+    X*=1+.23*lip;Y-=.012*lip;
+   }
+   if(name==='ratcha'&&bone==='head'){
+    const cheek=bell(y,1.655,.1)*bell(z,1.24,.128);
+    X*=1+.17*cheek;
+    Y+=.017*bell(y,1.84,.08)*bell(z,1.18,.095);
+   }
+   if(name==='hong'&&bone==='head'&&part==='foot'){
+    const tip=clamp((z-1.26)/.235);
+    X*=1-.23*tip;Y-=.038*tip**3;
+   }
    p.setXYZ(i,X,Y,Z);
   }
+  if(part==='hair'&&(name==='ratcha'||name==='kotcha'))locks(g,names,name);
   p.needsUpdate=true;
   // Preserve baked split normals and the original tangent handedness.
   g.computeBoundingBox();
@@ -106,7 +138,7 @@ function flow(m,a){
 }
 function finish(m,a,e){
  const prior=m.onBeforeCompile,key=m.customProgramCacheKey();
- m.customProgramCacheKey=()=>key+'-fauna2';
+ m.customProgramCacheKey=()=>key+'-fauna3';
  m.onBeforeCompile=function(s,r){
   prior.call(this,s,r);
   const [x,y,z,rad,angle,skin,iris]=e;
@@ -148,6 +180,23 @@ function finish(m,a,e){
       roughnessFactor=mix(roughnessFactor,.78+.09*grain,soft*.52);
       totalEmissiveRadiance+=diffuseColor.rgb*sheen*vec3(.23,.19,.13);
     }
+    // Pigment follows the surface in bind space, including during lunges.
+    if(nearK>.0){
+      if(kind<.5){
+        float guard=smoothstep(1.06,1.29,pos.y)*smoothstep(.12,.29,pos.x);
+        diffuseColor.rgb*=1.+guard*(.21+.12*sin(pos.x*109.-pos.z*52.));
+      }else if(kind>2.5&&kind<3.5||kind==5.){
+        float f=kind==5.?1.:0.;
+        float reach=smoothstep(1.32+.38*f,1.47+.38*f,pos.z)*(1.-smoothstep(1.44+f*.86,1.58+.86*f,pos.y));
+        float wrinkle=sin(pos.y*158.+pos.x*pos.x*307.+grain*1.4)*.5+.5;
+        diffuseColor.rgb*=1.+reach*(.27*wrinkle-.13);
+        float blush=smoothstep(.17+.11*f,.34+.2*f,pos.x)*smoothstep(1.66+.7*f,1.81+.7*f,pos.y);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.37,.85,.72),blush*nearK);
+      }else if(kind==2.){
+        float muzzle=smoothstep(1.16,1.31,pos.z)*(1.-smoothstep(1.66,1.75,pos.y));
+        roughnessFactor=mix(roughnessFactor,.37,muzzle);
+      }
+    }
     vec3 de=(pos-faEye.xyz)/faEye.w;
     if(dot(de,de)<3.5 && nearK>.0){
       vec2 uv=vec2(dot(de.xz,vec2(-faType.z,faType.y)),de.y);
@@ -159,11 +208,16 @@ function finish(m,a,e){
       float micro=sin((uTime+faType.w)*1.73);
       uv.x+=sign(vRp.x)*(.18*faMotion.z+.045*micro);
       uv.y+=.04*cos(uTime*1.68+faType.w);
-      float iris=1.-smoothstep(.6,.86,length(uv));
+      float iris=1.-smoothstep(.67,.87,length(uv));
+      float limb=smoothstep(.51,.78,length(uv));
       float pupil=1.-smoothstep(.30,.405,length(uv*vec2(kind>5.5||kind==1.?2.35:kind<.5?.77:1.,kind<.5?1.6:1.)));
-      float ring=.68+.2*cos(length(uv)*11.)+.11*sin(atan(uv.y,uv.x+.00001)*27.);
+      float phi=atan(uv.y,uv.x+.00001);
+      float ring=(.85+.13*cos(length(uv)*15.)+.13*sin(phi*29.)+.08*sin(phi*61.))*(1.-.64*limb);
+      ring*=1.-.4*smoothstep(.12,.66,uv.y);
       vec3 col=mix(vec3(.012,.007,.006),faIris*ring,iris*(1.-pupil));
-      float spec=1.-smoothstep(.055,.155,length(uv-vec2(.22,.29)));
+      float spec=1.-smoothstep(.060,.17,length(uv-vec2(.22,.29)));
+      spec+=.4*(1.-smoothstep(.022,.072,length(uv-vec2(.43,.19))));
+      col+=vec3(.08,.11,.13)*smoothstep(.17,.42,uv.y);
       diffuseColor.rgb=mix(diffuseColor.rgb,mix(col,faSkin,lid),edge);
       roughnessFactor=mix(roughnessFactor,mix(.13,.72,lid),edge);
       e_*=1.-edge;
@@ -205,45 +259,12 @@ export function fitFauna(a,world){
   if(n==='ratcha'||n==='kwai'||n==='nin'){
    const lion=n==='ratcha',ox=n==='kwai';
    for(let i=0;i<(lion?12:7);i++){
-    const f=i/(lion?11:6),X=lion?.091:ox?.080:.078,Y=(lion?1.64:ox?.945:1.90)+.051*f,Z=(lion?1.315:ox?1.442:1.545)-.065*f+.009*(i%3);
+    const f=i/(lion?11:6),X=lion?.078:ox?.092:.078,Y=(lion?1.64:ox?.925:1.90)+.051*f,Z=(lion?1.309:ox?1.459:1.545)-.065*f+.009*(i%3);
     const l=(lion?.237:ox?.086:.13)*(1-.22*sin(i*4));
     line([[s*X,Y,Z],[s*(X+l*.32),Y+.012,Z+.03],[s*(X+l*.74),Y+.026*f-.014,Z+.027-.05*f],[s*(X+l),Y+.084*f-.055,Z+.012-.10*f]],
      [.0026,.0019,.0011,.00015],lion?0xe5c99e:ox?0xa6957a:0x6cabb2,3);
    }
   }
-  if(n==='kotcha'||n==='hasadi'){
-   const big=n==='hasadi';
-   // Paired temple folds that fan back toward the ear.
-   for(let i=0;i<5;i++){
-    const f=i*.009;
-    line(big?[[s*.18,2.6-f,1.44],[s*.222,2.62-f,1.39],[s*.24,2.65-f,1.32],[s*.216,2.68-f,1.25]]:
-      [[s*.12,1.80-f,1.16],[s*.152,1.82-f,1.108],[s*.171,1.84-f,1.036],[s*.15,1.87-f,.96]],
-      [.0004,.0038,.004,.0004],i%2?0x785348:skin,4);
-   }
-  }
-  if(n==='hong'){
-   for(let i=0;i<4;i++){
-    const f=i*.016;
-    line([[s*.071,3.20-f,1.09],[s*.107,3.235-f,1.037],[s*.111,3.252-f,.967],[s*.106,3.248-f,.913],[s*.085,3.26-f,.86-.019*i]],
-     [.001,.009,.012,.007,.0002],i%2?0xc47721:0xffda78);
-   }
-  }
-  if(n==='nakha'||n==='nin'){
-   const dragon=n==='nakha';
-   for(let i=0;i<3;i++){
-    const f=i*.025;
-    line(dragon?[[s*.135,.046-f,.274],[s*.179,.057-f,.195],[s*.211,.096-f,.123],[s*.24,.123-f,.064]]:
-     [[s*.116,2.125-f,1.24],[s*.16,2.136-f,1.17],[s*.178,2.17-f,1.077],[s*.159,2.235-f,1.001]],
-     [.001,.011,.009,.0002],dragon?0x96785b:i===0?0x45808a:0x244353);
-   }
-  }
  }
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(p,3));
- g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
- g.applyMatrix4(a.B.head.userData.m.clone().invert());g.computeVertexNormals();
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.63,side:T.DoubleSide});
- m.onBeforeCompile=s=>Object.assign(s.uniforms,world);
- const mesh=new T.Mesh(g,m);mesh.name='Animal facial detail';mesh.receiveShadow=true;
- a.B.head.add(mesh);a.fauna=mesh;
+ regalia(a,p,rgb,idx,world);
 }
