@@ -1,11 +1,12 @@
 <!doctype html><html lang="th"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ashen • Portrait</title>
-<style>body{margin:auto;max-width:680px;padding:16px;background:#101418;color:#efe4cf;font:16px system-ui}b{color:#ffc380;letter-spacing:3px}button,select,label.pick{display:inline-block;font:inherit;background:#273039;color:white;border:1px solid #48525a;border-radius:10px;padding:9px;margin:4px 0}button#save{background:#ffc380;color:black}canvas{width:100%;touch-action:none;border-radius:16px}input{accent-color:#ffc380;width:60%}p{font-size:14px;color:#c1cbd2}output{float:right}</style>
+<style>body{margin:auto;max-width:680px;padding:16px;background:#101418;color:#efe4cf;font:16px system-ui}b{color:#ffc380;letter-spacing:3px}button,select,label.pick{display:inline-block;font:inherit;background:#273039;color:white;border:1px solid #48525a;border-radius:10px;padding:9px;margin:4px 0}button#save{background:#ffc380;color:black}canvas{width:100%;touch-action:none;border-radius:16px}input{accent-color:#ffc380;width:60%}p{font-size:14px;color:#c1cbd2}output{float:right}#controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#controls div{background:#1c232a;border-radius:10px;padding:8px;font-size:14px}#controls input{width:96%;display:block;height:22px;margin:2px}output{color:#ffca85}#ref{max-height:152px;max-width:100%;border-radius:10px}#panel{display:flex;align-items:center;gap:10px}h2{margin:6px 0}#bar{position:sticky;bottom:0;background:#101418;padding:5px 0 calc(6px + env(safe-area-inset-bottom))}#view{position:sticky;top:0;z-index:1}#view canvas{display:block}@media(max-height:550px){#view{position:static}}</style>
 <b>THE ASHEN WORLD</b><h2>ปรับโครงหน้าจากรูป</h2><a style="color:#ffc380" href="./">← กลับเข้าเกม</a><br>
 <select id=hero><option>NYX<option>MEKHA<option>KRIENG<option>KAEL<option>VEX</select>
 <label class=pick>เลือกรูปหน้าตรง<input id=photo hidden type=file accept="image/*"></label>
-<p id=msg>วิเคราะห์บนเครื่อง • ใช้ภาพคนเดียว หน้าตรง แสงชัด</p>
+<div id=panel><img id=ref hidden alt="ภาพอ้างอิง"><p id=msg>วิเคราะห์บนเครื่อง • ใช้ภาพคนเดียว หน้าตรง แสงชัด</p></div>
 <div id=view></div><p>ซ้าย · เดิม　 /　ขวา · ปรับแล้ว　 ลากเพื่อหมุน</p>
+<button id=front>หน้าตรง</button> <button id=side>มุม 45°</button> <button id=compare>สลับดูหน้าเดิม</button>
 <div id=controls></div>
-<button id=save>บันทึกใบหน้า</button> <button id=reset>คืนค่าเริ่มต้น</button>
+<div id=bar><button id=save>บันทึกใบหน้า</button> <button id=reset>คืนค่าเริ่มต้น</button></div>
 <p>ภาพตัวอย่างแสดงรูปทรงแบบดินปั้น สำหรับ KAEL และ VEX ปรับส่วนหน้ากาก เลื่อนค่าเพื่อปรับเพิ่มหรือลดจากทรงเดิม</p>
-<script src="ai/face_mesh.js"></script><script type=module src="studio.js"></script></html>
+<script src="ai/face_mesh.js"></script><script type=module src="studio.js?v=3604"></script></html>

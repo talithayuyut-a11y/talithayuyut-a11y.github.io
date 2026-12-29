@@ -1,4 +1,4 @@
-import {portrait} from './portrait.js';
+import {portrait} from './portrait.js?v=3604';
 import {sculpt,fitFauna} from './fauna.js';
 import {cut,fit,mirrorPistol} from './atelier.js?v=3602';
 // ตัวละครปั้น: โหลดไฟล์แพ็ก สร้างโครงกระดูก แปลงท่าจากตารางข้อต่อของเกม ผ้าและโซ่ไหว
