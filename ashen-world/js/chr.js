@@ -133,18 +133,26 @@ function hairG(g,hs){const A=g.attributes,P=A.position.array,N=A.normal.array,U=
     for(let l=0;l<4;l++){if(fur?l>1&&i%6>=(l==2?4:2):l==3&&i%2)continue;const st=l||fur?l==3&&R>4?4:2:1,X=I[l],E=l>1&&c>2?2:1;for(let r=0;r<S-1;r+=st){const r2=Math.min(S-1,r+st);for(let k=0;k<c-1;k+=E){const e=o+r*c+k,f=o+r2*c+k;X.push(e,f,e+E,e+E,f,f+E)}}}}}
   const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(p,3));G.setAttribute('normal',new T.BufferAttribute(q,4,true));G.setAttribute('uv',new T.BufferAttribute(u,2));G.setAttribute('skinIndex',new T.BufferAttribute(j,4));G.setAttribute('skinWeight',new T.BufferAttribute(w,4,true));const ix=x=>new T.BufferAttribute(nv<65536?new Uint16Array(x):new Uint32Array(x),1);G.setIndex(ix(I[0]));G.computeTangents();G.boundingSphere=g.boundingSphere;
   G.userData.hl=I.map((x,l)=>{if(!l)return G;const e=new T.BufferGeometry();for(const k in G.attributes)e.setAttribute(k,G.attributes[k]);e.setIndex(ix(x));e.boundingSphere=G.boundingSphere;return e});return G}
+async function fetchCharacter(name){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),35000);
+  try{
+    const response=await fetch('chr/'+name+'.json?v=2990',{signal:controller.signal});
+    if(!response.ok)throw Error('Character load failed: '+name);
+    return await response.json();
+  }finally{clearTimeout(timer);}
+}
 const CACHE=new Map(),gap=()=>new Promise(r=>setTimeout(r));
-export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(async()=>{const d=window.__chr?.[name]?JSON.parse(await window.__chr[name]()):await(await fetch('chr/'+name+'.json?v=2990')).json();
+export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(async()=>{const d=window.__chr?.[name]?JSON.parse(await window.__chr[name]()):await fetchCharacter(name);
   let hy=.5,lid=new T.Color(.32,.2,.16);const buf=b64(d.geo).buffer,mkG=m=>{const g=new T.BufferGeometry(),P=new Uint16Array(buf,m.P,m.v*3),p=new Float32Array(m.v*3);for(let i=0;i<p.length;i++)p[i]=P[i]*m.s[i%3]+m.lo[i%3];const U=new Uint16Array(buf,m.U,m.v*2),u=new Float32Array(m.v*2);for(let i=0;i<u.length;i++)u[i]=U[i]*m.us[i%2]+m.uo[i%2];
     g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,m.N,m.v*4),4,true));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,m.J,m.v*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(buf,m.W,m.v*4),4,true));g.setIndex(new T.BufferAttribute(m.q==2?new Uint16Array(buf,m.I,m.i):new Uint32Array(buf,m.I,m.i),1));g.computeTangents();g.boundingSphere=new T.Sphere(V(0,1,0),4);for(let i=1;i<p.length;i+=3)if(p[i]>hy)hy=p[i];return[m.t,m.hs?hairG(g,m.hs):g]},geos=[];d.geo=null;
   // แบ่งงานเป็นช่วงสั้นๆ ให้เกมวาดเฟรมคั่นได้ ภาพจึงไม่ค้างตอนศัตรูหรือชาวบ้านโผล่
   for(const m of d.meshes){geos.push(mkG(m));await gap()}
-  cut(name,geos,d.bones);sculpt(name,geos,d.bones);
+  delete d.geo;cut(name,geos,d.bones);sculpt(name,geos,d.bones);
   const tx={};for(const k in d.tex){const ims=await Promise.all(d.tex[k].map(img));if(k=='face')lid=avgC(ims[0])||lid;await gap();d.tex[k]=null;tx[k]=ims.map((i,q)=>tex(i,q==0,LQ==0&&i.width>512?2:LQ==1&&i.width>1024?(k=='suit'&&KD[name]>3||k=='rf'&&q==0?.5:1):0))}
   for(const k in tx){await gap();let A=0,U=0;for(let i=0;i<geos.length;i++){const t=geos[i][0];if(({wpn:'arm',deck:'arm',chn:'arm',hdc:'hd',rfw:'rf',rfh:'rf',hair:'-'}[t]||t)!=k)continue;const g=geos[i][1],p=g.attributes.position.array,u=g.attributes.uv.array,I=g.index.array;for(let j=0;j<I.length;j+=9){const a=I[j]*3,b=I[j+1]*3,c=I[j+2]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];A+=Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);const d=a/3*2,e=b/3*2,f=c/3*2;U+=Math.abs((u[e]-u[d])*(u[f+1]-u[d+1])-(u[f]-u[d])*(u[e+1]-u[d+1]))}}tx[k].ds=U>0?Math.sqrt(A/U):0}
   // โมเดลเบาสำหรับตัวที่อยู่ไกล (ไม่ทำกับผมและผ้าที่เป็นแผ่นโปร่ง)
   for(const[t,g]of geos)if(!/hair|clo|hdc|eye|deck/.test(t)){g.userData.lod=Lod.skin(g,[15,42]);await gap()}
-  const bones=d.bones.map(b=>{const m=new T.Matrix4().set(...b.m.slice(0,4),...b.m.slice(4,8),...b.m.slice(8,12),0,0,0,1),p=V(),q=new T.Quaternion(),s=V();m.decompose(p,q,s);return{n:b.n,p:b.p,m,pos:p,q}});return{d,geos,tx,bones,meta:d.meta,name,hy,lid}})();CACHE.set(name,e);return e}
+  const bones=d.bones.map(b=>{const m=new T.Matrix4().set(...b.m.slice(0,4),...b.m.slice(4,8),...b.m.slice(8,12),0,0,0,1),p=V(),q=new T.Quaternion(),s=V();m.decompose(p,q,s);return{n:b.n,p:b.p,m,pos:p,q}});return{d,geos,tx,bones,meta:d.meta,name,hy,lid}})();CACHE.set(name,e);try{return await e}catch(error){if(CACHE.get(name)===e)CACHE.delete(name);throw error}}
 // นับจำนวนตัวที่ใช้ไฟล์นี้อยู่ ยังมีคนใช้ห้ามคืนหน่วยความจำ (ไม่งั้นตัวที่กำลังเกิดจะผิวดำ)
 const USE=new Map(),use=(n,d)=>USE.set(n,(USE.get(n)||0)+d);
 export function unload(name){const e=CACHE.get(name);if(!e||USE.get(name)>0)return;CACHE.delete(name);e.then(a=>{if(USE.get(name)>0){CACHE.has(name)||CACHE.set(name,e);return}a.geos.forEach(g=>{g[1].dispose();g[1].userData.lod?.forEach(e=>e.dispose());g[1].userData.hl?.forEach(e=>e.dispose())});for(const k in a.tx)a.tx[k].forEach(t=>{t.dispose();t.image?.close?.()})}).catch(()=>{})}

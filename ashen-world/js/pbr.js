@@ -135,6 +135,15 @@ export function propMat(par={},key='prop'){const gr=!par.emissive,ru=key=='ruin'
      float as_=smoothstep(.35,.92,nw_.y+(gr_.g-.5)*.5+(m1-.5)*.4);vc=mix(vc,vec3(.175,.163,.155)*(.7+.5*gr_.g),as_*.62*(1.-gm*.5));
      float hd_=smoothstep(.55,.80,texture2D(uNoise,vec2((vWP.x+vWP.z)*.23,vWP.y*.022)).g+vB.z*.12)*vt_;vc*=1.-hd_*.26;float lc=smoothstep(.80,.90,gr_.g)*smoothstep(.45,.65,w2);vc=mix(vc,vec3(.30,.30,.24),lc*.45);ro_=mix(ro_,.98,.5);}
     #endif
+    // Recover fine surface relief close to the camera, using the packed height.
+    if(L_==6||L_==8||L_==9||L_==13||L_==15||L_==18||L_==20||L_==21){
+      float closeUp=1.-smoothstep(3.,22.,length(vViewPosition));
+      float relief=(.54-a_.a)*closeUp;
+      AO_*=1.-.32*max(relief,0.);
+      ro_=clamp(ro_+.24*relief-.048*closeUp,.19,1.);
+      tn_*=1.+.21*closeUp;
+      vc*=1.-.17*relief;
+    }
     AO_*=1.-vB.x*.85;vc*=1.-vB.x*.22;}
    vc=mix(vec3(dot(vc,vec3(.3,.59,.11))),vc,.98);diffuseColor.rgb*=vc;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*ro_/.9,.04,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mt_;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=em_;')
@@ -171,10 +180,10 @@ export class Post{
       vec3 bl=(texture2D(c,u+vec2(px.x,0.)).rgb+texture2D(c,u-vec2(px.x,0.)).rgb+texture2D(c,u+vec2(0.,px.y)).rgb+texture2D(c,u-vec2(0.,px.y)).rgb)*.25;k=max(k+(k-bl)*.16,0.);
       if(aoK>.5){float o=0.;vec2 q=px*2.;o=texture2D(a,u+vec2(-1.,-1.)*q).r+texture2D(a,u+vec2(1.,-1.)*q).r+texture2D(a,u+vec2(-1.,1.)*q).r+texture2D(a,u+vec2(1.,1.)*q).r;k*=mix(vec3(.22,.25,.28),vec3(1.),o*.25);}else{float z0=lz(u);if(z0<55.){float R_=clamp(.16/(z0*p.w*px.y),2.,9.);vec2 o1=vec2(R_,R_*.4)*px,o2=vec2(-R_*.4,R_)*px;vec4 dz=z0-vec4(lz(u+o1),lz(u-o1),lz(u+o2),lz(u-o2));dz*=smoothstep(.7,.35,dz);k*=1.-clamp(dot(dz,vec4(.25))/(.12+z0*.012)-.1,0.,1.)*smoothstep(55.,25.,z0)*.28;}}
       {float L_=dot(k,vec3(.3,.59,.11)),mx=max(k.r,max(k.g,k.b)),wm=smoothstep(.03,.25,k.r-max(k.g,k.b*1.02)),kp=max(wm*.92,smoothstep(.62,.95,mx)*.8);k=mix(mix(vec3(L_),k,mix(.50,1.25,calm))*mix(vec3(1.035,.985,.965),vec3(1.10,1.05,.88),calm),k,kp);}
-      if(fk>.5){k=k*(1.-fx_.a)+fx_.rgb*2.;k=mix(k,.8+.2*(1.-exp(-(k-.8)*5.)),step(.8,k));}
-      vec4 h=texture2D(b,u);k+=h.rgb*(.30+night*.35);k*=ex/(1.+k*(ex-1.));k+=(glow*1.0+.10)*h.a*.85*(1.-night)*(1.-k*.5);
+      if(fk>.5){k=k*(1.-clamp(fx_.a,0.,1.))+fx_.rgb*1.83;k=mix(k,.8+.2*(1.-exp(-(k-.8)*5.)),step(.8,k));}
+      vec4 h=texture2D(b,u);k+=h.rgb*(.25+night*.29);k*=ex/(1.+k*(ex-1.));k+=(glow*1.0+.10)*h.a*.85*(1.-night)*(1.-k*.5);
       float l=dot(k,vec3(.3,.59,.11));{float vg_=smoothstep(.04,.3,k.g-max(k.b,k.r*.75));k=mix(k,vec3(l),vg_*.38*(1.-calm))*(1.-vg_*.1*(1.-calm));float mx_=max(k.r,max(k.g,k.b));k=mix(k,vec3(l),smoothstep(.72,1.,mx_)*.22);}k=mix(vec3(l),k,.97);k=mix(k,k*k*(3.-2.*k),.20);{float lo2=1.-smoothstep(.0,.30,l);k+=k*lo2*.34+vec3(.010,.013,.017)*lo2;}k*=mix(mix(vec3(.965,1.,1.035),vec3(1.045,.997,.945),smoothstep(.10,.62,l)),mix(vec3(1.,.985,1.01),vec3(1.03,.995,.95),smoothstep(.15,.8,l)),calm);
-      vec2 e=u-.5;k*=(1.-dot(e,e)*.60)*1.14;k+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*91.,vec2(12.98,78.23)))*43758.5)-.5)*.018;gl_FragColor=vec4(k,1.);
+      vec2 e=u-.5;k*=(1.-dot(e,e)*.50)*1.10;k+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*91.,vec2(12.98,78.23)))*43758.5)-.5)*.007;gl_FragColor=vec4(k,1.);
       #undef u
       }`,this.U);this.pv=new T.Vector3()}
   // แรงอัดอากาศและไอร้อน: บิดภาพตรงจุดระเบิด
