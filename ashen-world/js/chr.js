@@ -1,3 +1,4 @@
+import {portrait} from './portrait.js';
 import {sculpt,fitFauna} from './fauna.js';
 import {cut,fit,mirrorPistol} from './atelier.js?v=3602';
 // ตัวละครปั้น: โหลดไฟล์แพ็ก สร้างโครงกระดูก แปลงท่าจากตารางข้อต่อของเกม ผ้าและโซ่ไหว
@@ -147,7 +148,7 @@ export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(asy
     g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,m.N,m.v*4),4,true));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,m.J,m.v*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(buf,m.W,m.v*4),4,true));g.setIndex(new T.BufferAttribute(m.q==2?new Uint16Array(buf,m.I,m.i):new Uint32Array(buf,m.I,m.i),1));g.computeTangents();g.boundingSphere=new T.Sphere(V(0,1,0),4);for(let i=1;i<p.length;i+=3)if(p[i]>hy)hy=p[i];return[m.t,m.hs?hairG(g,m.hs):g]},geos=[];d.geo=null;
   // แบ่งงานเป็นช่วงสั้นๆ ให้เกมวาดเฟรมคั่นได้ ภาพจึงไม่ค้างตอนศัตรูหรือชาวบ้านโผล่
   for(const m of d.meshes){geos.push(mkG(m));await gap()}
-  delete d.geo;cut(name,geos,d.bones);sculpt(name,geos,d.bones);
+  delete d.geo;portrait(name,geos,d.bones);cut(name,geos,d.bones);sculpt(name,geos,d.bones);
   const tx={};for(const k in d.tex){const ims=await Promise.all(d.tex[k].map(img));if(k=='face')lid=avgC(ims[0])||lid;await gap();d.tex[k]=null;tx[k]=ims.map((i,q)=>tex(i,q==0,LQ==0&&i.width>512?2:LQ==1&&i.width>1024?(k=='suit'&&KD[name]>3||k=='rf'&&q==0?.5:1):0))}
   for(const k in tx){await gap();let A=0,U=0;for(let i=0;i<geos.length;i++){const t=geos[i][0];if(({wpn:'arm',deck:'arm',chn:'arm',hdc:'hd',rfw:'rf',rfh:'rf',hair:'-'}[t]||t)!=k)continue;const g=geos[i][1],p=g.attributes.position.array,u=g.attributes.uv.array,I=g.index.array;for(let j=0;j<I.length;j+=9){const a=I[j]*3,b=I[j+1]*3,c=I[j+2]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];A+=Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);const d=a/3*2,e=b/3*2,f=c/3*2;U+=Math.abs((u[e]-u[d])*(u[f+1]-u[d+1])-(u[f]-u[d])*(u[e+1]-u[d+1]))}}tx[k].ds=U>0?Math.sqrt(A/U):0}
   // โมเดลเบาสำหรับตัวที่อยู่ไกล (ไม่ทำกับผมและผ้าที่เป็นแผ่นโปร่ง)
