@@ -1,0 +1,36 @@
+/* หน้าจอเล่นบนคอม ใช้เมื่อ html.pc เท่านั้น */
+#dkh,.dks,#pfb kbd,#gear kbd,#mini kbd{display:none}
+html.pc #joy{display:none}html.pc.lk #cv{cursor:none}
+html.pc .keys{display:none}
+html.pc kbd{font-size:12px;line-height:1.5;padding:1px 6px;border-radius:4px;white-space:nowrap}
+html.pc #pad{left:50%;right:auto;bottom:20px;width:max-content;height:auto;transform:translateX(-50%);display:flex;align-items:flex-end;gap:20px}
+html.pc #pad .rb{position:relative;inset:auto;flex:none;width:58px;height:58px}
+html.pc #pad #atk{width:72px;height:72px}html.pc #pad #ulb{width:72px;height:72px}
+html.pc #potb{order:1}html.pc #dge{order:2}html.pc #atk{order:3}html.pc #skb{order:4}html.pc #ulb{order:5}html.pc #jump{order:6}html.pc #run{order:7}
+html.pc #pad .rb>span{top:auto;bottom:calc(100% + 9px)}
+html.pc #pad .rb kbd{right:auto;top:auto;left:50%;bottom:-13px;transform:translateX(-50%)}
+html.pc #use{left:50%;right:auto;bottom:138px;transform:translateX(-50%)}
+html.pc.pc #mnt{left:26px;bottom:34px;width:62px;height:62px}html.pc #mnt kbd{display:block;right:auto;left:50%;top:auto;bottom:-13px;transform:translateX(-50%)}html.pc #mnt span{top:auto;bottom:calc(100% + 8px)}
+html.pc.pc #mtp{left:106px;bottom:30px;max-width:none}html.pc .mtd #use{left:112px;right:auto;bottom:40px;transform:none}
+html.pc #mtp{counter-reset:m}html.pc #mtp button{position:relative;counter-increment:m}html.pc #mtp button::before,html.pc #hs button::before{position:absolute;left:4px;top:0;font:600 12px/1.5 var(--san);padding:0 6px;border-radius:4px;background:#0b0e11e0;color:var(--gl);z-index:2}html.pc #mtp button::before{content:counter(m)}
+html.pc #hs{counter-reset:h}html.pc #hs button{position:relative;counter-increment:h}html.pc #hs button::before{content:counter(h)}
+html.pc #tr{gap:16px}html.pc :is(#pfb,#gear,#mini) kbd{display:block;position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);z-index:3}
+html.pc #hs{top:122px}html.pc #hud:not([hidden]) #potb{visibility:inherit}
+html.pc.gp #tr kbd,html.pc.gp #hs button::before,html.pc.gp #mtp button::before{display:none}
+/* เควสชิดซ้าย เปิดกลางจอให้เห็นโลก */
+html.pc #me{width:260px}
+html.pc #obj{left:0;right:auto;top:112px;width:330px;padding:9px 34px 11px 16px;text-align:left;justify-items:start;background:linear-gradient(90deg,#0b0e11a8,#0b0e1180 60%,#0b0e1100)}
+html.pc #bb{left:50%;right:auto;top:18px;width:min(560px,calc(100vw - 660px));transform:translateX(-50%)}
+html.pc #cmb{top:46%}html.pc #toast{top:104px;max-width:min(560px,calc(100vw - 720px))}html.pc #banner{top:190px}
+html.pc #race{top:90px}html.pc body:has(#race:not([hidden])) #toast{top:150px}
+html.pc #dlg{bottom:34px;cursor:pointer}
+html.pc :is(#hud,#panel,#tour) button:hover{filter:brightness(1.18)}html.pc button{cursor:pointer}
+html.pc :is(button,input,select,label.fb):focus-visible{outline:2px solid #ffe0a8;outline-offset:3px}html.pc.gp :is(button,input,select):focus{outline:2px solid #ffe0a8;outline-offset:3px}
+html.pc #dkh{display:block;position:absolute;left:50%;top:62%;transform:translateX(-50%);padding:8px 26px;font-size:16px;color:#fff;background:#0b0e11c8;border-radius:22px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}html.pc #dkh.on{opacity:1}
+html.pc .dks{display:block}.dkr{display:grid;grid-template-columns:130px minmax(0,260px) 52px;gap:14px;align-items:center;justify-content:center;margin:12px 0;font-size:15px;text-align:left}.dkr input{width:100%;accent-color:#d9b57a}.dkr output{font-variant-numeric:tabular-nums;color:var(--gl)}
+.dkt{margin:18px auto 6px;border-collapse:collapse;font-size:15px;text-align:left}.dkt th,.dkt td{padding:6px 18px 6px 0;border-bottom:1px solid #d9b57a2e;font-weight:400}.dkt tr:first-child th{color:var(--gl);font-weight:600}.dkt td{color:#ffe0a8}
+/* จอใหญ่: ขยายปุ่มและตัวหนังสือให้อ่านได้จากระยะโต๊ะ */
+@media(min-width:1700px) and (min-height:900px){html.pc :is(#me,#tr,#obj,#bb,#pad,#use,#mnt,#cmb,#dlg,#toast,#dkh){zoom:1.2}}
+@media(min-width:2300px) and (min-height:1250px){html.pc :is(#me,#tr,#obj,#bb,#pad,#use,#mnt,#cmb,#dlg,#toast,#dkh){zoom:1.5}}
+@media(max-width:1000px){html.pc #pad{gap:13px}html.pc #bb{top:14px;left:300px;right:260px;width:auto;transform:none}html.pc #obj{width:290px}html.pc #toast{max-width:calc(100vw - 620px);min-width:240px}}
+@media(max-height:560px){html.pc #obj{top:100px}html.pc #obj #os{display:none}html.pc #cmb{top:44%}html.pc #banner{top:120px}}
