@@ -16,7 +16,7 @@ import {Serpent,NR,napeOf,CY} from './serpent.js';
 import {swim,ride} from './beast.js';import {Mounts,bpin} from './mounts.js';import {Fowl} from './fowl.js';import * as ASH from './ash.js';import {Deep,PIT} from './deep.js';import {ox,oxFar as oxF,buffalo} from './ox.js';
 const oxFar=(g,k)=>oxF(g,cam.position,k);
 import {HeroShadow} from './hs.js';import {Mixer,loadMot,lib} from './motion.js';import {Persona} from './persona.js';
-import * as SW from './solid.js';import {Contact} from './contact.js';import * as NA from './nature.js';import * as SK from './sky.js';import {Lod,steps} from './lod.js';import * as RT from './roots.js';import * as SC from './scan.js';import {glider,KNAME,KU,ktip3} from './kites.js';import {FlyFX} from './flyfx.js';import {LITE,FELL,lost,reset,mb,lean as slim_} from './lite.js';import {Light} from './light.js';import {ico,mk,dress,pin} from './icon.js';import {Cine} from './cine.js';import {Quest,SIDE,RELIC} from './quest.js';import {Story,CH as CHP,chapter,LAST,WIND} from './story.js';
+import * as SW from './solid.js';import {Contact} from './contact.js';import * as NA from './nature.js';import * as SK from './sky.js';import {Lod,steps} from './lod.js';import * as RT from './roots.js';import * as SC from './scan.js';import {glider,KNAME,KU,ktip3} from './kites.js';import {FlyFX} from './flyfx.js';import {LITE,FELL,lost,reset,mb,lean as slim_} from './lite.js';import {Light} from './light.js';import {ico,mk,dress,pin} from './icon.js';import {Cine} from './cine.js';import {Quest,SIDE,RELIC,silkLamp} from './quest.js';import {Story,CH as CHP,chapter,LAST,WIND} from './story.js';
 const lod=new Lod();let lodK=1;
 const {clamp,lerp,ss,terrainH,G}=W,$=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
 const angD=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
@@ -146,7 +146,16 @@ async function build(){
   await Y();KB.forEach((k,i)=>{const b=peakNear(k[0],k[1],14),m=put(M.bell(1),b[0],b[2]+4.2,b[1]);const fr=new M.B();for(const x of[-1,1])fr.cyl(.12,.16,5,0x9c3426,{x,y:2.3},7);fr.box(3.2,.22,.26,0x9c3426,{y:4.7});fr.box(3.6,.1,.4,0xe9b040,{y:4.85});put(fr.geo(),b[0],b[2]-.4,b[1]);m.userData.sw=0;kbells.push({m,x:b[0],y:b[2],z:b[1]});
     interact(b[0],b[2]+1,b[1],3.2,'สั่นกระดิ่งเขา',()=>{if(!sv.b.includes(i))sv.b.push(i);save();m.userData.sw=1;S.gong(i*2);S.sfx('ring');toast(`กระดิ่งเขา ${sv.b.length}/3`);burst(b[0],b[2]+3,b[1],0xffd86a)},()=>!sv.b.includes(i))});
   // โคมสี่สี
-  await Y();LC.forEach((c,i)=>{const a=i*1.25+.5,x=-800+Math.cos(a)*12.5,z=250+Math.sin(a)*12.5,y=terrainH(x,z),b=new M.B();b.cyl(.5,.7,1.3,0x9a9484,{y:.6},8);b.cyl(.75,.55,.25,0xb9b2a2,{y:1.3},8);put(b.geo(),x,y,z);const l=new T.Mesh(M.lantern(c[1]),new T.MeshLambertMaterial({color:0x777777,vertexColors:true}));W.patch(l.material);l.position.set(x,y+2.02,z);l.scale.setScalar(.62);scene.add(l);put(SC.SP.wlamp,x,y+1.42,z,a,2.35,SC.SCAN);c[2]=l;c[3]=V(x,y+2,z);cols.push([x,z,.7,y+1.5]);
+  await Y();LC.forEach((c,i)=>{const a=i*1.25+.5,x=-800+Math.cos(a)*12.5,z=250+Math.sin(a)*12.5,y=terrainH(x,z),b=new M.B();b.cyl(.5,.7,1.3,0x9a9484,{y:.6},8);b.cyl(.75,.55,.25,0xb9b2a2,{y:1.3},8);put(b.geo(),x,y,z);// Keep the coloured paper outside the frame; the old scan enclosed it.
+    const frame=new M.B();
+    frame.cyl(.15,.33,.32,0x69482a,{y:1.55},10);
+    for(const h of [1.73,2.41])frame.cyl(.22,.22,.065,0xdca644,{y:h},12);
+    frame.cyl(.13,.49,.19,0x57412b,{y:2.54},8);
+    frame.cyl(.025,.115,.22,0xdca644,{y:2.74},8);
+    put(frame.geo(),x,y,z,a);
+    const l=silkLamp(M.lantern(c[1]),c[1],.345);
+    l.position.set(x,y+2.07,z);scene.add(l);c[2]=l;c[3]=l.position;
+    cols.push([x,z,.7,y+1.5]);
     interact(x,y+1,z,2.6,'จุดโคมสี'+c[0],()=>lightLan(i),()=>!lit(2)&&!seq.includes(i)&&seq.length<4)});
   await Y();{const b=new M.B();b.box(1.8,2.3,.4,0x8e8879,{y:1,rx:-.12});b.box(1.4,1.7,.06,0xb9b2a2,{y:1.1,z:.23,rx:-.12});const x=-786,z=232,y=terrainH(x,z);put(b.geo(),x,y,z,.6);cols.push([x,z,.9,y+2]);interact(x,y+1,z,3,'อ่านแผ่นหิน',()=>talk('แผ่นหินโบราณ',['“ตะวันตื่นก่อนใคร ตามด้วยเลือดของแผ่นดิน”','“แล้วฟ้าค่ำจึงมาเยือน สุดท้ายคือดอกบัวขาวที่หุบบาน”']))}
   // ฆ้องนาค
@@ -281,7 +290,7 @@ function poseChar(dt){if(!gl)return;const{w,mx,A}=gl;w.position.copy(hero.positi
 const KC=[[0xe2402c,0xfff1d6],[0x2a4fae,0xe8f2ff],[0xf0a81e,0xfff8d8]];
 function setKite(){if(kite){scene.remove(kite);kite.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.type=='MeshLambertMaterial')o.material.dispose()}})}const k=sv.hero||'kael';kite=glider(k,sv.kite||0);kite.userData.own=k+(sv.kite||0);kite.visible=false;kite.scale.setScalar(.01);kite.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(kite)}
 function vehicle(t,x,y,z,a){const g=t=='boat'?M.boat():buffalo();g.position.set(x,y,z);g.rotation.y=a;scene.add(g);const v={t,g,a,v:0,h:[x,y,z,a],ph:0};VEH.set(g,v);if(t=='buf')BUFS.push(v);const act={x,y:y+1,z,r:t=='boat'?4.4:3,label:t=='boat'?'ขับเรือหางยาว':'ขี่ควาย',fn:()=>{P.ride=v;P.mode=t;C.look=9;S.sfx('ok')},cond:()=>!P.ride,fol:g};acts.push(act)}
-function refresh(){SHR.forEach((s,i)=>{const l=lit(i);beams[i].material.uniforms.c.value.set(l?0x2affc0:0xffb02a);beams[i].material.uniforms.a.value=l?.25:.5});if(lit(2))LC.forEach(c=>c[2].material.emissive.set(c[1]));boost=sv.s.length;$('fc').textContent=sv.f.length;S.setMood(sv.s.length/5);obj()}
+function refresh(){SHR.forEach((s,i)=>{const l=lit(i);beams[i].material.uniforms.c.value.set(l?0x2affc0:0xffb02a);beams[i].material.uniforms.a.value=l?.25:.5});LC.forEach((c,i)=>c[2].userData.setLit(lit(2)||seq.includes(i)));boost=sv.s.length;$('fc').textContent=sv.f.length;S.setMood(sv.s.length/5);obj()}
 const nextS=()=>SHR.findIndex((_,i)=>!lit(i));
 const BAT=k=>{const q=F[FOE[k].at];return{x:q[0],z:q[1]}},ROAD=['golem','wolf','horn','king','colossus'];
 function obj(){let t,s,p=null;const TB=MT&&MT.track(),TK=TB||quest&&quest.track();$('obj').classList.toggle('sq',!!TK);{const c=chapter(sv);$('och').textContent=TB?'สัตว์หิมพานต์':TK?'เควสเสริม':c<5?'บทที่ '+c+' '+CHP[c].n:'';}if(TK){obj.p=TK.p;$('ot').textContent=TK.t;$('os').textContent=TK.s;return}const nb=()=>{let b=null,m=1e9;for(const k of ROAD){if(sv.bk.includes(k)||k=='colossus'&&sv.bk.length<5)continue;const q=BAT(k),d=Math.hypot(q.x-P.pos.x,q.z-P.pos.z)*(k=='king'?1.6:1);if(d<m){m=d;b=k}}return b};
@@ -317,10 +326,22 @@ function burst(x,y,z,c){G.burst.material.color.set(c);G.bv=[...Array(160)].map((
 function light(i){sv.s.push(i);save();const s=SHR[i];bells[i].userData.sw=1;S.gong(-7,.5);S.gong(0,.25);setTimeout(()=>S.sfx('ok'),500);wave.position.set(s.x,s.y+3,s.z);wave.visible=true;wave.userData.t=0;burst(s.x,s.y+4,s.z,0x7affd8);setTimeout(()=>{if(!dlg&&!cine.on&&!race)talk('เสียงลม',[WIND[i]])},4200);banner(s.n,sv.s.length<5?`ลมกลับมา ${sv.s.length} ใน 5 ทิศ`:'ลมครบทั้งห้าทิศ ฆ้องกลางทะเลสาบรออยู่',4200,'bell');P.st=maxSt();refresh()}
 function ringShrine(i){const no=t=>{bells[i].userData.sw=.3;S.sfx('bad');toast(t)};
   if(i==1&&sv.b.length<3)return no(`ระฆังยังเงียบ แตะกระดิ่งบนยอดเขาหินปูนก่อน ${sv.b.length}/3`);
-  if(i==2&&!(seq.length==4))return no('ระฆังยังเงียบ จุดโคมทั้งสี่ให้ถูกลำดับก่อน');
+  if(i==2&&!lanternSolved())return no('ระฆังยังเงียบ จุดโคมทั้งสี่ให้ถูกลำดับก่อน');
   if(i==3){race={i:0,t:75};ring3.forEach((m,k)=>{m.visible=true;m.material.color.set(k?0xffc83a:0x5affd0)});toast('กระโดดจากหน้าผา กางว่าว แล้วร่อนผ่านห่วง');S.sfx('ring');C.yaw=P.yaw=Math.atan2(868-930,-205+250);C.look=9;return}
   light(i)}
-function lightLan(i){seq.push(i);const c=LC[i];c[2].material.emissive.set(c[1]);S.gong(seq.length,.2);burst(c[3].x,c[3].y,c[3].z,c[1]);if(seq.length==4){if(seq.every((v,k)=>v==ORDER[k])){S.sfx('ok');toast('ลำดับถูกต้อง ไปสั่นระฆังกลางศาลได้เลย')}else setTimeout(()=>{seq=[];LC.forEach(c=>c[2].material.emissive.set(0));S.sfx('bad');toast('โคมดับหมด ลองอ่านแผ่นหินอีกครั้ง')},700)}}
+function lanternSolved(){return seq.length===ORDER.length&&ORDER.every((v,k)=>seq[k]===v)}
+function lightLan(i){
+  if(lit(2)||seq.includes(i)||seq.length>=ORDER.length)return;
+  const c=LC[i];seq.push(i);c[2].userData.setLit(true);
+  S.gong(seq.length,.2);burst(c[3].x,c[3].y,c[3].z,c[1]);
+  toast('จุดโคมสี'+c[0]+' · '+seq.length+'/4');
+  if(seq.length!==ORDER.length)return;
+  if(lanternSolved()){S.sfx('ok');toast('ลำดับถูกต้อง ไปสั่นระฆังกลางศาลได้เลย');return}
+  setTimeout(()=>{
+    seq=[];LC.forEach(c=>c[2].userData.setLit(false));
+    S.sfx('bad');toast('ลำดับผิด ลองอ่านแผ่นหินอีกครั้ง');
+  },700);
+}
 function hitGong(){SHR.gong.userData.sw=1;S.gong(-14,.7);S.gong(-7,.3);if(sv.fin){P.mode='naga';nagaOn=true;P.nt=0;toast('กดกระโดดเพื่อปล่อยตัวร่อนลง');return}
   if(sv.s.length<5)return toast(`เสียงฆ้องจมหายไปในน้ำ ต้องปลุกลมให้ครบห้าศาลก่อน (${sv.s.length}/5)`);
   if(fight.boss)return;if(!sv.bk.includes('nakha')){sv.nk=1;save();toast('น้ำในทะเลสาบเริ่มเดือด ถอยออกจากขอบเกาะ');fight.shake(.7);return}freeNaga()}
