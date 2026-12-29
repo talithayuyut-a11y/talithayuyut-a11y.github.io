@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NOMAD HUNT</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0c0711">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NOMAD HUNT"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#0c0711;color:#efe8f6;font:17px/1.5 system-ui,-apple-system,"Noto Sans Thai",sans-serif;display:grid;align-content:center;justify-items:center;padding:24px max(22px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+main{width:min(400px,100%);display:grid;gap:14px}img{width:112px;height:112px;border-radius:24px}h1{font-size:30px;line-height:1.1;margin:0}p{margin:0;color:#c9bad8}
+form{display:grid;gap:10px}label{font-weight:600}input{height:50px;border-radius:10px;border:1px solid #55406a;background:#1b1224;color:#fff;font:inherit;padding:0 14px}
+button{height:54px;border:0;border-radius:12px;background:#9a34ee;color:#fff;font:600 19px/1 inherit;font-family:inherit;cursor:pointer}:focus-visible{outline:3px solid #d9a6ff;outline-offset:2px}#msg{min-height:1.5em;color:#ff8fae}[hidden]{display:none}
+</style></head><body><main>
+<img src="icon.png" alt="" width="112" height="112"><h1>NOMAD HUNT</h1><p id="say">กำลังเปิดเกม</p>
+<form id="f" hidden><label for="c">วางลิงก์เชิญหรือรหัสเชิญ</label><input id="c" autocomplete="off" autocapitalize="off" spellcheck="false"><button>เปิดเกม</button></form><p id="msg" role="alert"></p>
+</main><script>
+{
+const $=(s)=>document.getElementById(s),code=(s)=>(/k=([\w-]{22})/.exec(s)||/^\s*([\w-]{22})\s*$/.exec(s)||[])[1];
+const ask=(m)=>{$('say').textContent='เกมนี้เล่นได้เฉพาะคนที่ได้รับลิงก์เชิญ';$('f').hidden=false;$('msg').textContent=m||''};
+async function go(k){
+  $('msg').textContent='';
+  if(!('serviceWorker' in navigator)){$('say').textContent='เปิดลิงก์นี้ใน Safari หรือ Chrome แบบปกติ';$('msg').textContent='หน้าต่างในแอปแชทและโหมดส่วนตัวเปิดเกมนี้ไม่ได้';return}
+  $('say').textContent='กำลังเปิดเกม';
+  try{
+    await navigator.serviceWorker.register('sw.js',{scope:'./'});
+    const w=(await navigator.serviceWorker.ready).active,ch=new MessageChannel();
+    const r=await new Promise((ok,no)=>{ch.port1.onmessage=(e)=>ok(e.data);setTimeout(no,30000,new Error('timeout'));w.postMessage({k},[ch.port2])});
+    if(r==='bad')return ask('ลิงก์นี้ใช้ไม่ได้แล้ว ขอลิงก์ใหม่จากคนที่เชิญ');
+    if(r!=='ok')throw new Error(r);
+    if(!location.hash.includes('k='))history.replaceState(null,'','#k='+k);
+    let n=0;try{n=+sessionStorage.n||0;sessionStorage.n=n+1}catch{}
+    if(n>3){try{sessionStorage.n=0}catch{}throw new Error('loop')}
+    location.reload();
+  }catch(e){console.error(e);ask('เปิดไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วลองอีกครั้ง')}
+}
+$('f').addEventListener('submit',(e)=>{e.preventDefault();const k=code($('c').value);k?go(k):$('msg').textContent='รหัสไม่ครบ ลองวางทั้งลิงก์'});
+addEventListener('hashchange',()=>{const k=code(location.hash);if(k)go(k)});
+const k=code(location.hash);k?go(k):ask();
+}
+</script></body></html>
