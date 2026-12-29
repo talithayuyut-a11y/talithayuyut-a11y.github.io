@@ -1,3 +1,4 @@
+import {cut,fit} from './atelier.js?v=2951-outfit1';
 // ตัวละครปั้น: โหลดไฟล์แพ็ก สร้างโครงกระดูก แปลงท่าจากตารางข้อต่อของเกม ผ้าและโซ่ไหว
 import * as T from './three.module.min.js';
 import {G} from './world.js';
@@ -136,6 +137,7 @@ export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(asy
     g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,m.N,m.v*4),4,true));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,m.J,m.v*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(buf,m.W,m.v*4),4,true));g.setIndex(new T.BufferAttribute(m.q==2?new Uint16Array(buf,m.I,m.i):new Uint32Array(buf,m.I,m.i),1));g.computeTangents();g.boundingSphere=new T.Sphere(V(0,1,0),4);for(let i=1;i<p.length;i+=3)if(p[i]>hy)hy=p[i];return[m.t,m.hs?hairG(g,m.hs):g]},geos=[];d.geo=null;
   // แบ่งงานเป็นช่วงสั้นๆ ให้เกมวาดเฟรมคั่นได้ ภาพจึงไม่ค้างตอนศัตรูหรือชาวบ้านโผล่
   for(const m of d.meshes){geos.push(mkG(m));await gap()}
+  cut(name,geos,d.bones);
   const tx={};for(const k in d.tex){const ims=await Promise.all(d.tex[k].map(img));if(k=='face')lid=avgC(ims[0])||lid;await gap();d.tex[k]=null;tx[k]=ims.map((i,q)=>tex(i,q==0,LQ==0&&i.width>512?2:LQ==1&&i.width>1024?(k=='suit'&&KD[name]>3?.5:1):0))}
   for(const k in tx){await gap();let A=0,U=0;for(let i=0;i<geos.length;i++){const t=geos[i][0];if(({wpn:'arm',deck:'arm',chn:'arm',hdc:'hd',hair:'-'}[t]||t)!=k)continue;const g=geos[i][1],p=g.attributes.position.array,u=g.attributes.uv.array,I=g.index.array;for(let j=0;j<I.length;j+=9){const a=I[j]*3,b=I[j+1]*3,c=I[j+2]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];A+=Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);const d=a/3*2,e=b/3*2,f=c/3*2;U+=Math.abs((u[e]-u[d])*(u[f+1]-u[d+1])-(u[f]-u[d])*(u[e+1]-u[d+1]))}}tx[k].ds=U>0?Math.sqrt(A/U):0}
   // โมเดลเบาสำหรับตัวที่อยู่ไกล (ไม่ทำกับผมและผ้าที่เป็นแผ่นโปร่ง)
@@ -156,6 +158,7 @@ export class Actor{
     this.sk=new T.Skeleton(this.list,a.bones.map(b=>b.m.clone().invert()));const M={};const SC=SWC[a.name]||{};this.sws=[];this.uF={value:0};const mk=(k,w,t)=>{const c=t&&SC[t],y=k+w+(c?t:'');return M[y]||(M[y]=mat(a.tx[k],k=='clo'||k=='hair',w=='w'||w===1||w===true?this.uw:this.u,{dbl:k=='gar'||k=='suit'||k=='arm'&&a.name=='wolf',name:a.name,ds:w=='h'?0:a.tx[k].ds,sz:this.sc,face:k=='face'||k=='eye',fd:this.uF,pt:k,hr:w=='h',sw:c&&this.swU(c)}))};this.M=M;this.parts={};
     // ตัดทิ้งเมื่ออยู่นอกจอ: ทรงกลมครอบท่าใหญ่สุด (หน่วยโมเดล) ประหยัดดรอว์คอลและเงา; นาคตัวยาวไม่ตัด
     const cull=o.cull??a.name!='nakha',bs=new T.Sphere(V(0,1.1,0),3.6);for(const[t,g]of a.geos){const k={wpn:'arm',deck:'arm',chn:'arm',hdc:'hd',hair:a.tx.hair?'hair':a.tx.clo?'clo':'arm'}[t]||t;const m=new T.SkinnedMesh(g,mk(k,t=='wpn'?1:t=='hair'?'h':0,t));m.bind(this.sk,new T.Matrix4());m.frustumCulled=cull;if(cull)m.boundingSphere=bs;m.castShadow=t!='hair'||HSH.has(a.name);m.receiveShadow=true;this.root.add(m);this.parts[t]=m}
+    fit(this);
     const R=n=>this.B[n]?.userData;this.hum=!!R('thigh_l');this.chains=[];this.up=0;this.shift=0;
     if(this.hum){this.AL={};this.AF={};this.IR={};for(const b of this.list)this.IR[b.name]=b.userData.q.clone().invert();for(const s of['l','r'])for(const[a_,b_,k]of[['upperarm','lowerarm',.8],['lowerarm','hand',.8],['thigh','calf',.55],['calf','foot',.55]]){const d=v1.copy(R(b_+'_'+s).pos).sub(R(a_+'_'+s).pos).normalize();this.AL[a_+'_'+s]=new T.Quaternion().slerp(q1.setFromUnitVectors(d,Dn),k);this.AF[a_+'_'+s]=new T.Quaternion().slerp(q1,k==.8?.90:.86)}
       this.k=R('pelvis').pos.y/.82;for(const n in this.meta.chains||{}){const L=this.meta.chains[n].filter(x=>this.B[x]);if(L.length>1)this.chains.push(this.mkChain(n,L))}}
@@ -259,7 +262,9 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
   // หมุนอาวุธให้ชี้ w หันคม e (พิกัดอก)
   aim(w,e,o){const s=this.meta.sword;if(!s)return o.identity();ia.set(s[3],s[5],-s[4]).normalize();ib.set(s[6],s[8],-s[7]);bas(ia,ib,m1);ic.fromArray(w).normalize();id.fromArray(e||[0,1,0]);if(Math.abs(ic.dot(id))>.97*id.length())id.set(0,.3,1);bas(ic,id,m3);return o.setFromRotationMatrix(m3.multiply(m1.transpose()))}
   // เดินค่าท่าเข้าหาเป้าหมาย แล้ววางท่า: tb ตารางข้อต่อ, r/w/e มือขวาและทิศอาวุธ, l มือซ้าย [x,y,z] หรือระยะจับบนด้าม
-  drive(dt,tb,g={},o={}){const c=this.c??={},cv=this.cv??={},rate=g.rate||14,zz=1.5,lr=o.legs||14;for(const n in tb)c[n]??=[0,0,0];for(const n in c){const q=c[n],v=cv[n]??=[0,0,0],k=/leg|shin|foot/.test(n)?lr:rate,a=tb[n];for(let i=0;i<3;i++){const x=q[i],gt=a?a[i]||0:0,w=k*zz,h=dt*w*w,d=1/(1+2*dt*w+dt*h);q[i]=((1+2*dt*w)*x+dt*v[i]+dt*h*gt)*d;v[i]=(v[i]+h*(gt-x))*d}}
+  drive(dt,tb,g={},o={}){
+    if(this.name==='nyx'&&g.r&&g.l==null&&!g.stow&&g.r[1]<1.1)g={...g,l:[.385,.982,.18]};
+    const c=this.c??={},cv=this.cv??={},rate=g.rate||14,zz=1.5,lr=o.legs||14;for(const n in tb)c[n]??=[0,0,0];for(const n in c){const q=c[n],v=cv[n]??=[0,0,0],k=/leg|shin|foot/.test(n)?lr:rate,a=tb[n];for(let i=0;i<3;i++){const x=q[i],gt=a?a[i]||0:0,w=k*zz,h=dt*w*w,d=1/(1+2*dt*w+dt*h);q[i]=((1+2*dt*w)*x+dt*v[i]+dt*h*gt)*d;v[i]=(v[i]+h*(gt-x))*d}}
     const I=this.I??={r:{k:0,p:V(-.3,1.1,.2),q:new T.Quaternion(),v:V(),w:V()},l:{k:0,p:V(.3,1.1,.2),grip:null,v:V(),gv:0}};const f=1-Math.exp(-rate*dt),kk=(a,b)=>a+(b-a)*(1-Math.exp(-10*dt)),kl=(a,b)=>{if(rate>=9)return I.l.kt=kk(a,b);I.l.kt=(I.l.kt??a)+(b-(I.l.kt??a))*(1-Math.exp(-7*dt));return a+(I.l.kt-a)*(1-Math.exp(-9*dt))};
     const nz=(v,sd)=>{ia.fromArray(v);if(g.n){const S=this.B['upperarm_'+sd].userData.pos,L=this.AR??=S.distanceTo(this.B['lowerarm_'+sd].userData.pos)+this.B['lowerarm_'+sd].userData.pos.distanceTo(this.B['hand_'+sd].userData.pos);ia.multiplyScalar(L).add(S)}return ia};
     // มือเคลื่อนเป็นเส้นโค้งรอบหัวไหล่ มีออกตัวและส่งแรงต่อ
@@ -305,7 +310,7 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
   shadow(on){if(this.shw===on)return;this.shw=on;for(const t in this.parts)this.parts[t].castShadow=on&&t!='hair'}
   flash(r,g,b){this.fl=1;this.fc=[r,g,b]}
   tick(dt){const L=globalThis.__nfxL;if(L){const k=Math.min(3,L.k)*.3;XC.value.set(L.c.r*k,L.c.g*k,L.c.b*k);XP.value.set(L.p.x,L.p.y,L.p.z,L.r)}if(this.fl>0){this.fl=Math.max(0,this.fl-dt*7);const k=this.fl**2;this.u.uFl.value.set(this.fc[0]*k,this.fc[1]*k,this.fc[2]*k)}}
-  dispose(){if(!this.off){this.off=1;use(this.name,-1)}const d=this.g.userData;d.off=1;this.g.removeFromParent();const go=()=>{for(const k in this.M)this.M[k].dispose();this.sk.dispose()};d.prep?setTimeout(go,15000):go()}
+  dispose(){if(!this.off){this.off=1;use(this.name,-1)}const d=this.g.userData;d.off=1;this.g.removeFromParent();const go=()=>{this.atelier?.();for(const k in this.M)this.M[k].dispose();this.sk.dispose()};d.prep?setTimeout(go,15000):go()}
 }
 const MW1={leg:1,tor:1,arm:[1,1]},ARMS=[['L','r',CH.cr,CH.ar,CH.fr,CH.hr,0],['R','l',CH.cl,CH.al,CH.fl,CH.hl,1]],LEGS=[['L','r',CH.tr,CH.sr,CH.or,CH.br],['R','l',CH.tl,CH.sl,CH.ol,CH.bl]],mkF=()=>({qt:new T.Quaternion(),qc:new T.Quaternion(),qf:new T.Quaternion(),h:V(),k:V(),a:V(),c:V(),lo:0,g:0}),qm=new T.Quaternion(),qi=new T.Quaternion(),qh=new T.Quaternion();
 const m2=new T.Matrix4(),m3=new T.Matrix4(),ia=V(),ib=V(),ic=V(),id=V(),ie=V(),bx=V(),by=V(),bz=V();
