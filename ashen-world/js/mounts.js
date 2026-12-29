@@ -40,7 +40,7 @@ export class Mounts{
     if(m.p>=1){this.tm=null;e.hidden=true;b.st='ride';b.act={n:'rear',t:0,d:1.3};const sv=c.sv;sv.mt.push(b.k);sv.ma=b.k;c.save();c.banner(b.s.n+' ยอมให้เจ้าขี่แล้ว',`สัตว์หิมพานต์ ${sv.mt.length}/${BK.length} · กดปุ่มรูปสัตว์เพื่อเรียกได้ทุกที่`,5200);c.S.sfx('ok');c.S.gong(4,.3);c.S.cue('mroar_'+b.k);c.fight().fx.cast('nova3',{from:b.g.position,to:b.g.position,el:s.el,R:6,ground:b.y});this.ui()}
     else if(m.g<=0||c.fight().hp<=0){this.tm=null;e.hidden=true;this.off(1);c.toast(b.s.n+'สลัดเจ้าตกจากหลัง รอให้มันสงบแล้วย่องเข้าไปใหม่',4200);c.S.hit('big',.6);c.fight().shake(.6)}}
   // ---------- คุมตอนขี่ (เรียกจากขั้นเดินของเกม) ----------
-  step(dt,o){const c=this.c,P=c.P,b=this.r,s=b.s;if(!b)return;this.cdT=max(0,this.cdT-dt);if(this.tm){this.tameStep(dt,o.ix);if(!this.r)return;this.move(b,dt,{hold:1});this.seat(b);return}
+  step(dt,o){const c=this.c,P=c.P,b=this.r;if(!b)return;const s=b.s;this.cdT=max(0,this.cdT-dt);if(this.tm){this.tameStep(dt,o.ix);if(!this.r)return;this.move(b,dt,{hold:1});this.seat(b);return}
     if(c.inp.use){c.inp.use=false;this.off(0);return}
     const K=1+.05*(this.lv(b.k)-1);this.dd=(this.dd||0)+b.v*dt;if(this.dd>40){this.grow(b.k,this.dd);this.dd=0;if((this.ds=(this.ds||0)+1)%10==0)c.save()}const mag=o.mag,want=o.want;let mx=0,dash=b.act&&b.act.n=='charge'?1:0;
     if(b.fly){// บิน
@@ -51,10 +51,10 @@ export class Mounts{
   puff(b,k){const c=this.c;c.prim().dustRing(b.g.position.clone(),1.6*k,.8)}
   move(b,dt,o){const c=this.c,p=b.g.position,s=b.s,q=this.tv??=V(),n=max(1,Math.ceil(b.v*dt/.4)),fx=sin(b.a),fz=cos(b.a);let blk=0;for(let i=0;i<n;i++){const ox=p.x,oz=p.z,nx=p.x+fx*b.v*dt/n,nz=p.z+fz*b.v*dt/n;q.set(nx+fx*1.0*s.sc,b.y,nz+fz*1.0*s.sc);const ax=q.x,az=q.z;c.push(q,.7);let dx=q.x-ax,dz=q.z-az;q.set(nx+dx,b.y,nz+dz);c.push(q,.7);const g=this.floor(b,q.x+fx*.5,q.z+fz*.5,b.y),lim=b.fly||b.air>.1?3:1.7;if(g-b.y>lim){blk=1;break}p.x=q.x;p.z=q.z;const sl=hypot(q.x-nx,q.z-nz);if(sl>.02)b.v*=1-min(.5,sl*1.2)*(b.act&&b.act.n=='charge'?.2:1)}if(blk){b.v*=.35;if(b.fly){b.vy=max(b.vy,5)}}
     const R=hypot(p.x,p.z);if(R>1480){p.x*=1480/R;p.z*=1480/R}
-    const g=this.floor(b,p.x,p.z,b.y);b.gy=g;if(b.fly){b.y+=b.vy*dt;b.air=1;if(b.y<=g+.05){b.y=g;if(b.vy<=.5&&(b.st!='leave')){b.fly=0;b.air=0;b.vy=0;b.v=min(b.v,s.r);c.S.hit('big',.25);this.puff(b,1.6)}else b.vy=max(b.vy,0)}}
-    else if(b.vy>0||b.y>g+.35+b.v*dt*1.3){b.vy-=(b.jump&&b.vy>0?21:26)*dt;b.y+=b.vy*dt;b.air=1;if(b.y<=g){const k=cl((-b.vy-5)/20);b.y=g;b.vy=0;b.air=0;b.jump=0;b.ld=.25+k*.5;if(k>.15&&this.r==b){c.fight().shake(.15+k*.4);c.S.hit('big',.2+k*.4);this.puff(b,1.2+k)}else if(k>.05)this.puff(b,.8)}}
+    const g=this.floor(b,p.x,p.z,b.y);b.gy=g;if(b.fly){b.y+=b.vy*dt;b.air=1;if(b.y<=g+.05){b.y=g;if(b.vy<=.5&&(b.st!='leave')){b.ld=.16+cl(-b.vy/24)*.26;b.fly=0;b.air=0;b.vy=0;b.v=min(b.v,s.r);c.S.hit('big',.25);this.puff(b,1.6)}else b.vy=max(b.vy,0)}}
+    else if(b.air||b.vy>0||b.y>g+.35+b.v*dt*1.3){b.vy-=(b.jump&&b.vy>0?21:26)*dt;b.y+=b.vy*dt;b.air=1;if(b.y<=g){const k=cl((-b.vy-5)/20);b.y=g;b.vy=0;b.air=0;b.jump=0;b.ld=.25+k*.5;if(k>.15&&this.r==b){c.fight().shake(.15+k*.4);c.S.hit('big',.2+k*.4);this.puff(b,1.2+k)}else if(k>.05)this.puff(b,.8)}}
     else{b.y+=cl(g-b.y,-(7+b.v*1.8)*dt,(5+b.v*1.7)*dt);b.air=0;b.vy=0}p.y=b.y;b.g.rotation.y=b.a}
-  seat(b){const P=this.c.P,B=b.A.B.root;b.g.updateMatrixWorld(true);B.localToWorld(b.seat.copy(b.sl));P.yaw=b.a;this.up=max(0,(this.up||0)-.016);const y=b.seat.y-this.hp;if(this.up>0&&this.from){const k=1-this.up/.25;P.pos.lerpVectors(this.from,V(b.seat.x,y,b.seat.z),k);P.pos.y+=sin(k*PI)*.7}else P.pos.set(b.seat.x,y,b.seat.z);P.vel.set(sin(b.a)*b.v,b.vy,cos(b.a)*b.v);P.st=min(this.c.maxSt(),P.st+.4)}
+  seat(b){const P=this.c.P,B=b.A.B.root;b.g.updateMatrixWorld(true);B.localToWorld(b.seat.copy(b.sl));P.yaw=b.a;const y=b.seat.y-this.hp;if(this.up>0&&this.from){const k=1-this.up/.25;P.pos.lerpVectors(this.from,V(b.seat.x,y,b.seat.z),k);P.pos.y+=sin(k*PI)*.7}else P.pos.set(b.seat.x,y,b.seat.z);P.vel.set(sin(b.a)*b.v,b.vy,cos(b.a)*b.v);P.st=min(this.c.maxSt(),P.st+.4)}
   // ---------- ท่าโจมตีของสัตว์ ----------
   cmd(k){const b=this.r,c=this.c;if(!b||this.tm)return;const s=b.s,F_=c.fight(),LV=this.lv(b.k),F=Object.create(F_,{area:{value:(q,r,d,o)=>{const n=F_.area(q,r,d*(1+.15*(LV-1)),o);if(n)this.grow(b.k,60*n);return n}}}),p=b.g.position,fw=(d,y=0)=>V(p.x+sin(b.a)*d,b.y+y,p.z+cos(b.a)*d);if(k=='dodge'){if(c.P.st<18||b.dT>0)return;c.P.st-=18;b.dT=1.1;b.v=max(b.v,b.fly?s.fs[1]*1.25:s.r*1.25);if(b.fly)b.vy=max(b.vy,-1);c.S.hit('dodge');this.puff(b,1.6);F_.inv=max(F_.inv||0,.4);return}
     if(b.act&&b.act.t<b.act.d*.75)return;const later=(t,f)=>setTimeout(()=>{if(this.r==b&&!c.paused())f()},t*1000);
@@ -77,9 +77,23 @@ export class Mounts{
     else if(b.st=='leave'){want=to+PI;v=s.fly?s.fs[0]:s.r*.8;if(s.fly&&!b.fly){b.fly=1;b.vy=6;b.y+=.3}b.vyT=6;b.fade=cl((b.t-1.2)/1.1);if(b.t>2.4||D>130)return this.drop(b)}
     if(b.fly){b.vy=dm(b.vy,b.vyT??-4,2,dt);b.flap=dm(b.flap,b.vy>1?1:b.vy<-3?.2:.5,3,dt)}
     b.v=dm(b.v,v,v>b.v?2.2:3,dt);let tr=0;if(want!=null)tr=cl(wr(want-b.a)*3,-1,1)*(b.fly?1.4:s.t);b.turn=dm(b.turn,tr,6,dt);b.a+=b.turn*dt;if(D<130||b.v>.1||b.fly)this.move(b,dt,{})}
-  pose(b,dt){const c=this.c,S=b.S,A=b.A,p=b.g.position,s=b.s,cy=cos(b.a),sy=sin(b.a),k=s.sc,a=b.act;S.v=b.v;S.turn=b.turn;S.air=b.fly?0:b.air;S.fly=b.fly?1:0;S.vy=b.vy;S.flap=b.flap;S.idle=!b.lk&&b.v<.4&&b.st!='tame'&&!a;S.graze=b.st=='wild'?1:.0;S.lk=b.lk;S.ear=b.al>.3?1:0;S.shut=b.st!='tame'&&!a?1:0;S.up=S.kick=S.jaw=S.nk=S.trunk=S.pit=S.roll=S.brake=0;S.dive=b.fly&&b.vy<-2.5&&b.v>22?1:0;S.gr=b.D==null||b.D<38||this.r==b?(x,z)=>{const X=p.x+(x*cy+z*sy)*k,Z=p.z+(-x*sy+z*cy)*k;return(this.floor(b,X,Z,b.y)-b.y)/k}:null;
-    if(b.ld>0){b.ld-=dt;S.dy=-b.ld*.35;S.pit=b.ld*.12}else S.dy=0;b.dT=max(0,(b.dT||0)-dt);
+  pose(b,dt){const c=this.c,S=b.S,A=b.A,p=b.g.position,s=b.s,cy=cos(b.a),sy=sin(b.a),k=s.sc,a=b.act;S.v=b.v;S.turn=b.turn;S.air=b.fly?0:b.air;S.fly=b.fly?1:0;S.vy=b.vy;S.flap=b.flap;S.idle=!b.lk&&b.v<.4&&b.st!='tame'&&!a;S.graze=b.st=='wild'?1:.0;S.lk=b.lk;S.ear=b.al>.3?1:0;S.shut=b.st!='tame'&&!a?1:0;S.up=S.kick=S.jaw=S.nk=S.trunk=S.pit=S.roll=S.brake=0;S.dive=b.fly&&b.vy<-2.5&&b.v>22?1:0;S.gr=b.D==null||b.D<38||this.r==b?(x,z)=>{const X=p.x+(x*cy+z*sy)*k,Z=p.z+(-x*sy+z*cy)*k;return(this.floor(b,X,Z,b.y)-b.y)/k+sin(b.sx||0)*z}:null;
+    if(b.ld>0){b.ld=max(0,b.ld-dt);S.dy=-b.ld*.35;S.pit=b.ld*.12}else S.dy=0;b.dT=max(0,(b.dT||0)-dt);
     if(a){a.t+=dt;const u=a.t/a.d,e=sm(0,.28,u)*(1-sm(.6,1,u));if(a.n=='rear'){const q=a.slam?sm(0,.35,u)*(1-sm(.55,.70,u)):e;S.up=q*(s.fly?1.2:.95);S.jaw=q;S.nk=a.slam&&u>.6?.4*(1-u):-.1;S.trunk=q}else if(a.n=='kick'){S.kick=e*1.1;S.nk=e*.8;S.up=s.fly?e*.6:0;S.jaw=e*.6}else if(a.n=='bite'){const w=sm(0,.3,u)*(1-sm(.3,.5,u)),h=sm(.32,.46,u)*(1-sm(.6,1,u));S.nk=-.55*w+.75*h;S.jaw=w*.9+h*.2;S.up=.16*w;S.trunk=w*1.2-h*.5;S.pit=.10*h}else if(a.n=='peck'){const w=sm(0,.3,u)*(1-sm(.3,.5,u)),h=sm(.32,.46,u)*(1-sm(.6,1,u));S.nk=-.5*w+1.15*h;S.jaw=w*.8;S.trunk=w*1.4-h*.8}else if(a.n=='roar'){S.up=e*.22;S.nk=-.35*e;S.jaw=e*1.15;S.roll=sin(a.t*46)*.012*e;S.trunk=e}else if(a.n=='charge'){S.nk=e*.95;S.trunk=e*1.25;S.pit=.05*e}else if(a.n=='feather'||a.n=='gust'){S.up=e;S.flap=1;S.jaw=e*.8;S.trunk=e;S.brake=b.fly?e:0;S.nk=-.25*e}if(u>=1)b.act=null}
+    // Impact at 0.24 s, matching the existing hit timer. No change to damage.
+    S.paw=S.lift=S.sweep=0;
+    if(a&&(a.n==='bite'||a.n==='peck')){
+      const u=cl(a.t/a.d),wind=sm(0,.23,u)*(1-sm(.23,.42,u)),hit=sm(.21,.4,u)*(1-sm(.43,.94,u));
+      if(b.k==='ratcha'){
+        S.paw=wind;S.lift=hit;S.roll+=.10*wind-.11*hit;
+        S.up=.23*wind+.10*hit;S.nk=-.15*wind+.31*hit;
+      }else if(b.k==='kotcha'){
+        S.nk=.39*wind-.55*hit;S.pit=.11*wind-.14*hit;
+        S.trunk=.30*wind+.68*hit;S.jaw=.28*hit;
+      }else if(b.k==='hasadi'){
+        S.sweep=.58*wind-.75*hit;S.trunk=.58*wind-.24*hit;S.nk=.42*hit;
+      }
+    }
     if(b.st=='tame'&&this.tm){const d=this.tm.d;S.roll+=-d*.20;S.pit+=sin(b.t*9)*.05;S.jaw=max(S.jaw,.5);if(s.fly){S.up=max(S.up,.7);S.flap=1}}
     b.t0=(b.t0||0)+dt;b.rig.update(dt,S);
     // เอียงตามพื้น
@@ -87,9 +101,9 @@ export class Mounts{
   // เรียกทุกเฟรมจาก world(): เลี้ยงตัวที่อยู่ใกล้ และวางผู้ขี่บนอาน
   frame(dt){const c=this.c,P=c.P;this.t+=dt;if(this.r&&P.mode!='beast'){const b=this.r;this.r=null;if(P.ride===b)P.ride=null;b.st='stay';b.t=0;b.act=null;if(this.tm){this.tm=null;$('tm').hidden=true;b.st=this.has(b.k)?'stay':'wild'}this.ui()}for(const w of this.W){if(this.has(w.k)||w.w||this.L.some(b=>b.k==w.k))continue;let d=1e9,q=null;for(const h of BT[w.k].h){const e=hypot(h[0]-P.pos.x,h[1]-P.pos.z);if(e<d){d=e;q=h}}if(d<(c.Q>1?150:120)&&!this.tm){w.w=1;this.spawn(w.k,q[0],q[1],random()*TAU,'wild').then(()=>w.w=0).catch(e=>{console.warn('beast',e);w.w=2;setTimeout(()=>w.w=0,15000)})}}
     for(const b of[...this.L]){const p=b.g.position,D=b.D=hypot(P.pos.x-p.x,P.pos.z-p.z);if(b.st=='wild'&&D>(c.Q>1?230:180)){this.drop(b);continue}if(this.r!=b&&dt>0)this.ai(b,dt);if(!this.L.includes(b))continue;const cd=c.cam.position.distanceTo(p);b.A.lod(cd/c.lodK());if(cd>90&&(b.sk=!b.sk)&&this.r!=b)continue;this.pose(b,cd>90&&this.r!=b?dt*2:dt);
-      const r=b.rig;if(r.step!=b.fs&&D<40){b.fs=r.step;const v=b.v;if(this.r==b||D<18){c.S.foot(cl(v/14,.25,1));if(v>9&&c.Q>0&&!b.fly){const wt=c.terrainH(p.x,p.z)<-.1&&p.y<.3;if(wt)c.prim().splash(V(p.x,.05,p.z),cl(v*.05,.6,1.6));else c.prim().dust(V(p.x-sin(b.a)*.6,b.y+.05,p.z-cos(b.a)*.6),2,{r:.4,spd:[.6,2],up:[.3,1.2],size:[.35,.95],life:[.5,1.1],thin:.35})}}}
-      if(b.fly&&D<60){const w=cos(b.rig.wp);if(w<-.2&&b.wq>0){c.S.cue('wing')}b.wq=w}}
-    if(this.r&&P.mode=='beast'){const b=this.r;this.seat(b);const h=c.fight().h;if(h&&h.B.pelvis){const y=h.B.pelvis.getWorldPosition(this.pv??=V()).y-h.g.position.y;if(y>.2&&y<1.4)this.hp=dm(this.hp,y-.13,6,dt)}this.rx=dm(this.rx,-.0+(b.act&&b.act.n=='rear'?.30:0)+(b.fly?.16:min(b.v,20)*.010),8,dt);this.rz=dm(this.rz,cl(-(b.turn)*min(b.v,16)*.018,-.25,.25)-(this.tm?this.tm.d*-.22:0),7,dt)}
+      const r=b.rig;if(b.fs==null)b.fs=r.step;if(r.step!=b.fs&&D<40&&!b.fly&&!b.air){b.fs=r.step;const v=b.v;if(this.r==b||D<18){c.S.foot(cl(v/14,.25,1));if(v>9&&c.Q>0&&!b.fly){const wt=c.terrainH(p.x,p.z)<-.1&&p.y<.3;if(wt)c.prim().splash(V(p.x,.05,p.z),cl(v*.05,.6,1.6));else c.prim().dust(V(p.x-sin(b.a)*.6,b.y+.05,p.z-cos(b.a)*.6),2,{r:.4,spd:[.6,2],up:[.3,1.2],size:[.35,.95],life:[.5,1.1],thin:.35})}}}
+      if(b.fly&&D<60){const w=cos(b.rig.wp);if(w<0&&b.wq>=0&&b.flap>.22){c.S.cue('wing')}b.wq=w}}
+    if(this.r&&P.mode=='beast'){const b=this.r;this.up=max(0,(this.up||0)-dt);this.seat(b);const h=c.fight().h;if(h&&h.B.pelvis){const y=h.B.pelvis.getWorldPosition(this.pv??=V()).y-h.g.position.y;if(y>.2&&y<1.4)this.hp=dm(this.hp,y-.13,6,dt)}this.rx=dm(this.rx,-.0+(b.act&&b.act.n=='rear'?.30:0)+(b.fly?.16:min(b.v,20)*.010),8,dt);this.rz=dm(this.rz,cl(-(b.turn)*min(b.v,16)*.018,-.25,.25)-(this.tm?this.tm.d*-.22:0),7,dt)}
     if((this.ut=(this.ut||0)-dt)<0){this.ut=.2;this.ui()}}
   ui(){if(!this.tm)document.body.classList.remove('tmg');const c=this.c,m=$('mnt'),k=c.sv.ma,on=!!k&&!this.r&&!this.tm&&!c.P.ride&&c.P.mode!='naga';m.hidden=!on;if(this.r||!on)$('mtp').hidden=true;if(k&&this.ui0!=k){this.ui0=k;m.firstElementChild.src='ui/bt_'+k+'.webp';m.style.setProperty('--bc',BT[k].col)}document.body.classList.toggle('mtd',!!this.r);if(this.r){$('skl').textContent=this.r.s.sk;const e=$('skb');e.style.setProperty('--cd',cl(this.cdT/this.r.s.cd).toFixed(2));e.classList.toggle('wait',this.cdT>0)}else if(this.was){$('skl').textContent=c.sv.hero=='vex'?'เด็ค':'สกิล'}this.was=!!this.r}
   // การ์ดในเมนู
