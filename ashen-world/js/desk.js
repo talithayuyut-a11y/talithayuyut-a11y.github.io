@@ -1,7 +1,7 @@
 // เล่นบนคอม: ล็อกเมาส์หันกล้อง ซูมด้วยล้อ จอยเกม แถบสกิลแบบคอม เต็มจอ และตั้งค่า
 // ไฟล์นี้อ่านเกมผ่าน window.game อย่างเดียว มือถือไม่ถูกแตะ: ทุกอย่างทำงานเมื่อ html มีคลาส pc
 const $=i=>document.getElementById(i),H=document.documentElement,cv=$('cv');
-const KEY='ashen-desk',O={s:1,inv:0,pad:1,zm:1};try{Object.assign(O,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const KEY='ashen-desk',O={s:1,inv:0,pad:1,zm:1,fs:1};try{Object.assign(O,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 for(const[k,a,b,d]of[['s',.3,2.5,1],['pad',.3,2.5,1],['zm',.6,1.6,1]])O[k]=Number.isFinite(+O[k])?Math.min(b,Math.max(a,+O[k])):d;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch{}};
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
@@ -32,8 +32,8 @@ function setPc(on){if(on==pc)return;pc=on;H.classList.toggle('pc',on);
 // ---------- ล็อกเมาส์ ----------
 const pill=el('div','dkh');pill.id='dkh';pill.setAttribute('role','status');$('hud').append(pill);
 function say(t){if(pill.textContent!==t)pill.textContent=t;pill.classList.toggle('on',!!t)}
-function bad(){if(++fails>=2&&!L0){noLock=1}}
-function lock(){if(!pc||noLock||locked()||!cv.requestPointerLock)return;mine=performance.now();try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(e=>{if(/sandbox|NotSupported/i.test(e&&(e.name+e.message)||''))noLock=1;else bad()})}catch{bad()}}
+let byHand=0;function bad(){if(byHand&&++fails>=2&&!L0)noLock=1}
+function lock(h){byHand=h?1:0;if(!pc||noLock||locked()||!cv.requestPointerLock)return;mine=performance.now();try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(e=>{if(/sandbox|NotSupported/i.test(e&&(e.name+e.message)||''))noLock=1;else bad()})}catch{bad()}}
 if(!cv.requestPointerLock)noLock=1;
 document.addEventListener('pointerlockerror',()=>{if(!L0&&performance.now()-mine<2000)bad()});
 document.addEventListener('pointerlockchange',()=>{if(locked()){L0=1;fails=0;autoOff=0;return}fire=0;if(autoOff){autoOff=0;return}
@@ -50,7 +50,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'){if(e.pointerType==
   if(G.paused||story())return;stop(e);
   if(ult())return;
   if(G.dlg){G.next();return}
-  if(!locked()&&!noLock){lock();if(!noLock)return}
+  if(back&&!fsEl())enter();if(!locked()&&!noLock){lock(1);if(!noLock)return}
   if(locked()){press(e.button);return}
   // เบราว์เซอร์ไม่ให้ล็อกเมาส์: ลากปุ่มไหนก็ได้เพื่อหันกล้อง คลิกสั้นคือสั่งท่า
   drag={x:e.clientX,y:e.clientY,b:e.button,t:performance.now()};moved=0;try{cv.setPointerCapture(e.pointerId)}catch{}},true);
@@ -106,9 +106,14 @@ function pads(dt){let p=null;try{for(const q of navigator.getGamepads?navigator.
     else if(MAP[i])send(MAP[i])}}
 
 // ---------- เต็มจอ ----------
+// กดเริ่มเกมแล้วเต็มจอเอง (คอมและ Android) · iPhone เต็มจอได้ทางเดียวคือเพิ่มไปหน้าจอโฮม
+// จอง Esc ไว้ให้เปิดเมนูโดยไม่หลุดเต็มจอ กด Esc ค้างคือออกจริง เบราว์เซอร์ที่จองไม่ได้จะกลับเต็มจอให้ตอนคลิกเล่นต่อ
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFs=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-async function full(){try{if(fsEl())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await(H.requestFullscreen||H.webkitRequestFullscreen).call(H);if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['KeyW','KeyS','KeyD','KeyR','Tab']).catch(()=>{})}}catch{fsb.textContent='หน้านี้เปิดเต็มจอไม่ได้ กด F11 แทน'}}
-document.addEventListener('fullscreenchange',()=>{fsb.textContent=fsEl()?'ออกจากเต็มจอ':'เล่นเต็มจอ'});
+let escK=0,back=0,wantOut=0;
+async function enter(){back=0;if(!canFs||fsEl())return!!fsEl();try{await(H.requestFullscreen||H.webkitRequestFullscreen).call(H,{navigationUI:'hide'});escK=0;if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape','KeyW','KeyS','KeyD','KeyR','Tab']).then(()=>{escK=1},()=>{});return true}catch{return false}}
+async function full(){if(fsEl()){wantOut=1;O.fs=0;keep();await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{O.fs=1;keep();if(!await enter())fsb.textContent='หน้านี้เปิดเต็มจอไม่ได้ กด F11 แทน'}}
+$('go').addEventListener('click',()=>{if(O.fs&&(pc||/Android/.test(navigator.userAgent))&&/เริ่มเกม|เล่นต่อ/.test($('go').textContent))enter()});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const on=!!fsEl();fsb.textContent=on?'ออกจากเต็มจอ':'เล่นเต็มจอ';if(!on){back=!wantOut&&!escK&&O.fs&&live()?1:0;wantOut=0;if(navigator.keyboard&&navigator.keyboard.unlock)navigator.keyboard.unlock()}});
 
 // ---------- หน้าตั้งค่า ----------
 const box=el('div','dks'),fsb=el('button','','เล่นเต็มจอ');fsb.onclick=full;
@@ -138,5 +143,5 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,Math.max(0,(t
 let hint=0,L1=0;
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)setPc(true);
 addEventListener('blur',()=>{fire=0;drag=null});
-window.__desk={get o(){return O},get s(){return{pc,dev,noLock,locked:locked(),fire}}};
+window.__desk={get o(){return O},get s(){return{full:!!fsEl(),back,pc,dev,noLock,locked:locked(),fire}}};
 requestAnimationFrame(tick);

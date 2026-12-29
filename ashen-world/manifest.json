@@ -1,1 +1,59 @@
-{"id": "/ashen-world/", "name": "THE ASHEN WORLD: ECHOES OF RUIN", "short_name": "Ashen World", "lang": "th", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0b0e11", "theme_color": "#0b0e11", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+ "id": "/ashen-world/",
+ "name": "THE ASHEN WORLD: ECHOES OF RUIN",
+ "short_name": "Ashen World",
+ "lang": "th",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b0e11",
+ "theme_color": "#0b0e11",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "categories": [
+  "games"
+ ],
+ "description": "เกมแอ็กชัน RPG โลกเปิด 3 มิติ แดนไทยดาร์กแฟนตาซี",
+ "screenshots": [
+  {
+   "src": "shot-pc1.jpg",
+   "sizes": "1280x720",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "สู้อัศวินเขาเพลิง"
+  },
+  {
+   "src": "shot-pc2.jpg",
+   "sizes": "1280x720",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "ท่าไม้ตายของ VEX-09"
+  }
+ ]
+}
