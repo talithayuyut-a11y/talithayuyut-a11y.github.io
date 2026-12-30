@@ -289,12 +289,53 @@ export function buffalo(calf){const g=new T.Group(),b=new B(),C=calf?0xb08a78:0x
   const hd=new T.Group();hd.position.set(0,1.45,1.2);const h=new B();h.sph(.34,D,{z:.12,sy:.95,sz:1.2,c2:C},12);h.sph(.24,C,{y:-.14,z:.5,sz:1.25},12);h.sph(.17,0x2c282c,{y:-.16,z:.74,sx:1.15,sy:.8},10);for(const s of[-1,1]){h.sph(.045,0x120e10,{x:s*.26,y:.06,z:.36},8);h.sph(.13,C,{x:s*.42,y:.02,z:.05,sy:.5,sx:1.4},8);if(!calf)h.tube([[s*.2,.22,.02],[s*.62,.26,-.12],[s*.88,.5,-.4],[s*.72,.72,-.66]],.085,0x9a9286,{taper:.18},7,14);else h.cone(.05,.14,0x9a9286,{x:s*.2,y:.33})}hd.add(h.mesh());g.add(hd);
   const L=[];for(const[x,z]of[[-.32,.75],[.32,.75],[-.32,-.8],[.32,-.8]]){const l=new T.Group();l.position.set(x,1,z);const q=new B();q.cyl(.19,.12,.6,D,{y:-.25},8);q.cyl(.11,.1,.45,D,{y:-.7},8);q.cyl(.13,.15,.14,0x201c20,{y:-.93},8);l.add(q.mesh());g.add(l);L.push(l)}g.userData={head:hd,legs:L};if(calf)g.scale.setScalar(.6);return g}
 
-export function boat(){const g=new T.Group(),b=new B(),n=20,m=8,p=[],ix=[];for(let i=0;i<=n;i++){const t=i/n*2-1,z=t*4.6,w=.85*Math.pow(1-Math.abs(t)**2.6,.8)+.05,up=t>0?1.75*t**3.2:.55*Math.abs(t)**3;for(let j=0;j<=m;j++){const a=(j/m-.5)*Math.PI;p.push(Math.sin(a)*w,-Math.cos(a)*.62+.42+up,z+(t>0?t**4*.8:0))}}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j;ix.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1)}
-  const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(p,3));h.setIndex(ix);h.computeVertexNormals();b.add(h,0x6d3f22,{c2:0xb0743c});for(const e of[0,m]){const q=[];for(let i=0;i<=n;i++){const k=(i*(m+1)+e)*3;q.push([p[k],p[k+1],p[k+2]])}b.tube(q,.06,0x2a8f8a,{},5,40)}
-  b.box(1.3,.06,5.4,0x9a6a3c,{y:.1,z:-.4});for(const z of[-2.2,-.4,1.4])b.box(1.55,.07,.4,0xc48a50,{y:.42,z});
-  for(let i=0;i<3;i++){const c=[0xff4a6a,0xffd23a,0x39c06a][i];b.add(new T.TorusGeometry(.13,.05,6,12),c,{y:1.75+i*.12,z:4.95+i*.09,rx:1});for(const s of[-1,1])b.box(.07,1-.15*i,.02,c,{x:s*(.12+i*.05),y:1.3,z:5+i*.05,rz:s*.12})}
-  for(const x of[-.7,.7])for(const z of[-1.8,1])b.cyl(.035,.035,1.7,0xd8c090,{x,y:1.2,z},6);b.add(new T.CylinderGeometry(1.1,1.1,3.6,14,1,true,-.8,1.6).rotateX(Math.PI/2),0xe8dcc0,{y:.96,z:-.4,rz:Math.PI});
-  b.box(.4,.42,.6,0x40464e,{y:.95,z:-3.7});b.cyl(.1,.1,.5,0xc8402e,{y:1.3,z:-3.7},8);b.tube([[0,.95,-4],[0,.3,-6],[0,-.2,-7.2]],.045,0x707880);g.add(b.mesh());return g}
+export function boat(quality=1){
+  // Traditional Thai long-tail: same footprint, seat and shaft as the original,
+  // with a denser continuous hull, actual thickness and fitted ribs/planks.
+  const low=quality<1,g=new T.Group(),b=new B(),n=low?28:42,m=low?12:18,red=0x79382b,red2=0xad6240,wood=0x8f623d,trim=0x326e68,iron=0x475056,brass=0x9e8354;
+  const shape=(t,a,inset=0)=>{const z=t*4.6+(t>0?t**4*.8:0),w=.85*Math.pow(Math.max(0,1-Math.abs(t)**2.6),.8)+.05,up=t>0?1.75*t**3.2:.55*Math.abs(t)**3;return [Math.sin(a)*Math.max(.009,w-inset),-Math.cos(a)*(.62-inset)+.42+up,z]};
+  const skin=(inside)=>{const p=[],ix=[];for(let i=0;i<=n;i++){const t=i/n*2-1;for(let j=0;j<=m;j++)p.push(...shape(t,(j/m-.5)*Math.PI,inside?.065:0))}
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,d=a+m+1;inside?ix.push(a,d,a+1,a+1,d,d+1):ix.push(a,a+1,d,a+1,d+1,d)}
+    const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(p,3));h.setIndex(ix);h.computeVertexNormals();return h};
+  b.add(skin(false),red,{c2:red2,t:Y.wood,plank:1,loss:.34,drip:.45});b.add(skin(true),wood,{c2:0xc09562,t:Y.wood,plank:1,loss:.18,ao:.20});
+  for(const sign of [-1,1]){
+    // Continuous painted gunwale, inner timber edge, plank seams and pale inlay.
+    const path=(a,inset=0)=>{const N=low?25:37;return Array.from({length:N},(_,i)=>shape(i/(N-1)*2-1,a,inset))};
+    b.tube(path(sign*Math.PI/2),.055,trim,{t:Y.wood,loss:.22},low?5:7,low?26:44);
+    b.tube(path(sign*Math.PI/2,.055),.031,0xc19866,{t:Y.timber,loss:.2},low?4:6,low?24:42);
+    b.tube(path(sign*1.39),.017,0xe0b26e,{t:Y.wood,loss:.34},low?4:5,low?24:40);
+    for(const q of [.37,.74,1.08])b.tube(path(sign*q),.009,0x4b2c23,{t:Y.timber,thin:1},4,low?22:40);
+    // Fitted ribs inside hull, small hand-made fasteners near the gunwale.
+    for(let t=-.76;t<=.77;t+=low?.30:.22){
+      const N=low?9:15,pts=Array.from({length:N},(_,i)=>shape(t,sign*(i/(N-1)*1.44),.088));b.tube(pts,.022,0x654a34,{t:Y.timber},low?4:5,low?8:14);
+      const q=shape(t,sign*1.46);b.sph(.022,brass,{x:q[0],y:q[1],z:q[2],sx:.55,sy:1,sz:1,t:Y.metal},6);
+    }
+  }
+  // The plank floor narrows naturally at the fore and aft stations.
+  for(let i=0;i<18;i++){const z=-2.82+i*.31,t=z/4.6,w=(.85*Math.pow(1-Math.abs(t)**2.6,.8)+.05)*.73;for(let j=-2;j<=2;j++){const c=[0x9f7146,0xae7e50,0x987049,0xb48958,0x99714a][j+2];b.box(w*.386,.055,.298,c,{x:j*w*.385,y:.102,z,t:Y.wood,plank:1,loss:.15,drip:.25})}}
+  for(const z of[-2.2,-.40,1.40]){b.box(1.50,.09,.38,0xb98c57,{y:.42,z,t:Y.wood,plank:1,loss:.24});for(const x of[-.56,.56])b.box(.10,.28,.20,0x5d4935,{x,y:.24,z,t:Y.timber})}
+  // Bow ornament: subdued saffron and teal cloth rather than floating blocks.
+  for(let i=0;i<3;i++){const col=[0xad4834,0xdbb45c,0x438d6e][i];b.add(new T.TorusGeometry(.115,.034,7,16),col,{y:1.76+i*.115,z:4.94+i*.09,rx:1,t:Y.cloth});for(const sign of[-1,1]){const p=[];for(let j=0;j<6;j++)p.push([sign*(.10+i*.045+Math.sin(j*.65+i)*.045),1.75+i*.12-j*.15,5.02+i*.045-Math.sin(j*.48)*.05]);b.tube(p,.027,col,{t:Y.cloth,taper:.26,thin:1},5,11)}}
+  // Arched fabric over four bent stainless supports, seams and tension ties.
+  const canopy=(side)=>{const p=[],ix=[],zz=low?14:26,xx=low?10:18;for(let j=0;j<=zz;j++){const z=-1.85+j/zz*3.50;for(let i=0;i<=xx;i++){const u=(i/xx*2-1),x=u*.82,y=1.80+.22*Math.cos(u*Math.PI*.5)-.045*Math.cos(z*.8)+side*.009;p.push(x,y,z)}}for(let j=0;j<zz;j++)for(let i=0;i<xx;i++){const a=j*(xx+1)+i,d=a+xx+1;side>0?ix.push(a,d,a+1,a+1,d,d+1):ix.push(a,a+1,d,a+1,d+1,d)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);q.computeVertexNormals();return q};
+  b.add(canopy(1),0xd2bc89,{c2:0xe6d4a5,t:Y.cloth,loss:.16,drip:.16});b.add(canopy(-1),0xab946d,{t:Y.cloth,ao:.22});
+  for(const z of[-1.83,-.45,1.60]){const pts=Array.from({length:13},(_,i)=>{const u=i/6-1;return [u*.81,1.804+.22*Math.cos(u*Math.PI*.5)-.045*Math.cos(z*.8),z]});b.tube(pts,.023,iron,{t:Y.metal},6,14);for(const x of[-.71,.71])b.tube([[x,.52,z],[x,1.55,z],[x*1.08,1.82,z]],.027,iron,{t:Y.metal,loss:.23},7,12)}
+  for(const x of[-.815,.815])b.tube(Array.from({length:12},(_,j)=>[x,1.81-.045*Math.cos((-1.85+j*3.5/11)*.8),-1.85+j*3.5/11]),.027,0x8b6b44,{t:Y.cloth,thin:1},6,20);
+  // Rear long-tail motor: mount, block, cooling fins, fuel cover, exhaust,
+  // belt housing, real shaft and small propeller in the water.
+  b.box(.54,.10,.69,iron,{y:.72,z:-3.68,t:Y.metal,loss:.48});b.box(.42,.40,.56,0x454b4c,{y:.99,z:-3.68,t:Y.metal,loss:.39,drip:.32});
+  for(let i=0;i<5;i++)b.box(.48,.055,.43,0x777e7b,{y:.86+i*.072,z:-3.68,t:Y.metal,loss:.36});
+  b.box(.49,.13,.48,0x9f4331,{y:1.26,z:-3.68,t:Y.metal,loss:.28,drip:.5});b.cyl(.077,.077,.044,iron,{x:.11,y:1.35,z:-3.59,t:Y.metal},10);
+  b.cyl(.14,.14,.09,iron,{x:0,y:.89,z:-3.99,rx:Math.PI/2,t:Y.metal},14);
+  b.tube([[.19,.96,-3.59],[.33,1.04,-3.56],[.33,1.33,-3.83],[.28,1.43,-3.94]],.038,iron,{t:Y.metal},7,18);
+  b.tube([[0,.95,-4],[0,.3,-6],[0,-.2,-7.2]],.041,0x707880,{t:Y.metal,loss:.22},8,24);
+  for(const k of [-1,1])b.box(.22,.052,.095,0xa8a28c,{x:k*.105,y:-.19,z:-7.15,rz:k*.61,t:Y.metal});
+  // Stowed rope, fuel tank and bumpers. Nothing changes the interaction bounds.
+  for(let i=0;i<3;i++)b.add(new T.TorusGeometry(.14-i*.018,.017,7,20),0xc7ac79,{x:.34,y:.20+i*.015,z:2.15,rx:Math.PI/2,t:Y.timber});
+  b.box(.31,.25,.40,0x737157,{x:-.37,y:.27,z:-1.45,t:Y.metal,loss:.32});b.cyl(.055,.055,.035,iron,{x:-.37,y:.42,z:-1.52},8);
+  for(const x of[-.83,.83])for(const z of[-1.26,1.13]){b.add(new T.TorusGeometry(.14,.039,7,15),0x292a29,{x,y:.30,z,ry:Math.PI/2,t:Y.wood});b.tube([[x*.92,.52,z],[x,.44,z]],.013,0xc7ac79,{t:Y.timber},5,5)}
+  g.add(b.mesh());return g;
+}
 
 // ---------- พญานาค ----------
 export function naga(n){const g=new T.Group(),s=new B();const G1=0x0c5a44,G2=0x3aa87c,Go=0xe0a83a;ty(Y.metal,Go);ty(Y.tile,G1);

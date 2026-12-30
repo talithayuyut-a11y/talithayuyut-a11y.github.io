@@ -4,7 +4,8 @@ import * as T from './three.module.min.js';
 import {G,N,CELL,HALF,ss,rng} from './world.js';
 import {LMFN} from './light.js';
 import {once} from './lite.js';
-import {AshenWake,WAKE_GLSL} from './ashen-wake.js?v=3613';
+import {AshenWake,WAKE_GLSL} from './ashen-wake.js?v=3614';
+import {SWELL_GLSL} from './ashen-swell.js?v=3614';
 export const ashenWake=new AshenWake(G);
 const jobs=[];
 const load=(f,rep)=>{const t=new T.Texture();t.flipY=false;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.colorSpace=T.NoColorSpace;t.magFilter=T.LinearFilter;t.minFilter=rep?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!rep;t.anisotropy=rep?8:1;t.premultiplyAlpha=false;
@@ -55,9 +56,9 @@ export function makeSky(){const m=new T.ShaderMaterial({side:T.BackSide,depthWri
 // ผืนน้ำเป็นวงซ้อนรอบกล้อง ถี่ตรงใกล้ ยกตัวตามลายคลื่นเดียวกับที่ใช้คิดแสง
 function waterGeo(q){const A=q>1?160:q>0?108:80,B0=q>1?84:q>0?60:44,B=B0+7,k=Math.pow(790,1/B0),p=[0,0,0],ix=[];for(let j=0;j<=B;j++){const r=j<=B0?.55*Math.pow(k,j):434*Math.pow(1.45,j-B0);for(let i=0;i<A;i++){const a=(i+(j&1)*.5)/A*6.2831853;p.push(Math.cos(a)*r,0,Math.sin(a)*r)}}for(let i=0;i<A;i++)ix.push(0,1+(i+1)%A,1+i);for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=1+j*A+i,b=1+j*A+(i+1)%A,c=a+A,d=b+A;j&1?ix.push(a,b,d,a,d,c):ix.push(a,b,c,b,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);return g}
 export function makeWater(q=1){const m=new T.ShaderMaterial({transparent:true,uniforms:G,
-  vertexShader:`varying vec3 vW;uniform highp sampler2D uH;uniform sampler2D uWn;uniform vec3 uPl;uniform float uTime,uWind,uRain;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;float r=length(position.xz);if(r<420.){vec2 u=w.xz,f=(u+${HALF.toFixed(1)})/${CELL.toFixed(1)};float dep=24.;if(f.x>0.&&f.y>0.&&f.x<${N-1}.&&f.y<${N-1}.){ivec2 i=ivec2(floor(f));f=fract(f);dep=-mix(mix(texelFetch(uH,i,0).r,texelFetch(uH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uH,i+ivec2(0,1),0).r,texelFetch(uH,i+ivec2(1,1),0).r,f.x),f.y);}
-    float l=log2(max(r*.06*19.7,1.))-1.;vec2 ua=u/52.+vec2(-uTime*.011,-uTime*.004),ub=mat2(.8,.6,-.6,.8)*u/19.+vec2(-uTime*.020,uTime*.006);float h=(textureLod(uWn,ua,max(l-1.5,0.)).b-.5)*1.35+(textureLod(uWn,ub,max(l,0.)).b-.5)*.55;w.y+=h*(.75+uWind*1.1+uRain*.9)*smoothstep(.5,9.,dep)*mix(.30,1.,smoothstep(1.5,10.,distance(u,uPl.xz)))*smoothstep(420.,120.,r);}gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`varying vec3 vW;uniform vec3 uZen,uHor,uSunDir,uSunGlow;uniform float uTime,uNight,uWind,uFog;uniform sampler2D uNoise,uWn,uWf;uniform highp sampler2D uH;${SKYFN}${LMFN}${WAKE_GLSL}
+  vertexShader:`varying vec3 vW;uniform highp sampler2D uH;uniform sampler2D uWn;uniform vec3 uPl;uniform float uTime,uWind,uRain;${SWELL_GLSL}void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;float r=length(position.xz);if(r<420.){vec2 u=w.xz,f=(u+${HALF.toFixed(1)})/${CELL.toFixed(1)};float dep=24.;if(f.x>0.&&f.y>0.&&f.x<${N-1}.&&f.y<${N-1}.){ivec2 i=ivec2(floor(f));f=fract(f);dep=-mix(mix(texelFetch(uH,i,0).r,texelFetch(uH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uH,i+ivec2(0,1),0).r,texelFetch(uH,i+ivec2(1,1),0).r,f.x),f.y);}
+    float l=log2(max(r*.06*19.7,1.))-1.;vec2 ua=u/52.+vec2(-uTime*.011,-uTime*.004),ub=mat2(.8,.6,-.6,.8)*u/19.+vec2(-uTime*.020,uTime*.006);float h=(textureLod(uWn,ua,max(l-1.5,0.)).b-.5)*1.35+(textureLod(uWn,ub,max(l,0.)).b-.5)*.55;w.y+=(h*.78*(.75+uWind*1.1+uRain*.9)*smoothstep(.5,9.,dep)*mix(.24,1.,smoothstep(1.5,10.,distance(u,uPl.xz)))+ashSwell(u,uTime,uWind,uRain,dep).x)*(1.-smoothstep(120.,420.,r));}gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`varying vec3 vW;uniform vec3 uZen,uHor,uSunDir,uSunGlow;uniform float uTime,uNight,uWind,uFog;uniform sampler2D uNoise,uWn,uWf;uniform highp sampler2D uH;${SKYFN}${LMFN}${SWELL_GLSL}${WAKE_GLSL}
   float hT(ivec2 i){return texelFetch(uH,clamp(i,ivec2(0),ivec2(${N-1})),0).r;}
   float hAt(vec2 w){vec2 f=(w+${HALF.toFixed(1)})/${CELL.toFixed(1)};if(f.x<0.||f.y<0.||f.x>${N}.||f.y>${N}.)return -24.;ivec2 i=ivec2(floor(f));f=fract(f);return mix(mix(hT(i),hT(i+ivec2(1,0)),f.x),mix(hT(i+ivec2(0,1)),hT(i+ivec2(1,1)),f.x),f.y);}
   void main(){vec3 V=vW-cameraPosition;float D=length(V);V/=D;vec2 u=vW.xz;float t=uTime,dep=max(-hAt(u),0.),calm=smoothstep(.2,4.5,dep);
@@ -66,11 +67,13 @@ export function makeWater(q=1){const m=new T.ShaderMaterial({transparent:true,un
    vec3 na=texture2D(uWn,ua).rgb*2.-1.,nb=texture2D(uWn,ub).rgb*2.-1.,nc=texture2D(uWn,uc).rgb*2.-1.;
    float am=(.55+uWind*.65+uRain*.3)*(.35+.65*calm);vec2 sl=(na.xy*.30+vec2(nb.x*.8-nb.y*.6,nb.x*.6+nb.y*.8)*.20+vec2(nc.x*.36+nc.y*.93,-nc.x*.93+nc.y*.36)*.16*smoothstep(160.,10.,D))*am;
    if(uRain>.02&&D<45.){vec2 q=u*1.7;for(int i=0;i<2;i++){vec2 c=floor(q),f=fract(q)-.5;float r=fract(sin(dot(c,vec2(41.3,289.1)))*43758.5),p=fract(t*1.3+r),l=length(f-vec2(r-.5,fract(r*17.)-.5)*.5);sl+=normalize(f+.001)*sin((l-p*.45)*42.)*smoothstep(.10,.0,abs(l-p*.45))*(1.-p)*.35*uRain*smoothstep(45.,8.,D);q=q*1.37+7.3;}}
-   vec3 wake=ashWake(u,D,dep,t);sl+=wake.yz;
+   vec3 wake=ashWake(u,D,dep,t);sl+=wake.yz+ashSwell(u,t,uWind,uRain,dep).yz*(1.-smoothstep(75.,200.,D));
    float far=smoothstep(40.,900.,D);vec3 n=normalize(vec3(-sl.x*(1.-far*.72),1.,-sl.y*(1.-far*.72)));float hgt=na.z*.6+nb.z*.4;
    float dl=1.-uNight*.86;vec3 lm_=uLP.w<.5?vec3(1.):lmW_(vW);vec3 sun=pow(clamp(uSunL*.36,0.,1.),vec3(.4545))*(.25+.75*lm_.x);
    // สีน้ำตามความลึก: น้ำกินแสงแดงก่อน
    vec3 ex=exp(-dep*vec3(.62,.115,.085));vec3 b=(vec3(.040,.026,.028)+vec3(.30,.17,.13)*ex*.85)*(.42+.62*dot(uHor,vec3(.33)))*mix(vec3(1.),sun,.35)*dl*(1.-uRain*.35);{float ja=smoothstep(560.,260.,length((u-vec2(740.,960.))*vec2(1.,.9)));b=mix(b,(vec3(.075,.040,.038)+vec3(.26,.15,.11)*ex*.8)*(.42+.62*dot(uHor,vec3(.33)))*mix(vec3(1.),sun,.35)*dl*(1.-uRain*.35),ja*.85);} // น้ำเขียวหยกแบบอ่าวพังงา
+   // Cooler absorption body colour; warm hues remain in the reflected sky.
+   vec3 bodyWater=mix(vec3(.021,.047,.060),vec3(.097,.182,.165),exp(-dep*.21))*dl*(.48+.58*dot(uHor,vec3(.333)))*(1.-uRain*.28);b=mix(b,bodyWater,.53);
    b+=vec3(.16,.045,.02)*max(hgt+.15,0.)*pow(max(dot(V,normalize(vec3(uSunDir.x,.05,uSunDir.z))),0.)*.75+.25,2.)*sun*dl*am*(1.-far*.6);
    vec3 R=reflect(V,n);R.y=abs(R.y)+.01;R=normalize(R);float nv=max(dot(-V,n),0.),fr=.022+.978*pow(1.-nv,5.);fr*=1.-far*.18;vec3 rs=skyC(R);vec4 ck=cloudC(R,rs,0.);rs=mix(rs,ck.rgb,ck.a*.9);if(uRain>.01)rs=mix(rs,uHor*.8,uRain*.8);vec3 c=mix(b,rs,fr);
    // แดดระยิบ และแสงจันทร์
@@ -80,7 +83,7 @@ export function makeWater(q=1){const m=new T.ShaderMaterial({transparent:true,un
      float ph=dep*.62+t*.115+fw*2.4,fp=fract(ph),bd=smoothstep(.45,.93,fp)*smoothstep(1.,.965,fp)*smoothstep(3.6,.35,dep)*smoothstep(.02,.18,dep);bd*=.45+.9*smoothstep(.30,.62,fw+sin(ph*.9)*.06);
      float tr=smoothstep(.0,.5,fp)*smoothstep(2.6,.2,dep)*.42;float ed=smoothstep(.42+.16*sin(t*.72+fw*22.),.0,dep);float k=max(max(bd,tr),ed*1.05);float fo=smoothstep(1.02-k*1.05,1.32-k*.95,ft)*smoothstep(.0,.12,k)+bd*bd*.35*ft;c=mix(c,vec3(.93,.97,.97)*(mix(uHor,vec3(1.),.62)*(.60+.40*sun))*dl,clamp(fo,0.,1.)*.92);}
    {float cp=texture2D(uWf,ua).b;float wc=smoothstep(.62,1.,cp)*smoothstep(.45,.85,texture2D(uNoise,u*.006+t*.003).r+uWind*.35+uRain*.15)*smoothstep(1.2,5.,dep)*smoothstep(700.,60.,D);if(wc>.01)c=mix(c,vec3(.93,.97,1.)*mix(uHor,vec3(1.),.5)*dl,wc*smoothstep(.25,.9,texture2D(uWf,u*.17).r+wc*.35)*.75);}
-   if(wake.x>.005){float tex=texture2D(uWf,u*.27+vec2(-t*.12,t*.035)).r;float lace=smoothstep(.28,.83,tex+wake.x*.22);float op=clamp(wake.x*(.23+lace*.78),0.,.93);vec3 froth=vec3(.91,.97,.99)*mix(uHor,vec3(1.),.68)*dl*(.68+.32*sun);c=mix(c,froth,op);}
+   if(wake.x>.005){vec2 q=u*.39+vec2(-t*.10,t*.048);float broad=texture2D(uWf,q*.76).r,detail=texture2D(uWf,mat2(.8,.6,-.6,.8)*q*2.8+vec2(t*.14,-t*.09)).r;float lace=smoothstep(.39,.71,broad*.62+detail*.38+wake.x*.26);float bubbles=smoothstep(.52,.85,detail)*smoothstep(.16,.48,wake.x);float op=clamp(wake.x*(.15+lace*.76+bubbles*.15),0.,.93);vec3 aerated=mix(b,vec3(.052,.151,.155)*dl,wake.x*.58);c=mix(c,aerated,wake.x*.27);vec3 froth=vec3(.87,.94,.96)*mix(uHor,vec3(1.),.68)*dl*(.7+.30*sun);c=mix(c,froth,op);}
    float hy=V.y*D*.0045,hf=abs(hy)<.002?1.:clamp((1.-exp(-hy))/hy,.3,1.7);float ff=1.-exp(-(pow(D*uFog,1.45)+D*uFog*.35)*hf)*(1.-(1.-exp(-D*uFog*1.4))*.22);float sw=dot(V,uSunDir),sw2=max(sw,0.);c=mix(c,ashHz(uHor,sw,0.)+uSunGlow*(pow(sw2,6.)*.55+sw2*sw2*.1),ff);
    float al=1.-exp(-dep*.42)*.94;gl_FragColor=vec4(c,mix(clamp(al,smoothstep(.0,.10,dep)*.12,.985),1.,max(ff,fr)));}`});
   const w=new T.Mesh(waterGeo(q),m);w.frustumCulled=false;w.renderOrder=1;return w}
