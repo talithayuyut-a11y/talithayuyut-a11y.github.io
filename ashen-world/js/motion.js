@@ -26,7 +26,7 @@ export class Mixer{constructor(o={}){this.o=buf();this.ph=Math.random();this.it=
   play(name,map,o={}){if(!LIB||!LIB[name])return null;const c=LIB[name],a={c,map,t:0,w:0,fi:o.in??.08,fo:o.out??.2,end:map.at(-1)[0],leg:o.leg??1,tor:o.tor??1,arm:o.arm??1,abs:o.abs||0,k:o.k??1,hold:o.hold,tag:o.tag||name};this.stop(a.tag);this.acts.push(a);return a}
   stop(tag,out=.12){for(const a of this.acts)if((!tag||a.tag==tag)&&!a.off){a.off=1;a.fo=out}}
   playing(tag){return this.acts.some(a=>a.tag==tag&&!a.off)}
-  step(dt,o){if(!LIB)return null;const A=this.o;zero(A);const sp=this.sp=o.sp,S=gait(this.set);
+  step(dt,o){if(!LIB)return null;const A=this.o;zero(A);const sp=this.sp=o.groundSmooth?lerp(this.sp,o.sp,1-Math.exp(-11*dt)):o.sp,S=gait(this.set);
     // ยืน: สลับท่าพร้อมสู้ และท่าขยับตัวเป็นระยะ
     const rt=o.ready||0;this.rd+=(rt-this.rd)*(1-Math.exp(-5*dt));const mv=Math.min(1,Math.max(0,(sp-.10)/Math.min(.45,S[0][0]*.6)));this.w0+=((1-mv)-this.w0)*(1-Math.exp(-(sp<.2?7:12)*dt));const w0=this.w0;
     if(w0>.002){const c=LIB[this.idle],r=LIB[this.ready];this.it+=dt/c.d*(o.irate||1);if(this.rd<.998){const k=w0*(1-this.rd);if((this.vt-=dt)<0){this.vt=this.vo?7+Math.random()*9:LIB[this.alt||this.idle].d*(.9+Math.random()*.5);this.vo=!this.vo}this.var+=((this.vo?1:0)-this.var)*(1-Math.exp(-1.6*dt));const v=this.alt?this.var:0;if(v<.998)add(A,c,this.it,k*(1-v));if(v>.002){const a=LIB[this.alt];add(A,a,this.it*c.d/a.d,k*v)}}if(this.rd>.002)add(A,r,this.it*c.d/r.d,w0*this.rd)}

@@ -1,3 +1,4 @@
+import {carryPose} from './locomotion.js?v=3612';
 // ระบบต่อสู้: ผู้เล่น ศัตรู บอส วงเตือน กระสุน เศษเถ้า กองไฟ หีบ
 import {SP,SCAN} from './scan.js';
 import * as T from './three.module.min.js';
@@ -203,7 +204,7 @@ const m=f.hitP(this.P.pos,v2);this.num(m,dm,crit,o.big);this.fx.hit(m.clone(),o.
   let jw=0;if(m=='air'&&!this.roll&&!this.deckOn()){const vy=P.vel.y,u=.27+clamp((9.2-vy)/9.2)*.23+clamp(-vy/11)*.22;this.jA??=X.play('jump',[[0,0],[1,1]],{in:.09,out:.16,hold:1,tag:'jump',arm:.8});if(this.jA){this.jA.map=[[0,u],[1e3,u]];this.jA.leg=damp(this.jA.leg,sp>3?.35:1,8,dt)}this.fv=min(this.fv||0,vy)}else if(this.jA){X.stop('jump',.12);this.jA=null;if(m=='ground'){const f=clamp((-(this.fv||0)-3)/9),s2=hypot(P.vel.x,P.vel.z);if(f>.08)X.play('jump',[[0,.72],[.16,.86],[.5,1.22]],{in:.05,out:.22,k:f*(s2>3?.35:.95),arm:.5,tag:'land'})}this.fv=0}
   const near=this.boss||this.foes.some(f=>f.hp>0&&f.aggro&&!f.sleep&&f.pos.distanceTo(P.pos)<16);this.cbt=damp(this.cbt||0,near||this.rec>0||A?1:0,near?6:1.2,dt);
   const E=h.per,bz=A||K||this.roll||this.stagT>0||this.deckOn()||this.hp<=0;if(E)E.step(dt,{sp:sp/(h.k*h.sc),cbt:this.cbt,act:bz,on:m=='ground',look:near,vx:P.vel.x,vz:P.vel.z,yaw:P.yaw,gw:h.gw,tired:P.tired||this.hp<this.hpMax()*.3,quiet:!!this.c.dlg()});
-  const M=X.step(dt,{sp:sp/(h.k*h.sc),ready:this.cbt,air:m=='air',cad:E&&E.cad});if(!M)return null;
+  const M=X.step(dt,{sp:sp/(h.k*h.sc),ready:this.cbt,air:m=='air',cad:E&&E.cad,groundSmooth:m==='ground'&&!A&&!K&&!this.roll&&!this.deckOn()});if(!M)return null;
   // เอนตัวตามการเร่งและเลี้ยว
   const yr=angD(this.y0??P.yaw,P.yaw)/max(dt,.001);this.y0=P.yaw;this.yr=damp(this.yr||0,clamp(yr,-6,6),9,dt);const ac=(sp-(this.s0??sp))/max(dt,.001);this.s0=sp;this.ac=damp(this.ac||0,clamp(ac,-40,40),7,dt);const g=m=='ground'&&!A&&!this.roll?1:0;h.lean((clamp(this.ac*.0075,-.2,.16)+(sp>8?.05:0))*g,clamp(-this.yr*sp*.0052,-.24,.24)*g);
   const w={leg:0,tor:0,arm:[0,0]},on=m=='ground'||m=='air';if(on&&!this.deckOn()){w.leg=1;w.tor=1;w.arm=[1,1]}
@@ -241,7 +242,10 @@ const m=f.hitP(this.P.pos,v2);this.num(m,dm,crit,o.big);this.fx.hit(m.clone(),o.
     }
     kick.r*=Math.exp(-21*dt);kick.l*=Math.exp(-21*dt);
   }
-  if(MO&&MO.abs>.02)air=0;h.drive(dt,tb,g,{hold,air,y:MO&&!this.deckOn()&&on?(air?yOff:0):yOff,k:1-Math.exp(-(air?18:22)*dt),...MO});h.root.rotation.y=spin+(this.byw||0);if(this.rol){const q=.62;h.root.rotation.set(this.rol,0,0);h.root.position.set(0,q-q*cos(this.rol)-.18*sin(this.rol/2),-q*sin(this.rol))}else{h.root.rotation.x=0;h.root.position.set(0,(this.hop>0?sin(clamp(this.hop/.34)*PI)*.8:0),0)}
+  // Do not resolve the same hand twice while walking/running. Keep combat/ride/gesture poses native.
+  const loco=m==='ground'&&!A&&!K&&!this.roll&&!bd&&this.hp>0&&!(this.stagT>0)&&!h.per?.K;
+  if(loco)g=carryPose(h,g,hypot(P.vel.x,P.vel.z));
+  if(MO&&MO.abs>.02)air=0;h.drive(dt,tb,g,{hold,air,y:MO&&!this.deckOn()&&on?(air?yOff:0):yOff,k:1-Math.exp(-(air?18:22)*dt),...MO,loco,sway:loco?0:MO?.sway});h.root.rotation.y=spin+(this.byw||0);if(this.rol){const q=.62;h.root.rotation.set(this.rol,0,0);h.root.position.set(0,q-q*cos(this.rol)-.18*sin(this.rol/2),-q*sin(this.rol))}else{h.root.rotation.x=0;h.root.position.set(0,(this.hop>0?sin(clamp(this.hop/.34)*PI)*.8:0),0)}
   h.g.position.copy(P.pos);if(m=='climb'&&this.cb){h.g.position.x-=sin(P.yaw)*this.cb.off;h.g.position.z-=cos(P.yaw)*this.cb.off}if(m=='swim'){const z=h.k/1.19,b=sin(P.rx||0)*.95*z;h.g.position.y=max(P.pos.y-.9,-.10-1.40*z*cos(P.rx||0)+sin(this.t*2)*.03);h.g.position.x-=sin(P.yaw)*b;h.g.position.z-=cos(P.yaw)*b}if(m=='glide'&&P.rof)h.g.position.add(P.rof);h.g.rotation.set((P.rx||0)+(P.rfx||0),P.yaw+(P.ryw||0),m=='glide'?P.bank+(P.rol||0):0,'YXZ');this.orbit(h,K);
   if(this.bfx&&this.sv.hero!='vex')this.bfx.m.visible=false;
   if(h.parts.deck){if(this.sv.hero=='vex'){const on=this.brd();if(on&&!this.bon)this.kfT=0;this.bon=on;h.parts.deck.visible=on;this.bfx??=new BoardFX(this.scene,G);if(on)this.fit(h,dt);this.bfx.tick(dt,h.B.deck,on,!!(P.run||K&&K.ride));
