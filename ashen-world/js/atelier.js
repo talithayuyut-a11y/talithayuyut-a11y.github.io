@@ -93,6 +93,7 @@ export function cut(name,geos,rig){
   if(k==='rfw')g.userData.finish=colors.slice();
   if(moved)g.computeTangents();
  }
+ tailor(name,geos,rig);
 }
 // Each design has its own silhouette. Thread and luminous enamel use separate mask channels.
 function design(name){
@@ -302,4 +303,63 @@ export function fit(h){
  mesh.castShadow=mesh.receiveShadow=true;h.root.add(mesh);h.parts.atelier=mesh;
  wireStyle(h,mesh,groups);h.atTri=idx.length/3;
  h.atelier=()=>{mask.dispose();m.dispose();g.dispose()};
+}
+// Bind-space tailoring, in metres. Each row defines the waist, ribs,
+// chest, chest depth, shoulder slope and outer shoulder trim.
+const profiles={
+ kael:  [.157,.100,.048,-.052,.033,.016],
+ vex:   [-.076,.025,.065,.018,.024,.011],
+ nyx:   [.034,.062,.050,-.030,.022,.010],
+ mekha: [.092,.105,.062,.043,.025,.009],
+ krieng:[.090,.104,.052,.058,.017,.006]
+};
+function tailor(name,geos,rig){
+ const [waist,ribs,chest,depth,drop,trim]=profiles[name];
+ const point=n=>rig.find(b=>b.n===n)?.m;
+ const left=point('upperarm_l'),right=point('upperarm_r'),hip=point('pelvis');
+ if(!left||!right||!hip)return;
+ const shoulder=(left[7]+right[7])*.5,base=hip[7],height=shoulder-base;
+ const mid=(left[3]+right[3])*.5;
+ const bell=(t,c,w)=>{const d=(t-c)/w;return Math.max(0,1-d*d)**2};
+ function warp(v){
+  const t=(v.y-base)/height,x=v.x-mid,r=Math.abs(x),z=v.z;
+  const core=1-smooth(r,.174,.265),side=smooth(r,.072,.26);
+  const low=bell(t,.365,.249),rib=bell(t,.60,.245),high=bell(t,.804,.242);
+  const cap=bell(t,1,.335)*side*(1-smooth(r,.32,.41));
+  const w=core*(1-smooth(Math.abs(z),.23,.33));
+  v.x+=x*w*(waist*low+ribs*rib+chest*high)-Math.sign(x)*trim*cap;
+  v.y-=drop*cap;
+  // Modest lumbar curve and a gradual transition into the sternum.
+  v.z+=w*((waist*.48*low+ribs*.42*rib+depth*high)*z+
+    .009*low-.006*rib+.009*high*smooth(z,.01,.12)*smooth(r,.008,.078));
+  return v;
+ }
+ const v=new T.Vector3(),a=v.clone(),b=v.clone(),n=v.clone(),u=v.clone(),q=v.clone();
+ const excluded=rig.map(j=>/^(sword|hand|head|neck|finger|lowerarm|thumb|index|middle|pinky|ring)/.test(j.n));
+ for(const [key,g] of geos){
+  if(!['gar','suit','clo','rf','deck'].includes(key))continue;
+  const {position:p,normal,skinIndex:j,tangent}=g.attributes;
+  let changed=false;
+  for(let i=0;i<p.count;i++){
+   if(excluded[j.getX(i)]||i>=g.userData.leftStart)continue;
+   v.fromBufferAttribute(p,i);
+   if(v.y<base+.11*height||v.y>shoulder+.34*height||Math.abs(v.x-mid)>.415)continue;
+   // Carry the original split normals and UV tangents through the same
+   // deformation as the cloth, without welding hard edges or UV seams.
+   n.fromBufferAttribute(normal,i).normalize();
+   u.fromBufferAttribute(tangent,i);
+   u.addScaledVector(n,-n.dot(u));
+   if(u.lengthSq()<1e-8)u.set(0,Math.abs(n.y)<.9?1:0,Math.abs(n.y)<.9?0:1).cross(n);
+   u.normalize();q.crossVectors(n,u);
+   warp(a.copy(v).addScaledVector(u,.0002));
+   warp(b.copy(v).addScaledVector(q,.0002));
+   warp(v);a.sub(v).normalize();b.sub(v);
+   n.crossVectors(a,b).normalize();
+   p.setXYZ(i,v.x,v.y,v.z);
+   normal.setXYZ(i,n.x,n.y,n.z);
+   tangent.setXYZ(i,a.x,a.y,a.z);
+   changed=true;
+  }
+  if(changed)p.needsUpdate=normal.needsUpdate=tangent.needsUpdate=true;
+ }
 }
