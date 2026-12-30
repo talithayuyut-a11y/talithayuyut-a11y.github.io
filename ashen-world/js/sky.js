@@ -4,6 +4,8 @@ import * as T from './three.module.min.js';
 import {G,N,CELL,HALF,ss,rng} from './world.js';
 import {LMFN} from './light.js';
 import {once} from './lite.js';
+import {AshenWake,WAKE_GLSL} from './ashen-wake.js?v=3613';
+export const ashenWake=new AshenWake(G);
 const jobs=[];
 const load=(f,rep)=>{const t=new T.Texture();t.flipY=false;t.wrapS=T.RepeatWrapping;t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.colorSpace=T.NoColorSpace;t.magFilter=T.LinearFilter;t.minFilter=rep?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!rep;t.anisotropy=rep?8:1;t.premultiplyAlpha=false;
   jobs.push(new Promise(r=>{const i=new Image();i.onload=()=>{const go=b=>{once(t).image=b;if(b!==i){i.onerror=null;i.src=''};t.needsUpdate=true;r()};if(window.createImageBitmap)createImageBitmap(i,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(go,()=>go(i));else go(i)};i.onerror=()=>{console.error(f);r()};i.src='tex/'+f+'.webp'}));return t};
@@ -55,7 +57,7 @@ function waterGeo(q){const A=q>1?160:q>0?108:80,B0=q>1?84:q>0?60:44,B=B0+7,k=Mat
 export function makeWater(q=1){const m=new T.ShaderMaterial({transparent:true,uniforms:G,
   vertexShader:`varying vec3 vW;uniform highp sampler2D uH;uniform sampler2D uWn;uniform vec3 uPl;uniform float uTime,uWind,uRain;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;float r=length(position.xz);if(r<420.){vec2 u=w.xz,f=(u+${HALF.toFixed(1)})/${CELL.toFixed(1)};float dep=24.;if(f.x>0.&&f.y>0.&&f.x<${N-1}.&&f.y<${N-1}.){ivec2 i=ivec2(floor(f));f=fract(f);dep=-mix(mix(texelFetch(uH,i,0).r,texelFetch(uH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uH,i+ivec2(0,1),0).r,texelFetch(uH,i+ivec2(1,1),0).r,f.x),f.y);}
     float l=log2(max(r*.06*19.7,1.))-1.;vec2 ua=u/52.+vec2(-uTime*.011,-uTime*.004),ub=mat2(.8,.6,-.6,.8)*u/19.+vec2(-uTime*.020,uTime*.006);float h=(textureLod(uWn,ua,max(l-1.5,0.)).b-.5)*1.35+(textureLod(uWn,ub,max(l,0.)).b-.5)*.55;w.y+=h*(.75+uWind*1.1+uRain*.9)*smoothstep(.5,9.,dep)*mix(.30,1.,smoothstep(1.5,10.,distance(u,uPl.xz)))*smoothstep(420.,120.,r);}gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`varying vec3 vW;uniform vec3 uZen,uHor,uSunDir,uSunGlow;uniform float uTime,uNight,uWind,uFog;uniform sampler2D uNoise,uWn,uWf;uniform highp sampler2D uH;${SKYFN}${LMFN}
+  fragmentShader:`varying vec3 vW;uniform vec3 uZen,uHor,uSunDir,uSunGlow;uniform float uTime,uNight,uWind,uFog;uniform sampler2D uNoise,uWn,uWf;uniform highp sampler2D uH;${SKYFN}${LMFN}${WAKE_GLSL}
   float hT(ivec2 i){return texelFetch(uH,clamp(i,ivec2(0),ivec2(${N-1})),0).r;}
   float hAt(vec2 w){vec2 f=(w+${HALF.toFixed(1)})/${CELL.toFixed(1)};if(f.x<0.||f.y<0.||f.x>${N}.||f.y>${N}.)return -24.;ivec2 i=ivec2(floor(f));f=fract(f);return mix(mix(hT(i),hT(i+ivec2(1,0)),f.x),mix(hT(i+ivec2(0,1)),hT(i+ivec2(1,1)),f.x),f.y);}
   void main(){vec3 V=vW-cameraPosition;float D=length(V);V/=D;vec2 u=vW.xz;float t=uTime,dep=max(-hAt(u),0.),calm=smoothstep(.2,4.5,dep);
@@ -64,6 +66,7 @@ export function makeWater(q=1){const m=new T.ShaderMaterial({transparent:true,un
    vec3 na=texture2D(uWn,ua).rgb*2.-1.,nb=texture2D(uWn,ub).rgb*2.-1.,nc=texture2D(uWn,uc).rgb*2.-1.;
    float am=(.55+uWind*.65+uRain*.3)*(.35+.65*calm);vec2 sl=(na.xy*.30+vec2(nb.x*.8-nb.y*.6,nb.x*.6+nb.y*.8)*.20+vec2(nc.x*.36+nc.y*.93,-nc.x*.93+nc.y*.36)*.16*smoothstep(160.,10.,D))*am;
    if(uRain>.02&&D<45.){vec2 q=u*1.7;for(int i=0;i<2;i++){vec2 c=floor(q),f=fract(q)-.5;float r=fract(sin(dot(c,vec2(41.3,289.1)))*43758.5),p=fract(t*1.3+r),l=length(f-vec2(r-.5,fract(r*17.)-.5)*.5);sl+=normalize(f+.001)*sin((l-p*.45)*42.)*smoothstep(.10,.0,abs(l-p*.45))*(1.-p)*.35*uRain*smoothstep(45.,8.,D);q=q*1.37+7.3;}}
+   vec3 wake=ashWake(u,D,dep,t);sl+=wake.yz;
    float far=smoothstep(40.,900.,D);vec3 n=normalize(vec3(-sl.x*(1.-far*.72),1.,-sl.y*(1.-far*.72)));float hgt=na.z*.6+nb.z*.4;
    float dl=1.-uNight*.86;vec3 lm_=uLP.w<.5?vec3(1.):lmW_(vW);vec3 sun=pow(clamp(uSunL*.36,0.,1.),vec3(.4545))*(.25+.75*lm_.x);
    // สีน้ำตามความลึก: น้ำกินแสงแดงก่อน
@@ -77,6 +80,7 @@ export function makeWater(q=1){const m=new T.ShaderMaterial({transparent:true,un
      float ph=dep*.62+t*.115+fw*2.4,fp=fract(ph),bd=smoothstep(.45,.93,fp)*smoothstep(1.,.965,fp)*smoothstep(3.6,.35,dep)*smoothstep(.02,.18,dep);bd*=.45+.9*smoothstep(.30,.62,fw+sin(ph*.9)*.06);
      float tr=smoothstep(.0,.5,fp)*smoothstep(2.6,.2,dep)*.42;float ed=smoothstep(.42+.16*sin(t*.72+fw*22.),.0,dep);float k=max(max(bd,tr),ed*1.05);float fo=smoothstep(1.02-k*1.05,1.32-k*.95,ft)*smoothstep(.0,.12,k)+bd*bd*.35*ft;c=mix(c,vec3(.93,.97,.97)*(mix(uHor,vec3(1.),.62)*(.60+.40*sun))*dl,clamp(fo,0.,1.)*.92);}
    {float cp=texture2D(uWf,ua).b;float wc=smoothstep(.62,1.,cp)*smoothstep(.45,.85,texture2D(uNoise,u*.006+t*.003).r+uWind*.35+uRain*.15)*smoothstep(1.2,5.,dep)*smoothstep(700.,60.,D);if(wc>.01)c=mix(c,vec3(.93,.97,1.)*mix(uHor,vec3(1.),.5)*dl,wc*smoothstep(.25,.9,texture2D(uWf,u*.17).r+wc*.35)*.75);}
+   if(wake.x>.005){float tex=texture2D(uWf,u*.27+vec2(-t*.12,t*.035)).r;float lace=smoothstep(.28,.83,tex+wake.x*.22);float op=clamp(wake.x*(.23+lace*.78),0.,.93);vec3 froth=vec3(.91,.97,.99)*mix(uHor,vec3(1.),.68)*dl*(.68+.32*sun);c=mix(c,froth,op);}
    float hy=V.y*D*.0045,hf=abs(hy)<.002?1.:clamp((1.-exp(-hy))/hy,.3,1.7);float ff=1.-exp(-(pow(D*uFog,1.45)+D*uFog*.35)*hf)*(1.-(1.-exp(-D*uFog*1.4))*.22);float sw=dot(V,uSunDir),sw2=max(sw,0.);c=mix(c,ashHz(uHor,sw,0.)+uSunGlow*(pow(sw2,6.)*.55+sw2*sw2*.1),ff);
    float al=1.-exp(-dep*.42)*.94;gl_FragColor=vec4(c,mix(clamp(al,smoothstep(.0,.10,dep)*.12,.985),1.,max(ff,fr)));}`});
   const w=new T.Mesh(waterGeo(q),m);w.frustumCulled=false;w.renderOrder=1;return w}
