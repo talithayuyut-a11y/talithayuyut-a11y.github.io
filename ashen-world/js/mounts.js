@@ -50,9 +50,13 @@ export class Mounts{
       if(o.jump&&b.air<.05){if(s.fly){b.fly=1;b.vy=8.5;b.y+=.4;b.flap=1;b.v=max(b.v,7);P.jh=1;c.S.cue('wing');this.puff(b,2.2)}else{b.vy=s.j;b.up=1;b.jump=1;c.S.sfx('jump');this.puff(b,1.2)}}}
     this.move(b,dt,o);this.seat(b)}
   puff(b,k){const c=this.c;c.prim().dustRing(b.g.position.clone(),1.6*k,.8)}
-  move(b,dt,o){const c=this.c,p=b.g.position,s=b.s,q=this.tv??=V(),n=max(1,Math.ceil(b.v*dt/.4)),fx=sin(b.a),fz=cos(b.a);let blk=0;for(let i=0;i<n;i++){const ox=p.x,oz=p.z,nx=p.x+fx*b.v*dt/n,nz=p.z+fz*b.v*dt/n;q.set(nx+fx*1.0*s.sc,b.y,nz+fz*1.0*s.sc);const ax=q.x,az=q.z;c.push(q,.7);let dx=q.x-ax,dz=q.z-az;q.set(nx+dx,b.y,nz+dz);c.push(q,.7);const g=this.floor(b,q.x+fx*.5,q.z+fz*.5,b.y),lim=b.fly||b.air>.1?3:1.7;if(g-b.y>lim){blk=1;break}p.x=q.x;p.z=q.z;const sl=hypot(q.x-nx,q.z-nz);if(sl>.02)b.v*=1-min(.5,sl*1.2)*(b.act&&b.act.n=='charge'?.2:1)}if(blk){b.v*=.35;if(b.fly){b.vy=max(b.vy,5)}}
+  move(b,dt,o){const c=this.c,p=b.g.position,s=b.s,q=this.tv??=V(),n=max(1,Math.ceil(Math.abs(b.v)*dt/(this.r===b?.18:.4))),fx=sin(b.a),fz=cos(b.a);let blk=0;for(let i=0;i<n;i++){const ox=p.x,oz=p.z,nx=p.x+fx*b.v*dt/n,nz=p.z+fz*b.v*dt/n;q.set(nx+fx*1.0*s.sc,b.y,nz+fz*1.0*s.sc);const ax=q.x,az=q.z;c.push(q,.7,this.r===b?s.rad:0);let dx=q.x-ax,dz=q.z-az;q.set(nx+dx,b.y,nz+dz);c.push(q,.7,this.r===b?s.rad:0);
+    if(this.r===b&&c.blockRide&&c.blockRide(p,q,b)){blk=1;break}
+    const g=this.floor(b,q.x+fx*.5,q.z+fz*.5,b.y),lim=b.fly||b.air>.1?3:1.7;if(g-b.y>lim){blk=1;break}p.x=q.x;p.z=q.z;const sl=hypot(q.x-nx,q.z-nz);if(sl>.02)b.v*=1-min(.5,sl*1.2)*(b.act&&b.act.n=='charge'?.2:1)}if(blk){b.v*=.35;if(b.fly){b.vy=max(b.vy,5)}}
     const R=hypot(p.x,p.z);if(R>1480){p.x*=1480/R;p.z*=1480/R}
-    const g=this.floor(b,p.x,p.z,b.y);b.gy=g;if(b.fly){b.y+=b.vy*dt;b.air=1;if(b.y<=g+.05){b.y=g;if(b.vy<=.5&&(b.st!='leave')){b.ld=.16+cl(-b.vy/24)*.26;b.fly=0;b.air=0;b.vy=0;b.v=min(b.v,s.r);c.S.hit('big',.25);this.puff(b,1.6)}else b.vy=max(b.vy,0)}}
+    const g=this.floor(b,p.x,p.z,b.y);b.gy=g;
+    if(this.r===b&&b.vy>0&&c.rise)b.vy=Math.min(b.vy,c.rise(p,b.bh+1.12,b.vy*dt)/Math.max(dt,.0001));
+    if(b.fly){b.y+=b.vy*dt;b.air=1;if(b.y<=g+.05){b.y=g;if(b.vy<=.5&&(b.st!='leave')){b.ld=.16+cl(-b.vy/24)*.26;b.fly=0;b.air=0;b.vy=0;b.v=min(b.v,s.r);c.S.hit('big',.25);this.puff(b,1.6)}else b.vy=max(b.vy,0)}}
     else if(b.air||b.vy>0||b.y>g+.35+b.v*dt*1.3){b.vy-=(b.jump&&b.vy>0?21:26)*dt;b.y+=b.vy*dt;b.air=1;if(b.y<=g){const k=cl((-b.vy-5)/20);b.y=g;b.vy=0;b.air=0;b.jump=0;b.ld=.25+k*.5;if(k>.15&&this.r==b){c.fight().shake(.15+k*.4);c.S.hit('big',.2+k*.4);this.puff(b,1.2+k)}else if(k>.05)this.puff(b,.8)}}
     else{b.y+=cl(g-b.y,-(7+b.v*1.8)*dt,(5+b.v*1.7)*dt);b.air=0;b.vy=0}p.y=b.y;b.g.rotation.y=b.a}
   seat(b){const P=this.c.P,B=b.A.B.root;B.updateWorldMatrix(true,false);b.seat.copy(b.sl).applyMatrix4(B.matrixWorld);P.yaw=b.a;const y=b.seat.y-this.hp;if(this.up>0&&this.from){const k=sm(0,.25,.25-this.up);P.pos.lerpVectors(this.from,(this.rideTarget??=V()).set(b.seat.x,y,b.seat.z),k);P.pos.y+=sin(k*PI)*.7}else P.pos.set(b.seat.x,y,b.seat.z);P.vel.set(sin(b.a)*b.v,b.vy,cos(b.a)*b.v);P.st=min(this.c.maxSt(),P.st+.4)}

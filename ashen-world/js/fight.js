@@ -177,7 +177,7 @@ const m=f.hitP(this.P.pos,v2);this.num(m,dm,crit,o.big);this.fx.hit(m.clone(),o.
   const K=this.act;if(K){K.t+=dt;if(K.t>=K.d&&this.hp>0)this.act=null}
   if(this.roll){const r=this.roll;r.t+=dt;const v=r.t<.36?(r.back?9.5:14.5):4;this.move(sin(r.a)*v*dt,cos(r.a)*v*dt);if(r.t>.48){this.roll=null;this.dsa=.38}}if(P.mode=='ground')this.dair=0;
   if(this.kn){this.kn.t-=dt;this.move(this.kn.x*dt,this.kn.z*dt);if(this.kn.t<=0)this.kn=null}
-  if(this.dash){const d=this.dash,k=min(1,dt/max(.001,d.t));P.pos.x+=(d.x-P.pos.x)*k;P.pos.z+=(d.z-P.pos.z)*k;d.t-=dt;if(d.t<=0)this.dash=null}
+  if(this.dash){const d=this.dash,k=min(1,dt/max(.001,d.t));this.move((d.x-P.pos.x)*k,(d.z-P.pos.z)*k);d.t-=dt;if(d.t<=0)this.dash=null}
   if(this.deckOn()&&P.mode!='ground'&&P.mode!='air'&&P.mode!='swim')this.deck=0;
   // ท่อง
   for(let i=this.shots.length-1;i>=0;i--){const b=this.shots[i];b.t+=dt;if(b.f&&b.f.hp>0&&!b.pierce)b.d.lerp(v1.copy(b.f.mid(v2)).sub(b.p).normalize(),min(1,dt*9)).normalize();const L=b.v*dt;let end=b.t>1.1;for(const f of this.foes){if(f.hp<=0||f.sleep||b.hit.has(f))continue;const m=f.near(b.p,v1);v2.copy(m).sub(b.p);const t=clamp(v2.dot(b.d),0,L);if(v3.copy(b.p).addScaledVector(b.d,t).distanceTo(m)<f.hr()){b.hit.add(f);f.lastHit=v3.clone();this.strike(f,b.dm,{el:b.el,big:b.big,share:b.share,kb:1.5*(b.share??1)});f.lastHit=null;if(!b.pierce){end=1;break}}}b.p.addScaledVector(b.d,L);if(!end&&b.p.y<terrainH(b.p.x,b.p.z)){end=1;this.fx.hit(b.p.clone(),b.el,.6)}b.m.position.copy(b.p);b.m.lookAt(v1.copy(b.p).add(b.d));if(end){b.m.visible=false;this.shots.splice(i,1)}}

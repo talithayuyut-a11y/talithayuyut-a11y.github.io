@@ -226,7 +226,8 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
     B.pelvis.position.copy(B.pelvis.userData.lp);const up=B.pelvis.parent;v1.set(0,this.shift,0);if(m&&o.xz){v1.x+=m.p[0]*this.k*o.xz;v1.z+=m.p[2]*this.k*o.xz}if(PS){const q=this.k*(1-(o.abs||0))*wl;v1.x+=PS.sx*q;v1.z+=PS.sz*q}if(up&&up.isBone)v1.applyQuaternion(q1.copy(up.userData.q).invert());B.pelvis.position.add(v1);
     if(G_&&o.tilt&&!(o.hold&&o.hold.k>.5))this.sole(o,lo);
     if(o.hold&&o.hold.k>.01)this.holds(o.hold);
-    if(this.jaw&&B.jaw)B.jaw.quaternion.copy(B.jaw.userData.lq).multiply(q1.setFromEuler(e1.set(this.jaw,0,0)));this.fingers(o.grip??pe?.gr);this.gripF(o.dt||.016)}
+    if(this.jaw&&B.jaw)B.jaw.quaternion.copy(B.jaw.userData.lq).multiply(q1.setFromEuler(e1.set(this.jaw,0,0)));this.fingers(o.grip??pe?.gr);this.gripF(o.dt||.016);
+    if(this.IR&&/^(kael|vex|nyx|mekha|krieng)$/.test(this.name))this.clearArms();}
   // พื้นใต้เท้า: ถ้าฝ่าเท้าหน้าอยู่บนขั้นหรือขอบทางที่สูงกว่าส้น ให้ยกทั้งเท้าขึ้นไปวางบนขั้น
   gnd(o,F){const X=F.a.x+(F.ix||0),Z=F.a.z+(F.iz||0),g0=o.gr(X,Z);if(!o.tilt)return g0;const g1=o.gr(X+F.bx,Z+F.bz),l=Math.hypot(F.bx,F.bz)||1,q=Math.max(0,Math.min(1,((g1-g0)/l-.38)/.24));return g0+(g1-g0)*q}
   // ฝ่าเท้าแนบพื้น: เอียงข้อเท้าตามความลาด (หน้า-หลัง ซ้าย-ขวา) แล้วงอปลายเท้าให้แตะพื้นพอดีตอนยกส้น ไม่ทะลุพื้น
@@ -244,6 +245,36 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
   // ตำแหน่งกระดูกในพิกัดตัว (หลังวางท่าแล้ว)
   at(n,o){const b=this.B[n];let p=b;o.set(0,0,0);while(p&&p.isBone){const q=p.parent;v2.copy(p.position);if(q&&q.isBone)v2.applyQuaternion(this.world(q));o.add(v2);p=q}return o}
   // จับจุด: H={k,hl,hr,fl,fr (พิกัดตัว หน่วยเมตรของโมเดล), palm:ทิศฝ่ามือ, up:ทิศนิ้ว, el:ทิศศอก}
+  // Resolve in the animated rib frame, after mocap, grips and contact IK.
+  clearArms(){
+    const X=this._clear??={o:V(),p:V(),w:V(),e:V(),f:V(),tip:V(),shift:V(),q:new T.Quaternion(),inv:new T.Quaternion(),h:{k:1,el:[.85,-.65,-.24]}};
+    this.at('spine_03',X.o);this.dl('spine_03',X.q);X.inv.copy(X.q).invert();
+    const width=this.name==='nyx'?.211:this.name==='krieng'?.246:.235;
+    const local=(bone,v)=>this.at(bone,v).sub(X.o).applyQuaternion(X.inv);
+    for(const s of ['r','l']){
+      const sd=s==='l'?1:-1,w=local('hand_'+s,X.w),e=local('lowerarm_'+s,X.e);
+      const f=this.B['middle_01_'+s]?local('middle_01_'+s,X.f):X.f.copy(w);
+      const p=X.p.copy(w);
+      const tip=this.B['middle_03_'+s]?local('middle_03_'+s,X.tip):X.tip.copy(f);
+      for(const m of [w,f,tip]){
+        if(m!==w)m.add(X.shift.subVectors(w,p));
+        if(m.y<-.38||m.y>.39)continue;
+        const x=m.x/width,z=(m.z-.035)/.219;
+        if(x*x+z*z>=1)continue;
+        // Keep crossed hands in front, and rear swings behind the back.
+        if(sd*x>.54&&Math.abs(z)<.76)
+          w.x+=sd*width*(Math.sqrt(1-z*z)-sd*x);
+        else w.z+=.219*((z<-.44?-1:1)*Math.sqrt(1-x*x)-z);
+      }
+      if(sd*w.x<.215&&w.y>-.32&&w.y<.34&&w.z>-.13)w.z+=Math.max(0,.30+.16*Math.min(1,(.10-sd*w.x)/.30)-w.z)*(1-T.MathUtils.smoothstep(sd*w.x,.10,.215))*T.MathUtils.smoothstep(w.z,-.13,.015);
+      const elbow=e.y>-.29&&e.y<.27&&(e.x/.224)**2+((e.z-.02)/.197)**2<1;
+      if(w.distanceToSquared(p)<1e-8&&!elbow)continue;
+      X.h.el[0]=1;X.h.el[1]=-.54;X.h.el[2]=.42;
+      X.h.hr=X.h.hl=null;X.h['h'+s]=w.applyQuaternion(X.q).add(X.o);
+      this.holds(X.h);
+      this.Cs['middle_01_'+s]=this.Cs['middle_02_'+s]=-1;
+    }
+  }
   holds(H){const B=this.B,W=this.W,X=this._hx??={S:V(),E:V(),T:V(),d:V(),c:V(),a:V(),b:V(),n:V(),t1:V(),q:new T.Quaternion(),q2:new T.Quaternion(),qU:new T.Quaternion(),qL:new T.Quaternion(),hq:new T.Quaternion()};const put=(n,q)=>{const b=B[n];W[n].copy(q);b.quaternion.copy(q3.copy(this.world(b.parent)).invert().multiply(q))};
     for(const s of['l','r']){const t=H['h'+s];if(!t)continue;const sd=s=='l'?1:-1,U='upperarm_'+s,L='lowerarm_'+s,N='hand_'+s;this.at(U,X.S);const u0=X.q.copy(W[U]),a=X.a.copy(B[L].position).applyQuaternion(u0),l1=a.length(),b0=X.b.copy(B[N].position).applyQuaternion(W[L]),l2=b0.length();
       const nat=X.n.copy(X.S).add(a).add(b0);X.T.copy(nat).lerp(t,H.k);X.d.copy(X.T).sub(X.S);let D=X.d.length();const mx=(l1+l2)*.985;if(D>mx)D=mx;if(D<Math.abs(l1-l2)+.05)D=Math.abs(l1-l2)+.05;X.d.normalize();const x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));const e=H.el||[.75,-.75,-.25];X.c.set(e[0]*sd,e[1],e[2]).addScaledVector(X.d,-X.c.dot(X.d)).normalize();
@@ -326,6 +357,16 @@ const rf=(wq['f'+s]??=new T.Quaternion()).copy(ra).multiply(E(t['fore'+S],q1));s
     let ik=I;const m=o.m;if(m&&g.r&&(o.sway??.5)>0){const q=m.q,a=CH.ar*4,b=CH.fr*4,e=CH.sp3*4;q1.set(q[e],q[e+1],q[e+2],q[e+3]).invert();ia.copy(Dn).applyQuaternion(q2.set(q[a],q[a+1],q[a+2],q[a+3])).multiplyScalar(.27);ib.copy(Dn).applyQuaternion(q2.set(q[b],q[b+1],q[b+2],q[b+3])).multiplyScalar(.25);ia.add(ib).applyQuaternion(q1);const M=this.hm??=ia.clone();M.lerp(ia,1-Math.exp(-1.4*dt));ia.sub(M).multiplyScalar((o.sway??.5)*this.k);if(ia.length()>.22)ia.setLength(.22);const K=this.Is??={r:{p:V(),q:new T.Quaternion()},l:null};K.r.k=I.r.k;K.r.pole=I.r.pole;K.r.p.copy(I.r.p).add(ia);K.r.q.copy(I.r.q).premultiply(q1.setFromEuler(e1.set(-ia.z*.8,0,ia.x*.6)));K.l=I.l;ik=K}
     // สปริงแรงกระแทกบนลำตัว
     const p=this.imp;if(p){const w=15,z=.42,n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++)for(const a of['x','y','z']){p['v'+a]+=(-w*w*p[a]-2*z*w*p['v'+a]+(p['f'+a]||0)*w*w)*h;p[a]+=p['v'+a]*h;p[a]=Math.max(-.7,Math.min(.7,p[a]))}}
+    // Move both contacts together when the shared grip crosses the breastplate.
+    if(ik.r.k>.02&&ik.l.grip!=null&&ik.l.k>.02&&this.meta.sword){
+      const a=this.G0||this.meta.sword,u=(this._shaft??=V()).set(a[3],a[5],-a[4]).applyQuaternion(ik.r.q);
+      const p=ik.r.p;let dz=0;
+      for(let i=0;i<=4;i++){
+        const t=ik.l.grip*i/4,x=(p.x+t*u.x)/.242,y=p.y+t*u.y,z=p.z+t*u.z;
+        if(Math.abs(x)<1&&y>.86&&y<1.59&&z>-.06)dz=Math.max(dz,.036+.228*Math.sqrt(1-x*x)-z);
+      }
+      p.z+=dz;
+    }
     this.pose(c,{...o,dt,ik,k:o.k??f*1.3});this.stow=g.stow}
   // แรงกระแทกจากทิศ (พิกัดตัว x,z) แรง k
   hit(x,z,k){const p=this.imp??={x:0,y:0,z:0,vx:0,vy:0,vz:0,fx:0,fy:0,fz:0};p.vx+=z*k*7;p.vz+=-x*k*7;p.vy+=(x*.55+(Math.random()-.5)*.45)*k*7;this.dip=Math.min(.1,(this.dip||0)+.055*k)}

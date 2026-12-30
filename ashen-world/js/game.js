@@ -230,7 +230,7 @@ async function build(){
   await Y();fight=new Fight({Q,sv,scene,cam,post,P,C,S,M,F,put,cols,interact,toast,banner,save,ground,burst,wdir,push,maxSt,dlg:()=>dlg,get over(){return ending},ult:f=>cine&&cine.ult(f),warp:()=>{SW.free(P.pos);terr.update(P.pos.x,P.pos.z,1e9);forest.update(P.pos.x,P.pos.z,terr);C.tgt.copy(P.pos).y+=1.5},onBoss,pr:()=>pr});cine=new Cine({fight,P,C,S,cam,scene,post,joy:()=>joyReset(),unfade:()=>{$('tf').classList.remove('on')}});
   story=new Story({lite:LITE,cine,fight,P,C,S,SHR,save,banner,obj,sv:()=>sv,score:m=>S.score(m),time:t=>{if(t==null)return sv.t;sv.t=t;if(LMP){LMP.last=null;LMP.i=0}},tp:(x,y,z,a)=>tp(x,y,z,a),ring:i=>{bells[i].userData.sw=1}});
   await Y();quest=new Quest({P,S,B:M.B,scene,put,interact,npc,npcs,fight,talk,toast,banner,burst,save,obj,sv:()=>sv,race:()=>race,floor:(x,z)=>Math.max(ground(x,z,Math.max(terrainH(x,z)+PL.lift(x,z),0)+1),.10),relic:(n,d,q,a,b)=>banner('ได้รับ'+n,`${d} · เควสเสริม ${a}/${b}`,5600,'r_'+q.r)});fight.c.kill=f=>quest.kill(f.k);deep=new Deep({fight,go:(x,y,z)=>{if(fight.boss){toast('หนีระหว่างสู้บอสไม่ได้');return}tp(x,y,z);C.yaw=P.yaw=Math.PI;panel();S.sfx('ok')},S,Q,interact,save,toast,banner,panel,sv:()=>sv,reload:()=>{noSave=1;location.reload()}});
-  MT=new Mounts({P,C,sv,S,Q,scene,fight:()=>fight,ground,push,terrainH:(x,z)=>terrainH(x,z)+PL.lift(x,z),load:loadA,Actor,unload:unloadA,toast,banner,save,inp,acts,updr,cam,maxSt,prim:()=>fight.fx.prim,lodK:()=>lodK,paused:()=>paused,obj,close:()=>panel(),prep:o=>prep(o),busy:()=>!!(dlg||ending||race||TR||cine&&cine.on||fight.hp<=0||!playing||P.mode=='climb'||P.ride)});
+  MT=new Mounts({rise,blockRide,P,C,sv,S,Q,scene,fight:()=>fight,ground,push,terrainH:(x,z)=>terrainH(x,z)+PL.lift(x,z),load:loadA,Actor,unload:unloadA,toast,banner,save,inp,acts,updr,cam,maxSt,prim:()=>fight.fx.prim,lodK:()=>lodK,paused:()=>paused,obj,close:()=>panel(),prep:o=>prep(o),busy:()=>!!(dlg||ending||race||TR||cine&&cine.on||fight.hp<=0||!playing||P.mode=='climb'||P.ride)});
   for(const k of['attack','skill','dodge','ult']){const f0=fight[k];fight[k]=function(...a){return MT&&MT.riding?MT.cmd(k):f0.apply(this,a)}}
   await Y();LMP.bake(scene,forest.all);terr.update(P.pos.x,P.pos.z,1e9);forest.update(P.pos.x,P.pos.z,terr);refresh()}
 // ---------- ตัวละครของผู้เล่นเอง (.glb) เก็บในเครื่อง ----------
@@ -364,10 +364,23 @@ function ground(x,z,y){const t=terrainH(x,z)+PL.lift(x,z);let g=t;G.pl=G.so=0;fo
 function pushV(p){for(const v of BUFS)if(v!=P.ride)pushOx(p,v.g,1);if(MT&&p===P.pos)for(const b of MT.L)if(b!==MT.r&&!b.fly&&b.st!='come')pushOx(p,b.g,b.s.sc*.95);if(flw)pushOx(p,flw.g,.6)}
 function pushOx(p,g,s){const q=g.position;if(Math.abs(p.y-q.y)>2.2)return;const dx=p.x-q.x,dz=p.z-q.z;if(dx*dx+dz*dz>9*s*s)return;const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),t=Math.max(-1.0*s,Math.min(1.3*s,dx*fx+dz*fz)),cx=q.x+fx*t,cz=q.z+fz*t,ex=p.x-cx,ez=p.z-cz,r=.62*s+.32,d=Math.hypot(ex,ez);if(d<r&&d>.001){p.x=cx+ex/d*r;p.z=cz+ez/d*r}}
 // ดันออกจากของแข็ง: ผู้เล่นใช้ผนังจริงแทนวงกลมที่ถูกคลุม ควายกับของอื่นใช้วงกลมเดิม
-function push(p,lo){const me=p===P.pos;
+function rise(p,h,dy){
+  const L=h+dy-.45,t=SW.ray(p.x,p.y+.5,p.z,0,1,0,L);
+  return t<L?Math.max(0,t+.45-h):dy
+}
+function blockRide(p,q,b){
+  const dx=q.x-p.x,dz=q.z-p.z,len=Math.hypot(dx,dz);
+  if(len<.0001)return false;
+  const h=b.bh+1.08;
+  if(SW.ray(q.x,b.y+.68,q.z,0,1,0,h-.68)<h-.68)return true;
+  for(let y=.81;y<h+.2;y+=.48)
+    if(SW.ray(p.x,b.y+y,p.z,dx/len,0,dz/len,len+.34)<len+.34)return true;
+  return false
+}
+function push(p,lo,mount=0){const me=p===P.pos||mount>0;
 for(const c of cols){if(me&&c[4])continue;const dx=p.x-c[0],dz=p.z-c[1],r=c[2]+.35;if(Math.abs(dx)<r&&Math.abs(dz)<r&&p.y<c[3]){const d=Math.hypot(dx,dz);if(d<r&&d>.001){p.x=c[0]+dx/d*r;p.z=c[1]+dz/d*r}}}
   forest.around(p.x,p.z,e=>{const dx=p.x-e.x,dz=p.z-e.z,r=.32*e.s+.35,d=Math.hypot(dx,dz);if(d<r&&d>.001&&p.y<e.y+4*e.s&&p.y>e.y-2){p.x=e.x+dx/d*r;p.z=e.z+dz/d*r}});
-  if(me)SW.push(p,lo??(P.mode=='ground'?SW.STEP:.25));else CN.n=0}
+  if(me)SW.push(p,lo??(P.mode=='ground'?SW.STEP:.25),mount?Math.min(.50,mount*.62):SW.RAD);else CN.n=0}
 const nagaPos=(t,o=V())=>{const r=ss(-2,16,t),a=t*.085+1,R=lerp(46,390+70*Math.sin(t*.11),r),y=lerp(-34,185+48*Math.sin(t*.23)+8*Math.sin(t*1.1),ss(-3,17,t));return o.set(Math.cos(a+(1-r)*t*.35)*R+Math.sin(t*1.3)*6*r,y,-40+Math.sin(a+(1-r)*t*.35)*R)};
 // ขี่พญานาคแบบคุมเอง: เก็บทางที่หัวผ่านไว้ ลำตัวเลื้อยตามทางจริง · โยกจอยเลี้ยว วิ่งค้างเพื่อไต่ขึ้น
 let NGC=null;const NGI={want:null,mag:0,run:0};
@@ -434,7 +447,7 @@ function step(dt){
     if((P.mode=='ground'||P.mode=='air'||P.mode=='climb'&&!P.mant)&&SW.inside(p.x,p.y+1,p.z)){if((P.ins=(P.ins||0)+1)>1&&SW.free(p,1)){P.ins=0;P.mode='air';P.jumpT=.2;P.noG=.1;P.vel.set(0,0,0)}}else P.ins=0}
   const glideOn=()=>{P.mode='glide';P.aj=P.dj=P.gp=0;P.spd=Math.max(12,Math.hypot(P.vel.x,P.vel.z));P.vel.y=Math.max(P.vel.y,-5);S.sfx('open');if(want!=null)P.yaw=want};
   // เคลื่อนที่เร็ว: แบ่งก้าวย่อยกันทะลุกำแพง
-  const fly=()=>{const n=Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/.25)||1,y=p.y;for(let i=0;i<n;i++){p.x+=P.vel.x*dt/n;p.z+=P.vel.z*dt/n;p.y+=P.vel.y*dt/n;push(p);if(CN.n)break}return y};
+  const fly=()=>{const n=Math.ceil(Math.hypot(P.vel.x,P.vel.y,P.vel.z)*dt/.18)||1,y=p.y;for(let i=0;i<n;i++){p.x+=P.vel.x*dt/n;p.z+=P.vel.z*dt/n;if(P.vel.y>0){const dy=P.vel.y*dt/n,lift=rise(p,SW.TALL,dy);p.y+=lift;if(lift<dy)P.vel.y=0}else p.y+=P.vel.y*dt/n;push(p);if(CN.n)break}return y};
   switch(P.mode){
   case'ground':{
     const g0=ground(p.x,p.z,p.y),onT=!g0||!G.pl,s0=G.so,nx0=G.nx,ny0=G.ny,nz0=G.nz;if(onT&&sl>1.3&&P.st>0&&!P.tired&&!busy){P.mode='climb';P.bw=0;break}
@@ -446,7 +459,9 @@ function step(dt){
     P.vel.x=damp(P.vel.x,wx*sp,MV.acc,dt);P.vel.z=damp(P.vel.z,wz*sp,MV.acc,dt);const v=Math.hypot(P.vel.x,P.vel.z),up=onT?(gr[0]*P.vel.x+gr[1]*P.vel.z)/(v||1):s0&&ny0>.2?-(nx0*P.vel.x+nz0*P.vel.z)/ny0/(v||1):0,sc=1/Math.sqrt(1+Math.min(4,Math.max(0,up)**2));
     // ปล่อยจอยแล้วไม่ไหลตกขอบหลังคา
     if(s0&&mag<.08&&v>.15&&ground(p.x+P.vel.x*.13,p.z+P.vel.z*.13,p.y)<p.y-.9)P.vel.x=P.vel.z=0;
-    const ox=p.x,oz=p.z;p.x+=P.vel.x*dt*sc;p.z+=P.vel.z*dt*sc;push(p);pushV(p);if(CN.mv>v*dt+.3){p.x=ox;p.z=oz}const cn=CN.n,cx=CN.x,cz=CN.z,into=mag>.25?lean(wx,wz):0;
+    const ox=p.x,oz=p.z,stepsN=Math.max(1,Math.ceil(v*dt*sc/.18));
+    for(let i=0;i<stepsN;i++){p.x+=P.vel.x*dt*sc/stepsN;p.z+=P.vel.z*dt*sc/stepsN;push(p);if(CN.n)break}
+    pushV(p);if(CN.mv>v*dt+.3){p.x=ox;p.z=oz}const cn=CN.n,cx=CN.x,cz=CN.z,into=mag>.25?lean(wx,wz):0;
     if(jump){P.vel.y=9.2;P.mode='air';P.jumpT=0;P.pk=0;P.aj=1;S.sfx('jump');break}
     // ชนเต็มหน้า: หยุดอยู่กับที่ ไม่ไถลออกข้าง (จะได้เกาะเสาเล็กได้) · ชนเฉียง: ไถลไปตามผนัง
     if(cn){const q=P.vel.x*cx+P.vel.z*cz;if(q<0){P.vel.x-=cx*q*.8;P.vel.z-=cz*q*.8}if(into>.8){const e=((p.x-ox)*cz-(p.z-oz)*cx)*.9,f=(P.vel.x*cz-P.vel.z*cx)*.5;p.x-=cz*e;p.z+=cx*e;P.vel.x-=cz*f;P.vel.z+=cx*f}}const prog=(p.x-ox)*wx+(p.z-oz)*wz;
@@ -526,6 +541,8 @@ function pose(dt){const J=hero.userData.J,sp=Math.hypot(P.vel.x,P.vel.z),t={};le
   P.landT=Math.max(0,(P.landT||0)-dt);P.rx=damp(P.rx||0,rx,8,dt);roll(dt,m);hero.rotation.set(P.rx+P.rfx,P.yaw+P.ryw,m=='glide'?P.bank+P.rol:m=='beast'&&MT?MT.rz:0,'YXZ');hero.position.copy(P.pos).add(P.rof);
   if(fight.h){fight.h.g.visible=!gl;const lu=P.landK?1-P.landT/P.landK:1,lw=lu<.22?lu/.22:1-(lu-.22)/.78;fight.pose(dt,t,{y:y-(P.landT>0?(P.landA||.2)*lw*lw*(3-2*lw):0),air:m!='ground'})}
   if(sv.hero&&kite.userData.own!=sv.hero+(sv.kite||0)&&!fight.busy)setKite();const vb=m=='glide'&&fight.fly()&&!gl,kt=m=='glide'&&!vb?1:0,ks=damp(kite.scale.x,kt?1:.01,kt?11:16,dt);kite.scale.setScalar(ks);kite.visible=ks>.05&&!vb;kiteLive(dt,kt);if(kite.visible){const u=tmp.set(0,2.02,.12);hero.updateMatrixWorld();kite.position.copy(u.applyMatrix4(hero.matrixWorld)).y+=.05;kite.rotation.set((P.run?.55:.06)-P.vel.y*.012-P.rfx,P.yaw+Math.PI,-P.bank*1.25-P.rol,'YXZ');mount(kt,ks,dt);kite.userData.tails.forEach((q,i)=>{const a=q.geometry.attributes.position;for(let j=0;j<a.count;j++)a.setZ(j,Math.sin(tm*9+a.getY(j)*2.6+i)*.16*-a.getY(j)*.4);a.needsUpdate=true})}
+  if(!sigils&&(m==='glide'||m==='beast'||m==='naga'))sigils=new SpeedSeals(scene);
+  sigils?.step(dt,P,sv.hero,m==='beast'?MT?.r:null,!!sv.soft||!!TR||!!cine?.on);
   if(fight.fx){FFX??=new FlyFX(scene,G,Q,fight.fx);const rd=!gl&&fight.rk>.25,on=m=='glide'&&!gl&&(vb||ks>.5)||rd;if(rd)FD.set(Math.cos(fight.ra),0,-Math.sin(fight.ra));else if(on)FD.set(Math.sin(P.yaw),clamp(P.vel.y/Math.max(8,P.spd),-.8,.5),Math.cos(P.yaw)).normalize();if(on&&!vb&&!rd)kite.updateMatrixWorld(true);FFX.update(dt,{on,el:fight.H.el,wave:(p,k,d)=>!sv.soft&&post&&post.wave(p,k,d),heat:(p,r,d,k)=>!sv.soft&&post&&post.heat(p,r,d,k),quiet:!!sv.soft||!!TR||!!(cine&&cine.on),roar:()=>{S.cue('face_'+sv.hero);fight.shake(.16)},roll:m=='glide'&&P.rt<.75,hero:sv.hero,run:!!P.run&&!rd,ride:rd,spd:rd?14:P.spd,pos:rd?tmp2.copy(fight.h.g.position).setY(fight.h.g.position.y+1.5):tmp2.copy(P.pos).setY(P.pos.y+1.5),vy:rd?0:P.vel.y,g:KL.g,bank:rd?.5:P.bank+P.rol,asp:innerWidth/innerHeight,cam:cam.position,gnd:m=='ground',slam:()=>{fight.shake(.35);{const[n,R]=SLAM[sv.hero]||SLAM.kael;fight.fx.cast(n,{from:P.pos,to:P.pos,el:fight.H.el,R,ground:P.pos.y})}S.hit('big',.7);fight.area(P.pos.clone(),5.5,16,{el:fight.H.el,kb:7,big:1})},fwd:FD,kite:vb||rd?null:kite,tip:vb||rd?btip:ktip})}
   poseChar(dt);}
 // ปีกกางแบบสปริง แอ่นตามแรงจีและการเลี้ยว · ควงสว่านตอนเริ่มพุ่ง
@@ -539,7 +556,7 @@ function roll(dt,m){const g=m=='glide',st=g&&P.run&&!P.wr,k=sv.hero;P.wr=g&&P.ru
   if(k=='krieng')P.rfx=e;else if(k=='vex')P.ryw=P.rd*e;else P.rol=P.rd*e;
   const c=k=='vex'?.6:1.25;hero.rotation.set(P.rx+P.rfx,P.yaw+P.ryw,P.bank+P.rol,'YXZ');P.rof.set(0,-c,0).applyQuaternion(hero.quaternion);hero.rotation.set(P.rx,P.yaw,P.bank,'YXZ');P.rof.add(tmp.set(0,c,0).applyQuaternion(hero.quaternion))}
 const SLAM={kael:['quake',4],mekha:['lightning',3.4],nyx:['nova',3],krieng:['pillar',3.2],vex:['nova3',3]};
-let FFX=null;const FD=V(0,0,1),ktip=(i,o)=>{const t=kite.userData.tips[i>>1],e=i&1?1:-1;ktip3(o,t[0]*e,t[1],t[2]);return kite.localToWorld(o.set(o.x,o.z,-o.y))},btip=(i,o)=>{const c=fight.fb||P.pos,e=i&1?1:-1,b=i>1?-.15:-.55,w=i>1?.34:.13;return o.set(c.x+FD.x*b+FD.z*e*w,c.y+FD.y*b,c.z+FD.z*b-FD.x*e*w)};
+let sigils=null,FFX=null;const FD=V(0,0,1),ktip=(i,o)=>{const t=kite.userData.tips[i>>1],e=i&1?1:-1;ktip3(o,t[0]*e,t[1],t[2]);return kite.localToWorld(o.set(o.x,o.z,-o.y))},btip=(i,o)=>{const c=fight.fb||P.pos,e=i&1?1:-1,b=i>1?-.15:-.55,w=i>1?.34:.13;return o.set(c.x+FD.x*b+FD.z*e*w,c.y+FD.y*b,c.z+FD.z*b-FD.x*e*w)};
 
 // ยึดมือจับของปีกร่อนเข้ากับฝ่ามือจริงของฮีโร่ และเงยผืนผ้าขึ้นเท่าที่จำเป็นไม่ให้ทะลุหัว
 const KM={l:V(),r:V(),v:V(),axis:V(),mid:V(),ct:V(),off:V(),q:new T.Quaternion(),tq:new T.Quaternion(),rot:new T.Quaternion(),seen:0,tw:0};
@@ -896,3 +913,73 @@ window.game={get FFX(){return FFX},get MT(){return MT},get FW(){return FW},mb,ge
 // ให้ OhMyGame และบอททดสอบอ่านสถานะเกมได้
 window.__OHMYGAME_PLAYTEST__=()=>fight?{playing,paused,mode:P.mode,hero:sv.hero,hp:Math.round(fight.hp||0),stamina:Math.round(P.st),player:P.pos.toArray().map(Math.round),shrines:sv.s.length,bosses:sv.bk.length,boss:fight.boss?fight.boss.k:null,objective:$('ot').textContent}:{loading:true};
 boot();
+
+// Shared, reusable luminous seal and tapered wind ribbons. No combat events.
+const sealStyle={kael:[0xff6324,8],vex:[0xbc69ff,6],nyx:[0x45ffda,5],mekha:[0x59adff,4],krieng:[0xffbf42,12],
+ nin:[0x4fe0ff,7],ratcha:[0xff793a,9],kotcha:[0xffc04a,6],hong:[0xffe2a0,10],hasadi:[0xff7044,8],naga:[0x55ffdb,11]};
+class SpeedSeals{
+ constructor(scene){
+  const g=this.g=new T.Group();scene.add(g);g.visible=false;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+  this.ctx=canvas.getContext('2d');this.tex=new T.CanvasTexture(canvas);
+  const mat={transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false};
+  this.disk=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({...mat,map:this.tex}));g.add(this.disk);
+  const geom=new T.BufferGeometry(),idx=[];
+  this.v=new T.BufferAttribute(new Float32Array(12*9*6),3).setUsage(T.DynamicDrawUsage);
+  for(let i=0;i<12;i++)for(let j=0;j<8;j++){let k=i*18+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}
+  geom.setAttribute('position',this.v);geom.setIndex(idx);
+  this.wind=new T.Mesh(geom,new T.MeshBasicMaterial(mat));this.wind.frustumCulled=false;g.add(this.wind);
+  this.time=0;this.age=0;
+ }
+ ink(id){
+  const d=this.ctx,[c,n]=sealStyle[id]||sealStyle.kael,tau=Math.PI*2;
+  this.wind.material.color.setHex(c);d.setTransform(1,0,0,1,256,256);d.clearRect(-256,-256,512,512);
+  d.strokeStyle=d.shadowColor='#'+c.toString(16).padStart(6,'0');d.shadowBlur=8;
+  const arc=(r,a,b,w)=>{d.beginPath();d.arc(0,0,r,a,b);d.lineWidth=w;d.stroke()};
+  const path=(v,w)=>{d.beginPath();for(const [x,y] of v)d.lineTo(x,y);d.lineWidth=w;d.stroke()};
+  arc(175,0,tau,3);arc(208,0,tau,2);
+  for(let i=0;i<n;i++){
+   d.rotate(tau/n);arc(221,.036,tau/n-.036,5);
+   for(let j=1;j<7;j++){d.rotate(tau/n/7);path([[0,186],[0,j===3?203:194]],2)}
+   d.rotate(-6*tau/n/7);
+   if(id==='nyx'){arc(153,-.24,.24,4);arc(162,-.16,.16,2)}
+   else if(id==='vex')path([[-42,164],[-18,142],[17,142],[41,164]],5);
+   else if(id==='mekha')path([[-38,177],[0,142],[-6,162],[40,136]],5);
+   else if(id==='krieng'){d.beginPath();d.moveTo(0,179);d.bezierCurveTo(-36,153,0,132,0,121);d.bezierCurveTo(0,132,36,153,0,179);d.stroke()}
+   else path([[-24,172],[12,122],[4,155],[32,144]],4);
+   d.save();d.strokeStyle='#fff8dd';path([[0,242],[-9,213],[0,186],[9,213],[0,242]],3);d.restore();
+  }
+  this.tex.needsUpdate=true;
+ }
+ step(dt,p,hero,b,quiet){
+  const glide=p.mode==='glide',naga=p.mode==='naga',charge=b?.act?.n==='charge';
+  const fast=b?charge||b.v>(b.fly?b.s.fs[0]*1.12:b.s.w*1.24):naga?p.run:glide&&p.run;
+  const id=b?.k||(naga?'naga':hero),air=glide||naga||b?.fly;
+  if(!fast||quiet||b?.st==='tame'){this.g.visible=false;this.charge=false;return}
+  if(!this.g.visible||this.id!==id||charge&&!this.charge)this.age=0;
+  if(this.id!==id){this.ink(id);this.id=id}
+  this.charge=charge;this.g.visible=true;this.age+=dt;this.time+=dt;
+  const t=this.time,k=charge?1.35:1,sc=b?b.s.sc:naga?1.55:1;
+  this.g.position.copy(b?b.g.position:p.pos);this.g.position.y+=b?(air?b.bh*.62:.58*sc):1.08;
+  this.g.rotation.set(air?-Math.atan2(b?b.vy:p.vel.y,b?b.v:Math.max(8,p.spd||18)):0,b?b.a:p.yaw,0,'YXZ');
+  this.g.scale.setScalar(sc);
+  const f=(this.age%(charge?.64:1.24))/.6;
+  this.disk.visible=!!(air||charge)&&f<1;
+  if(this.disk.visible){
+   this.disk.position.z=1.6-f*3;this.disk.rotation.z=t*(id==='vex'?-1.8:.85);
+   this.disk.scale.setScalar((2.5+2.9*f)*k);this.disk.material.opacity=.88*Math.sin(Math.PI*f);
+  }
+  this.wind.material.opacity=Math.min(1,this.age*7)*(charge?.91:.62);
+  for(let i=0;i<12;i++){
+   const side=i%2?1:-1,phase=(t*(charge?2.6:1.7)+i*.382)%1;
+   for(let j=0;j<=8;j++){
+    const u=j/8,a=i*2.4+t*.7+u*.64,r=.81+.58*u+.18*phase;
+    const x=air?Math.cos(a)*r:side*(r+.14*Math.sin(a*3));
+    const y=air?Math.sin(a)*r:-.45+.3*u*u+.13*Math.sin(a*2);
+    const z=.22-(phase*.7+u)*(charge?3.2:2.1),w=(1-u)*.047*k*Math.sin(Math.PI*phase);
+    const l=i*18+j*2;this.v.setXYZ(l,x-w,y-w,z);this.v.setXYZ(l+1,x+w,y+w,z);
+   }
+  }
+  this.v.needsUpdate=true;
+ }
+}

@@ -29,14 +29,14 @@ export function solidMesh(m){const u=m.userData;if(u.solid===false)return 0;cons
   const t=m.material;return m.visible&&m.castShadow&&u.sw===undefined&&!Array.isArray(t)&&!t.transparent&&!t.isMeshBasicMaterial&&!t.isShaderMaterial?1:0}
 export async function build(meshes){const t0=performance.now(),cache=new Map(),J=[];let ub=0;info.list=[];N=0;
   for(const m of meshes){if(!solidMesh(m))continue;await tick();const g=m.geometry;g.boundingBox||g.computeBoundingBox();m.updateMatrixWorld(true);const b=g.boundingBox,big=max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z),W=m.matrixWorld.elements,c=m.isInstancedMesh?m.count:1,ims=[];
-    for(let i=0;i<c;i++){const I=m.isInstancedMesh?m.instanceMatrix.array:null,s=(I?hypot(I[i*16],I[i*16+1],I[i*16+2]):1)*hypot(W[0],W[1],W[2]);if(big*s>=(I?2.4:.9))ims.push(i,s)}
+    for(let i=0;i<c;i++){const I=m.isInstancedMesh?m.instanceMatrix.array:null,s=(I?hypot(I[i*16],I[i*16+1],I[i*16+2]):1)*hypot(W[0],W[1],W[2]);if(m.userData.solid===true||big*s>=(I?2.4:.9))ims.push(i,s)}
     if(!ims.length)continue;let q=cache.get(g);if(!q)cache.set(g,q=parts(g));ub+=q.n*ims.length/2;J.push(m,q,ims)}
   A=new Float32Array(ub*9);const M=new Float64Array(16);
   for(let j=0;j<J.length;j+=3){await tick();const m=J[j],q=J[j+1],ims=J[j+2],P=m.geometry.attributes.position.array,ix=m.geometry.index?m.geometry.index.array:null,W=m.matrixWorld.elements,keep=new Uint8Array(q.C.length);
     for(let k=0;k<ims.length;k+=2){const s=ims[k+1],n0=N;let ar=0;if(m.isInstancedMesh){const I=m.instanceMatrix.array,o=ims[k]*16;for(let c=0;c<4;c++)for(let r=0;r<4;r++)M[c*4+r]=W[r]*I[o+c*4]+W[4+r]*I[o+c*4+1]+W[8+r]*I[o+c*4+2]+W[12+r]*I[o+c*4+3]}else for(let i=0;i<16;i++)M[i]=W[i];
-      q.C.forEach((c,i)=>{let d=junk(c,s);if(!d){const x=(c.x0+c.x1)/2,z=(c.z0+c.z1)/2,wx=M[0]*x+M[4]*c.y1+M[8]*z+M[12],wy=M[1]*x+M[5]*c.y1+M[9]*z+M[13],wz=M[2]*x+M[6]*c.y1+M[10]*z+M[14];
+      q.C.forEach((c,i)=>{let d=m.userData.solid===true?0:junk(c,s);if(!d&&m.userData.solid!==true){const x=(c.x0+c.x1)/2,z=(c.z0+c.z1)/2,wx=M[0]*x+M[4]*c.y1+M[8]*z+M[12],wy=M[1]*x+M[5]*c.y1+M[9]*z+M[13],wz=M[2]*x+M[6]*c.y1+M[10]*z+M[14];
         // เศษหินล้มเอียงเตี้ยๆ เดินผ่านได้เหมือนเดิม ไม่ให้ขวางตอนสู้
-        if(max(c.x1-c.x0,c.y1-c.y0,c.z1-c.z0)*s<2.6&&c.flat<c.a*.08&&wy-terrainH(wx,wz)<1.1)d=1}keep[i]=d?0:1;if(d)info.drop+=c.n;else ar+=c.a*s*s});if(ar<7.5)continue;
+        if(max(c.x1-c.x0,c.y1-c.y0,c.z1-c.z0)*s<2.6&&c.flat<c.a*.08&&wy-terrainH(wx,wz)<1.1)d=1}keep[i]=d?0:1;if(d)info.drop+=c.n;else ar+=c.a*s*s});if(ar<7.5&&m.userData.solid!==true)continue;
       let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
       for(let t=0;t<q.n;t++){if(!keep[q.of[t]])continue;const o=N*9;for(let v=0;v<3;v++){const i=(ix?ix[t*3+v]:t*3+v)*3,x=P[i],y=P[i+1],z=P[i+2];A[o+v*3]=M[0]*x+M[4]*y+M[8]*z+M[12];A[o+v*3+1]=M[1]*x+M[5]*y+M[9]*z+M[13];A[o+v*3+2]=M[2]*x+M[6]*y+M[10]*z+M[14]}
         const ty=max(A[o+1],A[o+4],A[o+7]);if(ty<-2.5||ty<terrainH((A[o]+A[o+3]+A[o+6])/3,(A[o+2]+A[o+5]+A[o+8])/3)-1.2)continue;
