@@ -154,7 +154,7 @@ function design(name){
 function stitch(h){
  const isVex=h.name==='vex',m=h.parts[isVex?'rf':'clo'].material;
  const [y,w,height,tint]={
-  kael:[.68,.43,.36,'1.,.105,.012'],vex:[1.612,.150,.170,'.52,.06,1.'],
+  kael:[.68,.43,.36,'1.,.105,.012'],vex:[1.631,.028,.028,'.52,.06,1.'],
   nyx:[.59,.43,.395,'.1,.55,1.'],mekha:[.746,.31,.204,'.12,.59,.69'],
   krieng:[.748,.32,.24,'1.,.52,.06']
  }[h.name];

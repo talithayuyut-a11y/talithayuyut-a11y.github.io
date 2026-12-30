@@ -1,4 +1,4 @@
-import {portrait} from './portrait.js?v=3604';
+import {portrait,faceDetail,sheet} from './portrait.js?v=faces38';
 import {sculpt,fitFauna} from './fauna.js';
 import {cut,fit,mirrorPistol} from './atelier.js?v=3602';
 // ตัวละครปั้น: โหลดไฟล์แพ็ก สร้างโครงกระดูก แปลงท่าจากตารางข้อต่อของเกม ผ้าและโซ่ไหว
@@ -43,6 +43,7 @@ const YR=(p,f)=>Math.atan2(p.z*f.x-p.x*f.z,p.x*f.x+p.z*f.z),SWV='uniform vec3 uS
 const CHF=`uniform highp sampler2DArray uCD;float dc_=.6;uniform float uTime;uniform float uFil;uniform vec3 uEmi,uFl;uniform float uEk,uDis,uDs,uSz,uBl,uMs,uHy,uKd;uniform vec4 uLy,uMt,uXp;uniform vec3 uXc,uLid;uniform sampler2D uNoise;varying vec3 vRp;
 float sk_=0.,cv_=0.,cav_=0.,lid_=0.,eyr_=0.,mm_=0.,lm_=0.,cm_=0.,cr_=0.,oil_=.5,thin_=0.,wet_=0.;vec2 mu_=vec2(0.);float hy_=0.,fdv_=0.;`;
 function mat(tx,cloth,u,o={}){const m=new T.MeshStandardMaterial({map:tx[0],normalMap:tx[1],roughnessMap:tx[2],aoMap:cloth?null:tx[2],metalnessMap:cloth?null:tx[2],metalness:cloth?0:.92,roughness:1,side:cloth||o.dbl?T.DoubleSide:T.FrontSide,alphaTest:cloth?.45:0});m.normalScale.set(1,-1);const Q=LQ,hrK=o.hr&&!HNO.has(o.name);if(hrK&&Q>0){m.alphaToCoverage=true;m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=T.ZeroFactor;m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.OneFactor}
+  const detail=tx.sculpt?faceDetail(o.name,o.pt):'';
   m.onBeforeCompile=s=>{const L=LYR[o.name]||[9,7,.45,.35];Object.assign(s.uniforms,G,u,{uDs:{value:o.face?0:(o.ds||0)*(L[0]==2?1.6:2.6)},uMs:{value:o.ds||0},uSz:{value:o.sz||1},uLy:{value:new T.Vector4(L[0],L[1],L[2],L[3])},uMt:{value:new T.Vector4(...mtOf(o))},uXp:XP,uXc:XC,uFd:o.fd||{value:0},uHO:o.ho||{value:0},uPo:o.po||{value:1}});
     if(o.sw)Object.assign(s.uniforms,o.sw.u);s.vertexShader=s.vertexShader.replace('#include <common>',CHV+(o.sw?SWV:'')).replace('#include <begin_vertex>',CHB+(o.sw?SWB:''));if(o.sw)s.vertexShader=s.vertexShader.replace('#include <skinning_vertex>',SWS);
     if(hrK)s.vertexShader=s.vertexShader.replace('#include <common>','uniform float uTime;\n#include <common>').replace('#include <project_vertex>',`{float t_=uv.y*uv.y;transformed+=t_*${o.name=='fiend'?'.010':o.name=='wolf'?'.007':/^(nin|ratcha|kotcha)$/.test(o.name)?'.030':'.0035'}*vec3(sin(uTime*2.3+position.y*14.+position.z*9.)+.5*sin(uTime*5.1+position.x*31.),.35*sin(uTime*3.1+position.x*17.),cos(uTime*1.9+position.x*12.+position.y*7.));}\n#include <project_vertex>`);
@@ -84,7 +85,15 @@ roughnessFactor=mix(roughnessFactor,1.,uMt.x*(1.-metalnessFactor))*uMt.y;float a
   float ash_=top_*smoothstep(.45,.85,n1_*.55+texture2D(uNoise,mu_*23.).g*.55)*(1.-sk_)*${o.face?'0.':o.pt=='foot'?'.18':'1.'}*(uKd>.5&&uKd<1.5?.4:1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.145,.14)+diffuseColor.rgb*.25,ash_*(uKd<.5?.12:.32));roughnessFactor=mix(roughnessFactor,1.,ash_*(uKd<.5?.2:.5));metalnessFactor*=1.-ash_*.5;}
  float nl_=dot(normal,L_),gn_=dot(nonPerturbedNormal,L_);vec3 sky_=mix(uHor*uHor,uZen,.3);AO_=${cloth?'texelRoughness.r':'mix(1.,texelRoughness.r,.6)'};if(uMt.w>1.5)AO_=mix(1.,.6,lid_);rm_*=AO_${o.name=='wolf'&&o.pt!='foot'?'*.10':o.pt=='hd'||o.pt=='gr'?'*.45':hrK?'*.22':o.hr?'*.5':cloth?'*.55':''};al_=diffuseColor.rgb;if(uMt.w>1.5&&vMapUv.x>.5)rm_=0.;
 totalEmissiveRadiance+=${o.pt=='rf'&&o.name!='kael'?'al_*2.':'uEmi'}*(uEk*e_)*(1.-lid_)+uFl*(.3+1.6*rm_+lu_)+(uDis>0.?uEmi*3.*smoothstep(.09,0.,dn_):vec3(0.));totalEmissiveRadiance+=(uKd<.5?.6:1.)*(sky_*rm_*.10+(vec3(.34,.38,.46)*(.35+.65*uHor.b)+uEmi*.10)*rm_*(.30+1.2*lu_)+Lc_*rm_*smoothstep(-.15,.6,gn_)*.12*(.35+lu_))+uMt.z*(1.-nv_)*(1.-nv_)*al_*(sky_*1.5+Lc_*.12*saturate(nl_+.5))+${FILN[o.name]?'mix(vec3(dot(diffuseColor.rgb,vec3(.33))),diffuseColor.rgb,1.3)*uFil*(1.25/(1.+5.*dot(diffuseColor.rgb,vec3(.33))))*clamp(dot(uHor,vec3(.55)),.35,1.)*AO_*(.38+.5*nv_+1.25*pow(saturate(dot(normal,vec3(-.45,.62,.64))),1.4))':'diffuseColor.rgb*uFil*AO_*(.45+.75*nv_)'};if(uXc.r+uXc.g+uXc.b>.001){vec3 d_=(viewMatrix*vec4(uXp.xyz,1.)).xyz+vViewPosition;float l_=length(d_),a_=saturate(1.-l_/uXp.w);totalEmissiveRadiance+=al_*uXc*a_*a_*(saturate(dot(normal,d_/l_))*.85+.15)*AO_;}}`);s.fragmentShader=f};
-  m.customProgramCacheKey=()=>'chr22'+(/^(nin|ratcha|kotcha)$/.test(o.name)?'M':'')+(FILN[o.name]?'K':'')+(FLW.test(o.name)?'L'+(o.pt=='eye'||o.pt=='face'?0:1):'')+(o.pt=='foot'?'f':o.pt=='rf'?(o.name=='kael'?'R':'Q'):o.pt=='hd'?'h':o.pt=='gr'?'g':hrK?'k'+(o.name=='fiend'?1:o.name=='wolf'?2:o.name=='granny'?3:o.name=='ogre'?5:/nyx|kael/.test(o.name)?4:0):o.hr?'r':'')+(o.name=='wolf'?'w':'')+((o.pt=='gar'||o.pt=='foot')&&!KD[o.name]?'S':'')+(cloth?1:0)+Q+(o.face?1:0)+(o.sw?'s':'');return m}
+  if(detail){
+    const compile=m.onBeforeCompile;
+    m.onBeforeCompile=function(s,r){
+      compile.call(this,s,r);
+      s.uniforms.uSculpt={value:tx.sculpt};
+      s.fragmentShader='uniform sampler2D uSculpt;\n'+s.fragmentShader.replace('diffuseColor.rgb*=mt_.rgb;','diffuseColor.rgb*=mt_.rgb;'+detail);
+    }
+  }
+  m.customProgramCacheKey=()=>(detail?'sculpt37'+o.name+o.pt:'')+'chr22'+(/^(nin|ratcha|kotcha)$/.test(o.name)?'M':'')+(FILN[o.name]?'K':'')+(FLW.test(o.name)?'L'+(o.pt=='eye'||o.pt=='face'?0:1):'')+(o.pt=='foot'?'f':o.pt=='rf'?(o.name=='kael'?'R':'Q'):o.pt=='hd'?'h':o.pt=='gr'?'g':hrK?'k'+(o.name=='fiend'?1:o.name=='wolf'?2:o.name=='granny'?3:o.name=='ogre'?5:/nyx|kael/.test(o.name)?4:0):o.hr?'r':'')+(o.name=='wolf'?'w':'')+((o.pt=='gar'||o.pt=='foot')&&!KD[o.name]?'S':'')+(cloth?1:0)+Q+(o.face?1:0)+(o.sw?'s':'');return m}
 // แสงตรงที่รู้เงา: เทียบแสงกระจายจริง (มีเงาแล้ว) กับแสงที่ควรได้ เพื่อให้แสงลอดผิวและสเปคมันวาวดับในเงา
 const LGT=`
 {vec3 N2_=geometryNormal,V2_=geometryViewDir;
@@ -151,6 +160,12 @@ export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(asy
   delete d.geo;portrait(name,geos,d.bones);cut(name,geos,d.bones);sculpt(name,geos,d.bones);
   const tx={};for(const k in d.tex){const ims=await Promise.all(d.tex[k].map(img));if(k=='face')lid=avgC(ims[0])||lid;await gap();d.tex[k]=null;tx[k]=ims.map((i,q)=>tex(i,q==0,LQ==0&&i.width>512?2:LQ==1&&i.width>1024?(k=='suit'&&KD[name]>3||k=='rf'&&q==0?.5:1):0))}
   for(const k in tx){await gap();let A=0,U=0;for(let i=0;i<geos.length;i++){const t=geos[i][0];if(({wpn:'arm',deck:'arm',chn:'arm',hdc:'hd',rfw:'rf',rfh:'rf',hair:'-'}[t]||t)!=k)continue;const g=geos[i][1],p=g.attributes.position.array,u=g.attributes.uv.array,I=g.index.array;for(let j=0;j<I.length;j+=9){const a=I[j]*3,b=I[j+1]*3,c=I[j+2]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];A+=Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);const d=a/3*2,e=b/3*2,f=c/3*2;U+=Math.abs((u[e]-u[d])*(u[f+1]-u[d+1])-(u[f]-u[d])*(u[e+1]-u[d+1]))}}tx[k].ds=U>0?Math.sqrt(A/U):0}
+  const paper=sheet(name);
+  if(paper)try{
+    const detail=tex(await img(paper),true,0);
+    tx.sculpt=[detail];
+    for(const part of ['face','rf','eye','hair'])if(tx[part])tx[part].sculpt=detail;
+  }catch(err){console.warn('Face detail fallback',name,err)}
   // โมเดลเบาสำหรับตัวที่อยู่ไกล (ไม่ทำกับผมและผ้าที่เป็นแผ่นโปร่ง)
   for(const[t,g]of geos)if(!/hair|clo|hdc|eye|deck/.test(t)){g.userData.lod=Lod.skin(g,[15,42]);await gap()}
   const bones=d.bones.map(b=>{const m=new T.Matrix4().set(...b.m.slice(0,4),...b.m.slice(4,8),...b.m.slice(8,12),0,0,0,1),p=V(),q=new T.Quaternion(),s=V();m.decompose(p,q,s);return{n:b.n,p:b.p,m,pos:p,q}});return{d,geos,tx,bones,meta:d.meta,name,hy,lid}})();CACHE.set(name,e);try{return await e}catch(error){if(CACHE.get(name)===e)CACHE.delete(name);throw error}}
