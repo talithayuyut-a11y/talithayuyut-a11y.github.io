@@ -1,6 +1,6 @@
 /* โหลดไม่สำเร็จต้องบอกและให้กดโหลดใหม่ ไม่ค้างหน้าโหลดเงียบ ๆ (ใช้ได้แม้ตัวเกมยังไม่ทันเริ่มทำงาน) */
 if(typeof document!=='undefined')(function(){let done=0;const $=i=>document.getElementById(i),ready=()=>{const g=$('go');return g&&!g.hidden};
-  window.__stuck=m=>{if(done||ready())return;done=1;const t=$('lt'),g=$('go'),b=$('lb');if(t)t.textContent=m;if(b)b.style.width='0';if(g){g.textContent='โหลดใหม่';g.hidden=false;g.onclick=()=>location.reload()}};
+  window.__stuck=m=>{if(done||ready())return;done=1;const t=$('lt'),g=$('go'),b=$('lb');if(t)t.textContent=m;if(b)b.style.width='0';if(g){const u=new URL(location.href),safe=u.searchParams.get('safe')==='1';g.textContent=safe?'โหลดใหม่':'ลองโหมดเบา';g.hidden=false;g.onclick=()=>{if(safe)location.reload();else{u.searchParams.set('safe','1');u.searchParams.set('v','3611');location.replace(u.href)}}}};
   const M3='เบราว์เซอร์นี้เปิดกราฟิก 3 มิติไม่ได้ ปิดแท็บอื่นแล้วโหลดใหม่ หรือเปิดลิงก์ใน Safari หรือ Chrome',MN='โหลดไฟล์เกมไม่ครบ เช็กอินเทอร์เน็ตแล้วโหลดใหม่';
   addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')__stuck(MN);else if(/WebGL/i.test(e.message||''))__stuck(M3);else if(/game\.js|three\.module|import/i.test((e.filename||'')+(e.message||'')))__stuck('เปิดเกมไม่สำเร็จ แตะโหลดใหม่')},true)})();
 /* หน้าเปิดมีชีวิต: รูปเดียวแยกเป็นชั้น แล้วขยับจริงทุกส่วนด้วย WebGL2 เส้นเดียว (ไม่ใช้ไลบรารี)
@@ -248,6 +248,9 @@ else{
   lgR=()=>{const w=innerWidth,h=innerHeight,sa=parseFloat(getComputedStyle(h1).paddingTop)||0,st=h1.className=='st';let W,H,y;if(h>=w){W=Math.min(w*.88,h*.335/.789,640);H=W*.789;y=sa+h*.016}else{W=Math.min(w*.56,h*1.22,980);H=W/4.15;y=sa+Math.max(14,h*.045);if(st){const c=y+H/2;W*=1.1;H=W*.35;y=c-H/2}}const r=[(w-W)/2,y,W,H];h1.style.cssText=`left:${r[0]}px;top:${y}px;width:${W}px;height:${H}px`;return r},lgOn=()=>{h1.className='lg'},lgNo=()=>{if(h1.className!='lg'){h1.className='st';lgR()}};if(h1){h1.className='wait';lgR();setTimeout(lgNo,9000)}addEventListener('resize',()=>h1&&lgR());
   const box=document.getElementById('tpic');if(!box)return;const Q=new URLSearchParams(location.search),dpr=()=>Math.min(1.8,devicePixelRatio||1),base=new URL('ti/',location.href).href;let api=null,wk=null,cv=null,dead=0;
   // เครื่องที่เคยหน่วยความจำเต็ม: ใช้ภาพนิ่ง เก็บหน่วยความจำไว้ให้ตัวเกม
+  // iOS: keep the loading screen on the existing static art. Reserve the GPU for the world.
+  const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(!window.__tman&&(appleMobile||Q.get('safe')==='1')){lgNo();return}
   try{if(!window.__tman&&(+(localStorage.getItem('ashen-lite')||0)||localStorage.getItem('ashen-boot')==='1')){lgNo();return}}catch(e){}
 
   const mk=()=>{cv&&cv.remove();cv=document.createElement('canvas');box.append(cv);return cv},on=()=>box.classList.add('on');

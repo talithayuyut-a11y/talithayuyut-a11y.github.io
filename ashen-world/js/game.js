@@ -1,3 +1,4 @@
+import {startWebGL2} from './gpu-start.js?v=3611';
 import {buildSiam,destination} from './siam.js';
 import {loadLand,groundCover,prepareCover} from './scenery.js';
 import {inspect as inspectAvatar,releaseAvatar,limit as avatarLimit} from './character-file.js?v=1';
@@ -63,10 +64,12 @@ function persist(data){
 }
 const touch=matchMedia('(pointer:coarse)').matches,Q=LITE?0:sv.q3>=0?Math.min(2,sv.q3):touch?1:2,PH=!LITE&&sv.q3==3;
 
+const safeBoot=new URLSearchParams(location.search).get('safe')==='1';
+const iosGPU=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const R=(()=>{
-  try{return new T.WebGLRenderer({canvas:$('cv'),antialias:false,powerPreference:'high-performance'})}
+  try{return startWebGL2($('cv'),T.WebGLRenderer,{mobile:touch||iosGPU,safe:safeBoot})}
   catch(error){
-    window.__stuck?.('เปิดภาพ 3 มิติไม่ได้ กรุณาเปิดใน Safari หรือ Chrome ที่รองรับ WebGL 2');
+    window.__stuck?.(safeBoot?'เครื่องหรือเบราว์เซอร์นี้เปิด WebGL 2 ไม่ได้ ลองเปิด Safari โดยตรงและปิดแท็บอื่นก่อน':'เปิดภาพ 3 มิติไม่ได้ ลองโหมดเบา (ไม่ลบเซฟ) หรือเปิดใน Safari/Chrome โดยตรง');
     throw error;
   }
 })();

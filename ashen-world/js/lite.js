@@ -6,7 +6,8 @@ import {steps} from './lod.js';
 const L=k=>{try{return localStorage.getItem(k)}catch{return null}},W=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const died=L('ashen-boot')==='1';let lv=+(L('ashen-lite')||0);
 const down=()=>{lv=Math.min(2,lv+1);W('ashen-lite',lv);W('ashen-fell','1')};if(died)down();
-export const LITE=lv,FELL=L('ashen-fell')==='1';W('ashen-fell',null);            // 0 ปกติ · 1 เบา · 2 เบาที่สุด
+const safeVisit=typeof location!=='undefined'&&new URLSearchParams(location.search).get('safe')==='1';
+export const LITE=safeVisit?2:lv,FELL=L('ashen-fell')==='1';W('ashen-fell',null);            // 0 ปกติ · 1 เบา · 2 เบาที่สุด
 // ธงขึ้นไว้เฉพาะตอนหน้านี้เปิดอยู่บนจอ ปิดเองหรือสลับแอปจะเอาธงลง ถ้าธงค้างแปลว่าเบราว์เซอร์ปิดทิ้ง
 const flag=on=>W('ashen-boot',on?'1':null);flag(!document.hidden);
 addEventListener('pagehide',()=>flag(0));addEventListener('pageshow',e=>{if(e.persisted)flag(1)});document.addEventListener('visibilitychange',()=>flag(!document.hidden));
