@@ -8,7 +8,12 @@ export function shrink(g,cell){ // รวมจุดที่อยู่ช่
   for(let i=0;i<n;i++){const x=(P.getX(i)-ox)*q|0,y=(P.getY(i)-oy)*q|0,z=(P.getZ(i)-oz)*q|0;let d=0;if(N){const a=N.getX(i),c=N.getY(i),e=N.getZ(i),A=Math.abs(a),B=Math.abs(c),C=Math.abs(e);d=A>B&&A>C?(a>0?0:1):B>C?(c>0?2:3):(e>0?4:5)}const k=((x*2048+y)*2048+z)*6+d;let v=H.get(k);if(v===undefined){v=keep.length;H.set(k,v);keep.push(i)}re[i]=v}
   // จุดเดียวกันคนละด้านต้องอยู่ที่เดียวกัน ไม่งั้นผิวแตก
   const C2=new Map(),px=new Float32Array(keep.length*3);keep.forEach((i,v)=>{const x=(P.getX(i)-ox)*q|0,y=(P.getY(i)-oy)*q|0,z=(P.getZ(i)-oz)*q|0,k=(x*2048+y)*2048+z;let r=C2.get(k);if(r===undefined)C2.set(k,r=i);px[v*3]=P.getX(r);px[v*3+1]=P.getY(r);px[v*3+2]=P.getZ(r)});
-  const I=[],S=new Set();for(let t=0;t<m;t+=3){const a=re[ix?ix[t]:t],c=re[ix?ix[t+1]:t+1],e=re[ix?ix[t+2]:t+2];if(a==c||c==e||a==e)continue;const s=(i,j)=>px[i*3]==px[j*3]&&px[i*3+1]==px[j*3+1]&&px[i*3+2]==px[j*3+2];if(s(a,c)||s(c,e)||s(a,e))continue;const lo=Math.min(a,c,e),k=lo==a?[a,c,e]:lo==c?[c,e,a]:[e,a,c],h=(k[0]*2097152+k[1])*1024+(k[2]%1024)+'_'+k[2];if(S.has(h))continue;S.add(h);I.push(a,c,e)}
+  // Canonical oriented triangle key: exact packing for normal-size meshes;
+  // preserve the old large-mesh key and the original position/attribute remapping.
+  const I=[],S=new Set(),base=keep.length,packed=base<=131072,same=(i,j)=>px[i*3]===px[j*3]&&px[i*3+1]===px[j*3+1]&&px[i*3+2]===px[j*3+2];
+  for(let t=0;t<m;t+=3){const a=re[ix?ix[t]:t],c=re[ix?ix[t+1]:t+1],e=re[ix?ix[t+2]:t+2];if(a===c||c===e||a===e||same(a,c)||same(c,e)||same(a,e))continue;
+    const lo=Math.min(a,c,e),k1=lo===a?c:lo===c?e:a,k2=lo===a?e:lo===c?a:c,h=packed?(lo*base+k1)*base+k2:(lo*2097152+k1)*1024+(k2%1024)+'_'+k2;
+    if(S.has(h))continue;S.add(h);I.push(a,c,e)}
   const o=new T.BufferGeometry(),K=keep.length;for(const k in g.attributes){const A=g.attributes[k];if(k=='position'){o.setAttribute(k,new T.BufferAttribute(px,3));continue}const s=A.itemSize,R=new A.array.constructor(K*s);for(let v=0;v<K;v++)for(let j=0;j<s;j++)R[v*s+j]=A.array[keep[v]*s+j];o.setAttribute(k,new T.BufferAttribute(R,s,A.normalized))}
   o.setIndex(new T.BufferAttribute(K<65536?new Uint16Array(I):new Uint32Array(I),1));o.boundingSphere=g.boundingSphere?g.boundingSphere.clone():null;o.boundingBox=g.boundingBox.clone();return o}
 const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3;

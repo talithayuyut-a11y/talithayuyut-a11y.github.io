@@ -8,13 +8,13 @@ const FN='\n'+LMFN+'\nvec3 lmF_(){return uLP.w<.5?vec3(1.):lmW_(cameraPosition+(
 for(const k of['lights_lambert_pars_fragment','lights_phong_pars_fragment','lights_physical_pars_fragment','lights_toon_pars_fragment'])T.ShaderChunk[k]+=FN;
 {let s=T.ShaderChunk.lights_fragment_begin;s='vec3 lm_=lmF_();\n'+s.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;\s*#endif/,m=>m+'\ndirectLight.color*=lm_.x;').replace(/(irradiance \+= getHemisphereLightIrradiance[^;]*;\s*\}\s*#pragma unroll_loop_end\s*#endif)/,m=>m+'\n{float sl_=lm_.x;\n#if NUM_DIR_LIGHTS > 0\nsl_*=mix(.45,1.,smoothstep(-.05,.40,dot(geometryNormal,directionalLights[0].direction)));\n#endif\nirradiance*=mix(.86,1.,lm_.y)*mix(vec3(2.90,2.96,3.02),vec3(1.),sl_);}');T.ShaderChunk.lights_fragment_begin=s}
 
-const S=1024,VS='varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
-const tgt=()=>{const t=new T.WebGLRenderTarget(S,S,{type:T.HalfFloatType,format:T.RGBAFormat,depthBuffer:false,magFilter:T.LinearFilter,minFilter:T.LinearFilter,generateMipmaps:false});return t};
+const VS='varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
+const tgt=(S)=>{const t=new T.WebGLRenderTarget(S,S,{type:T.HalfFloatType,format:T.RGBAFormat,depthBuffer:false,magFilter:T.LinearFilter,minFilter:T.LinearFilter,generateMipmaps:false});return t};
 export class Light{
-  constructor(R,G,SB,q){this.R=R;this.G=G;this.n=q>1?20:q>0?28:36;this.i=0;this.cy=0;G.uLP={value:new T.Vector4(0,0,SB,0)};G.uLM={value:null};
+  constructor(R,G,SB,q){this.R=R;this.G=G;this.res=q===0?512:q===1?768:1024;this.n=q>1?20:q>0?28:36;this.i=0;this.cy=0;G.uLP={value:new T.Vector4(0,0,SB,0)};G.uLM={value:null};
     this.ok=!!(R.extensions.get('EXT_color_buffer_float')||R.extensions.get('EXT_color_buffer_half_float'));if(!this.ok){const d=new T.DataTexture(new Uint8Array([0,0,255,255]),1,1);d.needsUpdate=true;G.uLM.value=d;return}
     this.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);this.sc=new T.Scene();const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));this.m=new T.Mesh(g);this.m.frustumCulled=false;this.sc.add(this.m);
-    this.h=tgt();this.lm=tgt();G.uLM.value=this.lm.texture;
+    this.h=tgt(this.res);this.lm=tgt(this.res);G.uLM.value=this.lm.texture;
     this.U={h:{value:this.h.texture},D:{value:new T.Vector3()},j:{value:0},ck:{value:.5},ct:{value:new T.Vector2()},nz:G.uNoise};
     this.mL=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:this.U,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.ConstantAlphaFactor,blendDst:T.OneMinusConstantAlphaFactor,blendSrcAlpha:T.ConstantAlphaFactor,blendDstAlpha:T.OneMinusConstantAlphaFactor,blendAlpha:1,vertexShader:VS,
       fragmentShader:`varying vec2 u;uniform highp sampler2D h;uniform sampler2D nz;uniform vec3 D;uniform vec2 ct;uniform float j,ck;void main(){vec4 s0=texture2D(h,u);float c=-60.,g=-60.,r=fract(52.98*fract(dot(gl_FragCoord.xy+j*5.7,vec2(.0671,.00584)))),t=4.+r*2.;
@@ -22,7 +22,7 @@ export class Light{
         vec2 w=u*3072.;float n=texture2D(nz,w*.0009+ct).r*.72+texture2D(nz,w*.0031+ct*2.3).r*.28,a=1.-ck*smoothstep(.47,.66,n);gl_FragColor=vec4(c,max(c,g),s0.b,a);}`})}
   pass(m,t){this.m.material=m;this.R.setRenderTarget(t);this.R.render(this.sc,this.cam)}
   // ถ่ายความสูงของสิ่งปลูกสร้างและต้นไม้จากด้านบนครั้งเดียว
-  bake(scene,trees){if(!this.ok)return;const R=this.R,G=this.G,ac=R.autoClear,o0=R.getRenderTarget(),ob=tgt(),h0=tgt();R.autoClear=false;
+  bake(scene,trees){if(!this.ok)return;const R=this.R,G=this.G,ac=R.autoClear,o0=R.getRenderTarget(),ob=tgt(this.res),h0=tgt(this.res);R.autoClear=false;
     const HT='uniform highp sampler2D uH;float ht(vec2 q){vec2 f=clamp(q*1024.,vec2(0.),vec2(1023.));ivec2 i=ivec2(floor(f));f=fract(f);return mix(mix(texelFetch(uH,i,0).r,texelFetch(uH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uH,i+ivec2(0,1),0).r,texelFetch(uH,i+ivec2(1,1),0).r,f.x),f.y);}';
     const mk=(f,x)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:VS,fragmentShader:'varying vec2 u;'+f,uniforms:x});
     this.pass(mk(HT+'void main(){float a=max(ht(u),0.);gl_FragColor=vec4(a,a,1.,1.);}',{uH:G.uH}),h0);
@@ -45,4 +45,4 @@ export class Light{
     if(this.i==0){U.D.value.set(d.x/l,d.z/l,d.y/l);U.ct.value.set(t*.0034%1,t*.0015%1);U.ck.value=.62*(1-rain);U.j.value=this.cy%8}
     const jump=!this.last||this.last.angleTo(d)>.12;if(this.i==0){this.last=(this.last||new T.Vector3()).copy(d)}
     if(full||(jump&&this.i==0)){this.mL.blendAlpha=1;this.lm.scissorTest=false;this.i=0;const ac=R.autoClear,o=R.getRenderTarget();R.autoClear=false;this.pass(this.mL,this.lm);R.autoClear=ac;R.setRenderTarget(o);this.cy++;this.G.uLP.value.w=1;return}
-    const h=Math.ceil(S/this.n),ac=R.autoClear,o=R.getRenderTarget();this.mL.blendAlpha=.34;this.lm.scissorTest=true;this.lm.scissor.set(0,this.i*h,S,h);R.autoClear=false;this.pass(this.mL,this.lm);R.autoClear=ac;R.setRenderTarget(o);if(++this.i>=this.n){this.i=0;this.cy++}}}
+    const S=this.res,h=Math.ceil(S/this.n),ac=R.autoClear,o=R.getRenderTarget();this.mL.blendAlpha=.34;this.lm.scissorTest=true;this.lm.scissor.set(0,this.i*h,S,h);R.autoClear=false;this.pass(this.mL,this.lm);R.autoClear=ac;R.setRenderTarget(o);if(++this.i>=this.n){this.i=0;this.cy++}}}

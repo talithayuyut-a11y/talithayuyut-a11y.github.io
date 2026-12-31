@@ -153,8 +153,12 @@ async function fetchCharacter(name){
     return await response.json();
   }finally{clearTimeout(timer);}
 }
+// Fetch the selected hero while the deterministic world is being built.
+let pendingHero=null;
+export function preloadCharacter(name){if(window.__chr?.[name]||CACHE.has(name)||pendingHero?.name===name)return;const promise=fetchCharacter(name).catch(()=>null);pendingHero={name,promise}}
+async function characterData(name){if(pendingHero?.name===name){const p=pendingHero.promise;pendingHero=null;const d=await p;if(d)return d}return fetchCharacter(name)}
 const CACHE=new Map(),gap=()=>new Promise(r=>setTimeout(r));
-export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(async()=>{const d=window.__chr?.[name]?JSON.parse(await window.__chr[name]()):await fetchCharacter(name);
+export async function load(name,prog){let e=CACHE.get(name);if(e)return e;e=(async()=>{const d=window.__chr?.[name]?JSON.parse(await window.__chr[name]()):await characterData(name);
   let hy=.5,lid=new T.Color(.32,.2,.16);const buf=b64(d.geo).buffer,mkG=m=>{const g=new T.BufferGeometry(),P=new Uint16Array(buf,m.P,m.v*3),p=new Float32Array(m.v*3);for(let i=0;i<p.length;i++)p[i]=P[i]*m.s[i%3]+m.lo[i%3];const U=new Uint16Array(buf,m.U,m.v*2),u=new Float32Array(m.v*2);for(let i=0;i<u.length;i++)u[i]=U[i]*m.us[i%2]+m.uo[i%2];
     g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,m.N,m.v*4),4,true));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(buf,m.J,m.v*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(buf,m.W,m.v*4),4,true));g.setIndex(new T.BufferAttribute(m.q==2?new Uint16Array(buf,m.I,m.i):new Uint32Array(buf,m.I,m.i),1));g.computeTangents();g.boundingSphere=new T.Sphere(V(0,1,0),4);for(let i=1;i<p.length;i+=3)if(p[i]>hy)hy=p[i];return[m.t,m.hs?hairG(g,m.hs):g]},geos=[];d.geo=null;
   // แบ่งงานเป็นช่วงสั้นๆ ให้เกมวาดเฟรมคั่นได้ ภาพจึงไม่ค้างตอนศัตรูหรือชาวบ้านโผล่

@@ -5,7 +5,7 @@ import {H,MW,COL,NRM,N,CELL,HALF,terrainH,buildData,ss} from './world.js';
 export async function loadLand(progress) {
   let ready=false;
   if(typeof DecompressionStream==='function'){
-    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),9000);
+    const abort=new AbortController();let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>abort.abort(),30000)};arm();
     try{
       const response=await fetch('tex/land-3302.bin',{signal:abort.signal});
       if(!response.ok||!response.body)throw Error('Missing terrain');
@@ -14,7 +14,7 @@ export async function loadLand(progress) {
       let index=0,offset=0;
       while(true){
         const {value,done}=await reader.read();
-        if(done)break;
+        if(done)break;arm();
         let from=0;
         while(from<value.length){
           const field=fields[index];
@@ -22,7 +22,7 @@ export async function loadLand(progress) {
           const size=Math.min(value.length-from,field.length-offset);
           field.set(value.subarray(from,from+size),offset);
           from+=size;offset+=size;
-          if(offset===field.length){offset=0;progress(++index/4);}
+          if(offset===field.length){offset=0;progress(++index/4);}else progress((index+offset/field.length)/4);
         }
       }
       ready=index===4;
